@@ -1,113 +1,146 @@
 {
  "version": 1,
  "title": "Round-Robin CPU Scheduling",
- "objective": "Explain how round-robin CPU scheduling shares processor time fairly using a queue and fixed time slices.",
- "level": "University, first operating systems course",
+ "objective": "Explain how Round-Robin trades context-switch overhead for faster response, and why the quantum must be much larger than a switch.",
+ "level": "Class 11, Class 12 and university CS students",
  "prerequisites": [
-  "Basic idea of a CPU",
-  "Basic idea of a process"
+  "Basic understanding of CPU execution",
+  "Concept of a process queue"
  ],
- "source": "Operating System Concepts, Tenth Edition, Chapter 5",
+ "source": "Operating System Concepts by Silberschatz, Galvin, and Gagne (Chapter 5: CPU Scheduling)",
  "simplifications": [
-  "Switching between processes takes zero time without context-switch overhead",
-  "Processes only compute and do not wait for input or output",
-  "Each process arrives at the exact same starting time",
-  "Real operating systems mix time slices with priorities; round-robin is the core idea, not the whole scheduler"
+  "All three processes arrive at time zero, in the order P1, P2, P3.",
+  "Processes only compute; there are no input or output waits.",
+  "The worked example ignores switch cost; the overhead part models each switch as a fixed one millisecond.",
+  "Response time is measured from arrival until a process first runs."
  ],
  "keywords": [
   {
-   "term": "CPU",
-   "meaning": "The central processing unit that executes instructions for programs."
+   "term": "Round-Robin scheduling",
+   "meaning": "A preemptive scheduler that gives each ready process the CPU for at most one time quantum, in turn."
   },
   {
-   "term": "operating system",
-   "meaning": "The core software that manages hardware and decides which program runs."
+   "term": "time quantum",
+   "meaning": "The fixed slice of CPU time a process may run before the scheduler preempts it."
   },
   {
-   "term": "process",
-   "meaning": "A program currently loaded and running in memory."
+   "term": "First-Come First-Served",
+   "meaning": "A non-preemptive scheduler that runs processes to completion in arrival order."
+  },
+  {
+   "term": "convoy effect",
+   "meaning": "Short processes stuck waiting behind one long process under First-Come First-Served."
   },
   {
    "term": "ready queue",
-   "meaning": "A waiting line of processes ready to use the CPU."
+   "meaning": "The list of processes that are ready to run and waiting for the CPU."
   },
   {
-   "term": "round-robin scheduling",
-   "meaning": "A scheduling method where each process runs for a set time slice in turn."
+   "term": "preempts",
+   "meaning": "Takes the CPU away from a running process before it has finished."
   },
   {
-   "term": "time slice",
-   "meaning": "The fixed amount of uninterrupted time a process is allowed to run."
+   "term": "response time",
+   "meaning": "The time from a process arriving until it first gets the CPU."
   },
   {
-   "term": "preemption",
-   "meaning": "Forcibly pausing a running process to give another process a turn."
+   "term": "context switch",
+   "meaning": "Saving the running process's state and loading the next one's, during which no useful work is done."
   },
   {
-   "term": "starvation",
-   "meaning": "A problem where a process waits forever because others keep cutting ahead."
+   "term": "overhead",
+   "meaning": "CPU time spent on scheduling and switching rather than on the processes' own work."
   }
  ],
  "scenes": [
   {
    "id": "hook",
-   "title": "The freeze problem",
-   "narration": "One giant program could easily freeze your entire computer. Why does your music keep playing while a heavy game loads?",
-   "visual": "A big lettered block A glows red at the front, blocking block B behind it. Verdict word at the top: FROZEN?"
+   "title": "Hook",
+   "narration": "Shrink the time slice each program gets, and your computer feels faster. Shrink it too far, and almost no real work gets done. Why?",
+   "visual": "A single CPU timeline where work slices shrink while grey context-switch blocks take over; a live readout shows useful work collapsing."
   },
   {
-   "id": "setup",
-   "title": "The queue and the time slice",
-   "narration": "Each running program is called a process. The operating system shares the CPU, the central processing unit, using round-robin scheduling. It lines up jobs in a ready queue, a waiting line of tasks. Each task gets a fixed turn called a time slice. Here, our time slice is two milliseconds. Meet Ava and Bo. Ava needs four milliseconds of work. Bo needs only two.",
-   "visual": "Two big lettered blocks, A for Ava and B for Bo, line up in a standing two-column table marked Ready Queue. A floating strip of numbered tiles, 0 1 2, marks the two-millisecond time slice above a single CPU slot."
+   "id": "problem",
+   "title": "First-Come First-Served",
+   "narration": "Three processes are waiting for one CPU core. P1 needs seven milliseconds, P2 needs two, and P3 needs four. First-Come First-Served runs each one to completion, in arrival order. P2 and P3 sit frozen behind P1, waiting seven and nine milliseconds just to start. This convoy effect makes interactive programs feel sluggish.",
+   "visual": "Three process cards in a ready queue beside a CPU chip. FCFS runs them in order while a Gantt chart fills; waiting times are marked."
   },
   {
-   "id": "turn1",
-   "title": "Ava takes her turn",
-   "narration": "Ava sits at the front of the queue, so she runs first. Watch the timer count down two milliseconds! Her time slice expires, but Ava still needs two more milliseconds. Does Bo wait for her to finish? No! Preemption happens when the system forcibly pauses Ava and moves her to the back of the line.",
-   "visual": "Block A flies into the CPU slot. The floating strip of numbered tiles counts down from 2 to 0 and turns orange. Block A flies to the back row of the queue table with two remaining units highlighted."
+   "id": "idea",
+   "title": "Round-Robin",
+   "narration": "Round-Robin scheduling fixes this with a timer. Each process gets a fixed slice of CPU time, called the time quantum. When it expires, the scheduler preempts the process and moves it to the back of the ready queue.",
+   "visual": "A timer ring on the CPU counts the quantum; when it expires the running process is preempted and slides to the back of the queue."
   },
   {
-   "id": "turn2",
-   "title": "Bo takes a turn and finishes",
-   "narration": "Now it is Bo's turn. Bo steps up and runs for two milliseconds. That was all the time Bo needed! Bo leaves the queue completely done. This prevents starvation, where a small process waits forever because a big job hogs the CPU.",
-   "visual": "Block B flies into the CPU slot. The floating strip of numbered tiles counts down to 0, turning green. Block B flies away to the side with big verdict word: DONE."
+   "id": "demonstration",
+   "title": "Worked example",
+   "narration": "With a quantum of three milliseconds, P1 runs three, leaving four, and goes to the back. P2 needs only two, so it finishes at five. P3 runs three, then P1 runs three more. P3 finishes at twelve, and P1 at thirteen.",
+   "visual": "The round-robin schedule plays out on the chip and builds a second Gantt row under the FCFS row, with completion times marked."
   },
   {
-   "id": "turn3",
-   "title": "Ava finishes her job",
-   "narration": "Ava is up again. She gets another two-millisecond slice. That covers her last two milliseconds of work, so Ava finishes as well. Both programs shared the CPU smoothly, and neither user saw a freeze.",
-   "visual": "Block A flies back into the CPU slot. The floating strip counts down the final two units, and block A turns green and flies away. Verdict word at the top: DONE."
+   "id": "compare",
+   "title": "Response time",
+   "narration": "Now compare response time: how long each process waits before it first runs. First-Come First-Served averages five point three milliseconds. Round-Robin averages two point seven, about half. Average completion time barely moves, from nine point seven to ten.",
+   "visual": "First-run markers on both Gantt rows, with average response and completion times shown beside each row."
+  },
+  {
+   "id": "twist",
+   "title": "Context-switch overhead",
+   "narration": "But switching is not free. A context switch saves one process's state and loads the next, and no useful work happens meanwhile. Suppose a switch costs one millisecond. With a half-millisecond quantum, each slice of work is followed by a switch twice as long.",
+   "visual": "An overhead timeline alternating work slices with hatched one-millisecond context switches, as the quantum shrinks to half a millisecond."
+  },
+  {
+   "id": "payoff",
+   "title": "Choosing the quantum",
+   "narration": "Only one third of CPU time does useful work, and two thirds is overhead. Shrink the quantum further, and useful work falls toward zero. That is why tiny slices stop real work. Real systems use quanta of ten to a hundred milliseconds, because a switch takes only microseconds.",
+   "visual": "A plot of useful CPU fraction against quantum length, q over q plus s, with a live point sweeping down and then out to real-system values."
   },
   {
    "id": "recap",
-   "title": "Recap",
-   "narration": "Round-robin scheduling gives every ready process an equal time slice in turn. Long jobs get paused and moved to the back. Short jobs avoid starvation and finish quickly. Everyone gets a fair share.",
-   "visual": "A summary diagram shows a cycle of two rows: block A runs, block B runs, block A finishes. Step path at the top shows: Queue, Time Slice, Rotate."
+   "title": "Summary",
+   "narration": "Round-Robin spends a little efficiency on context switches to buy much faster response. Choose a quantum far larger than the switch time, yet small enough to keep every process responsive.",
+   "visual": "A summary panel with the two rules and the useful-work formula."
   }
  ],
  "quiz": {
-  "question": "A system uses round-robin scheduling with a time slice of 3 milliseconds. Process Cal arrives needing 5 milliseconds of CPU time. What happens after Cal's first turn?",
+  "question": "A system has a context-switch overhead of 1 millisecond. What happens if the time quantum is set to 0.5 milliseconds?",
   "options": [
    {
-    "text": "Cal keeps running for 2 more milliseconds until finished.",
-    "feedback": "Incorrect. Cal's time slice expires after 3 milliseconds, so Cal must yield the CPU."
+    "text": "Tasks complete faster because the system responds more quickly.",
+    "correct": false,
+    "feedback": "Incorrect. The system spends more time context-switching than executing application code, severely slowing down completion."
    },
    {
-    "text": "Cal is paused and sent to the back of the ready queue with 2 milliseconds remaining.",
+    "text": "The CPU spends more than half its time context-switching, causing severe performance loss.",
     "correct": true,
-    "feedback": "Correct! Round-robin preempts Cal after 3 milliseconds and moves Cal to the back of the queue so others can run."
+    "feedback": "Correct! Because the 1 ms switch cost exceeds the 0.5 ms execution slice, context switches consume over 66% of CPU time."
    },
    {
-    "text": "Cal is terminated because the job exceeded the time slice limit.",
-    "feedback": "No, exceeding a time slice is normal and simply triggers a turn rotation, not termination."
+    "text": "Round-Robin automatically changes into First-Come First-Served scheduling.",
+    "correct": false,
+    "feedback": "Incorrect. Round-Robin only acts like First-Come First-Served when the quantum is set larger than the longest task."
    }
   ]
  },
  "generated": {
-  "by": "gemini-3.8-flash (Google Gemini), from the topic \"Round-robin CPU scheduling\"",
+  "by": "gemini-3.6-flash (Google Gemini) from the topic \"Round-robin CPU scheduling\", judged by gemini-3.5-flash (answered by gemini-3.6-flash), in 5 calls; hook trimmed by hand from 41 to 34 words; storyboard rewritten by hand (Gemini draft failed 10 checks, no calls left)",
   "date": "2026-12-11",
-  "factCheck": "no problems found by the AI examiner",
-  "humanReview": "not yet"
+  "factCheck": "no problems found by the AI examiner; worked example and quiz arithmetic rechecked by hand",
+  "humanReview": "12 Dec 2026: script revised by hand (process IDs instead of names, response-time comparison added, real-system quantum and switch values from Silberschatz 5.3.3); every number recomputed in tests/round-robin.test.mjs.",
+  "quality": {
+   "hook": {
+    "style": "Counterintuitive fact",
+    "mean": 8,
+    "pass": true
+   },
+   "script": {
+    "mean": 7.2,
+    "pass": false,
+    "weak": [
+     "everySceneNeeded",
+     "noFiller"
+    ]
+   }
+  }
  }
 }

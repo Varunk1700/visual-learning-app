@@ -16,7 +16,7 @@ test("every lesson's storyboard passes the checker", () => {
 test("every beat lands inside the narration", () => {
   for (const id of lessons) {
     const timing = read(id, "timing.json");
-    for (const b of read(id, "storyboard.json").beats) {
+    for (const b of read(id, "storyboard.json").beats ?? []) {
       const t = beatTime(b, timing);
       assert.ok(t >= 0 && t <= timing.duration, `${id} ${b.line}`);
     }

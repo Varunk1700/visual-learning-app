@@ -16,6 +16,9 @@ if (problems.length) throw new Error("The storyboard has problems:\n" + problems
 
 // Keywords stand out in captions (plurals too). Plain "page" and "frame" come up too often to stand out.
 const terms = lesson.keywords.flatMap((k) => [k.term, `${k.term}s`]).filter((k) => !["page", "frame"].includes(k)).sort((a, b) => b.length - a.length);
-const scene = build(document.getElementById("stage"), board, timing, { show: query.get("captions") !== "0", terms });
+const show = query.get("captions") !== "0", stage = document.getElementById("stage");
+const scene = board.style === "pro"
+  ? (await import("./pro.mjs")).build(stage, board, timing, lesson, { show })
+  : build(stage, board, timing, { show, terms });
 window.lesson = { ...scene, id };
 scene.seekTo(0);

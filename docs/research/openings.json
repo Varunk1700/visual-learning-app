@@ -1,0 +1,153 @@
+[
+ {
+  "channel": "3Blue1Brown",
+  "id": "aircAruvnKk",
+  "hookStyle": "contradiction",
+  "firstTenSecondsVisual": "Following the channel logo, a cartoon mascot looks at a blurry, handwritten number 3 in a box, which gets annotated with pixel dimensions of 28 by 28.",
+  "openingIdea": "The presenter highlights a low-resolution handwritten number, pointing out how effortlessly the human visual system identifies it despite imperfect data.",
+  "knowledgeGap": "How can an algorithm decipher messy, variable visual patterns that human brains read without conscious thought?",
+  "pictureAndWords": "The narration and motion graphics are tightly synchronized; as variations, photoreceptors, and pixel grids are described, matching animations immediately materialize on screen.",
+  "topicNamedAtSecond": 70,
+  "techniques": [
+   "Contrasting effortless human intuition with daunting computational challenges",
+   "Revealing the complex numerical matrix hiding underneath a familiar image",
+   "Using an expressive illustrated mascot to guide viewer attention and empathy",
+   "Posing a direct hypothetical challenge to the viewer before defining the solution"
+  ],
+  "lessonsForShortLessons": [
+   "Ground abstract computer science problems in something the viewer can observe instantly on screen.",
+   "Expose the raw mathematical representation of everyday media, such as transforming an image into a grid of brightness floats.",
+   "Delay technical jargon until the intuitive problem and its difficulty are clearly established."
+  ]
+ },
+ {
+  "channel": "3Blue1Brown",
+  "id": "spUNpyF58BY",
+  "hookStyle": "visual preview demonstration",
+  "firstTenSecondsVisual": "After the logo resolves, a complex multi-part dashboard appears: an oscillating wave across the top, an animated loop winding around a circle on the bottom left, and an emerging resonance plot on the bottom right tracking center of mass versus frequency.",
+  "openingIdea": "The presenter displays the finished visual machine right away, declaring that the goal of the lesson is to completely understand how and why this winding animation works.",
+  "knowledgeGap": "What does wrapping a wave around a circle have to do with uncovering hidden frequencies, and how does that red center-of-mass dot reveal them?",
+  "pictureAndWords": "The narration refers directly to the moving machinery on screen, timing the explanation of the goal with the dynamic tracing of the frequency spectrum.",
+  "topicNamedAtSecond": 12,
+  "techniques": [
+   "Showing the finished graphical destination in the opening seconds",
+   "Acknowledging both beginners and experts to lower friction and raise curiosity",
+   "Teasing unexpected applications beyond the immediate domain",
+   "Transitioning rapidly from abstract graphs into tangible acoustic examples"
+  ],
+  "lessonsForShortLessons": [
+   "Display the completed program or animated data structure in action within the first five seconds before dissecting it line by line.",
+   "State the central conceptual goal immediately so the viewer understands why each component matters.",
+   "Ground abstract algorithmic concepts into sensory metaphors like audio frequencies or physical movements."
+  ]
+ },
+ {
+  "channel": "3Blue1Brown",
+  "id": "HEfHFsfGXjs",
+  "hookStyle": "Thought experiment / Visual puzzle",
+  "firstTenSecondsVisual": "After the channel logo, the screen divides into Math showing pi and a unit circle, and Physics showing sliding blocks by a wall, separated by a drawn white diagonal line.",
+  "openingIdea": "The presenter hints at an unbelievable connection between math and physics, then introduces a frictionless simulation of sliding blocks as a game of mathematical croquet.",
+  "knowledgeGap": "Why would counting simple physical block collisions yield a surprising mathematical result, and what will happen when mass scales up?",
+  "pictureAndWords": "The narration explains the idealized physics while visual labels, arrows, and an on-screen collision counter appear in exact synchrony with audible clack sounds.",
+  "topicNamedAtSecond": 11,
+  "techniques": [
+   "Side-by-side contrast between seemingly unrelated domains (math and physics)",
+   "Humorous self-awareness using a spherical cow animation to address physical idealizations",
+   "Auditory reinforcement using distinct clack sound effects tied to an on-screen counter",
+   "Stepping through a simple baseline case first (1:1 mass ratio) before introducing the real puzzle",
+   "Prompting audience anticipation with a direct 'what will happen' question and a mascot character"
+  ],
+  "lessonsForShortLessons": [
+   "Establish the baseline behavior with a trivial example before scaling up input size or complexity.",
+   "Pair abstract counting (such as loops or operations) with a rhythmic sound effect and clear visual counter.",
+   "Frame a theoretical algorithmic phenomenon as a concrete, playful simulation within the first ten seconds."
+  ]
+ },
+ {
+  "channel": "Veritasium",
+  "id": "iSNsgj1OCLA",
+  "hookStyle": "counterintuitive fact",
+  "firstTenSecondsVisual": "The presenter stands in an orange prison jumpsuit speaking energetically to the camera, followed by rapid reaction clips of fellow science creators on video calls.",
+  "openingIdea": "The video opens by declaring the existence of an intensely counterintuitive riddle whose answer still feels wrong even when proven, backed up by shocked reactions from other science communicators.",
+  "knowledgeGap": "What is this bizarre puzzle, why does its solution defy human intuition, and how can the prisoners possibly beat the odds?",
+  "pictureAndWords": "The spoken premise is reinforced visually at every step: a prisoner costume foreshadows the scenario, guest reactions demonstrate authentic confusion, and clear animated tokens neatly track each rule of the game.",
+  "topicNamedAtSecond": 35,
+  "techniques": [
+   "Wearing thematic costume to establish setting and playful tone immediately",
+   "Using reaction clips of recognizable peers to create social proof of the riddle's difficulty",
+   "Challenging existing explanations to raise curiosity and promise a definitive breakdown",
+   "Transitioning from live-action setup into clean paper-styled animation for the rule explanations",
+   "Displaying binary outcomes with unmistakable visual indicators like checkmarks and execution crosses"
+  ],
+  "lessonsForShortLessons": [
+   "State a paradoxical or counterintuitive outcome right away before showing any algorithm or code.",
+   "Map abstract rules to distinct, recognizable graphical symbols to minimize cognitive load.",
+   "Acknowledge the intuitive wrong answer first so the audience appreciates why the correct method works."
+  ]
+ },
+ {
+  "channel": "Primer",
+  "id": "0ZGbIKd0XrM",
+  "hookStyle": "simulation demonstration",
+  "firstTenSecondsVisual": "A tiny blue droplet falls onto a dark slate canvas, expands into a cute pear-shaped blob with blinking eyes, and is joined by a tiny green blob that grows and prompts the blue blob to duplicate or transform.",
+  "openingIdea": "The narrator introduces natural selection by pointing out the limitations of rigid, top-down statistical models and proposing an organic simulation where creatures survive through trait-driven interactions.",
+  "knowledgeGap": "How will autonomous creatures with varying physical traits compete and evolve once placed into a resource-limited arena?",
+  "pictureAndWords": "The narration introduces abstract concepts while crisp 3D character animations visually act out each rule, seamlessly pairing mathematical labels with cute blob behaviors.",
+  "topicNamedAtSecond": 2,
+  "techniques": [
+   "Immediate topic declaration followed by a critique of simpler previous models",
+   "Anthropomorphic 3D blob characters to make algorithmic interactions endearing",
+   "Direct on-screen strike-through of rigid equations to signal a paradigm shift",
+   "Game-like rule establishment with simple three-state mechanics (death, survival, replication)",
+   "Clean visual staging against a neutral dark backdrop to highlight color-coded variables"
+  ],
+  "lessonsForShortLessons": [
+   "State the central algorithmic concept immediately in the opening seconds to focus viewer attention",
+   "Introduce clear, simple transition rules with minimal on-screen text before running a complex system",
+   "Use agent-based visual representations to explain state machines, concurrency, or dynamic system behavior",
+   "Keep character and entity designs minimalistic so processing visual details does not distract from core mechanics"
+  ]
+ },
+ {
+  "channel": "TED-Ed",
+  "id": "wteUW2sL7bc",
+  "hookStyle": "thought experiment",
+  "firstTenSecondsVisual": "After the channel logo displays a human head filled with art tiles, an electric-circuit floor emerges, followed by a white airplane flying just above a green surface.",
+  "openingIdea": "The speaker challenges viewers to imagine a plane skimming the surface of Earth at unbelievable speed while cataloging every blade of grass, then compresses that planetary scenario into the palm of a hand.",
+  "knowledgeGap": "How a small physical drive can reliably pack and read massive amounts of digital information across microscopic surfaces.",
+  "pictureAndWords": "The narration describes extreme speeds and scales while the animation literally renders the plane, orbital path, hand, and crossfade into the spinning platter of an open hard drive.",
+  "topicNamedAtSecond": 22,
+  "techniques": [
+   "Scale-jumping thought experiment that bridges cosmic distance and microscopic detail",
+   "Surprise match cut transitioning a globe in a hand into a physical drive",
+   "Explicit central question posed right before opening the device mechanism",
+   "Color-coded visual representation of abstract magnetic alignments and binary bits"
+  ],
+  "lessonsForShortLessons": [
+   "Ground invisible micro-scale engineering feats in relatable, cinematic human-scale comparisons.",
+   "Deliver the core driving question within the first thirty seconds before unpacking technical mechanisms.",
+   "Use visual metaphors that morph directly into the real physical subject matter."
+  ]
+ },
+ {
+  "channel": "Kurzgesagt",
+  "id": "QW_jlUn4gA8",
+  "hookStyle": "Contradiction of common assumptions",
+  "firstTenSecondsVisual": "Vibrant, geometric spaceships streak through deep space, followed by a Dyson swarm enclosing a glowing star and a cosmic train launching through a warp gate.",
+  "openingIdea": "The video challenges our collective sci-fi intuition, asserting that our idea of advanced alien empires is merely primitive caveman thinking projected onto the cosmos.",
+  "knowledgeGap": "If advanced civilizations do not expand outward by colonizing galaxies and building megastructures, what does genuine advancement look like?",
+  "pictureAndWords": "The narration questions humanity's obsession with scale while the visuals contrast epic interstellar architecture with a primitive cave child demanding 'more', visually equating megastructures with crude appetites.",
+  "topicNamedAtSecond": 27,
+  "techniques": [
+   "Subverting intuitive assumptions in the first sentence",
+   "Juxtaposing high-tech sci-fi imagery with primitive caveman motifs to expose a conceptual flaw",
+   "Reversing scale expectations by shifting focus from cosmic expansion to atomic mastery",
+   "Visual metaphors such as a spaceship deploying silverware to depict resource consumption"
+  ],
+  "lessonsForShortLessons": [
+   "Start by debunking a common naive approach before teaching the optimal algorithm or system design.",
+   "Use exaggerated, playful visual metaphors to instantly communicate invisible trade-offs like memory leaks or CPU bottlenecks.",
+   "Introduce the true conceptual core within thirty seconds to keep short educational videos punchy and focused."
+  ]
+ }
+]

@@ -7,8 +7,24 @@ const ID = /^[a-z][a-z0-9_]{0,15}$/;
 // Characters the voice can't read naturally, or that suggest code or markup.
 const UNSPEAKABLE = /[<>{}[\]\\|^~`@#$%&*_=+/]|->|https?:/;
 
-// With { hook: true } (every new lesson), the first scene must be a short hook.
-const DULL_OPENERS = /^(in this (video|lesson)|today|hello|hi\b|welcome|let's learn|we will learn)/i;
+// With { hook: true } (every new lesson), the first scene must be a short hook,
+// and the script must avoid the stock phrases of generic AI narration.
+const DULL_OPENERS = /^(in this (video|lesson)|today|hello|hi\b|welcome|let's (learn|explore|talk|look|dive)|we will|we're going to|have you ever|ever wondered|did you know|imagine a world)/i;
+export const CLICHES = ["have you ever wondered", "ever wondered", "in this video", "in this lesson", "let's dive", "dive into", "deep dive", "let's explore",
+  "buckle up", "without further ado", "fascinating world", "journey into", "in today's", "today we", "we're going to learn", "we will learn",
+  "unlock the secrets", "the magic of", "game changer", "game-changer", "in conclusion", "in summary", "imagine a world", "plays a crucial role", "it's important to note"];
+/** The rules for a hook's narration, also used to screen hook ideas before judging. */
+export function hookProblems(narration) {
+  const text = String(narration ?? "").trim(), problems = [];
+  const n = text.split(/\s+/).filter(Boolean).length, lines = sentences(text || "x.");
+  if (n > 40 || lines.length > 4) problems.push(`the hook is 1-4 sentences and at most 40 words (now ${n}), 5-15 seconds`);
+  if (lines.some((l) => l.split(/\s+/).length > 21)) problems.push("keep every sentence to 21 words or fewer");
+  if (DULL_OPENERS.test(text)) problems.push('the hook must grab attention at once: no "Today", "In this video", "Have you ever wondered", greetings or "let\'s learn"');
+  for (const c of CLICHES) if (text.toLowerCase().replace(/’/g, "'").includes(c)) problems.push(`"${c}" is stock filler; say something specific`);
+  if (UNSPEAKABLE.test(text)) problems.push("symbols the voice can't read; write them as words");
+  return problems;
+}
+
 export function checkLesson(l, { hook = false } = {}) {
   const errors = [];
   const bad = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -26,11 +42,7 @@ export function checkLesson(l, { hook = false } = {}) {
   if (hook && scenes.length) {
     const h = scenes[0];
     if (h?.id !== "hook") bad("scenes[0]", 'the first scene must have id "hook"');
-    else {
-      const n = String(h.narration ?? "").split(/\s+/).filter(Boolean).length;
-      if (n > 24 || sentences(h.narration ?? "x.").length > 2) bad("scenes[0]", `the hook is 1-2 sentences and at most 24 words (now ${n}), about 5 seconds`);
-      if (DULL_OPENERS.test(String(h.narration ?? "").trim())) bad("scenes[0]", 'the hook must grab attention at once: no "Today", "In this video", greetings or "let\'s learn"');
-    }
+    else for (const p of hookProblems(h.narration).filter((p) => !p.startsWith('"'))) bad("scenes[0]", p);
   }
   const ids = new Set();
   let words = 0;
@@ -56,6 +68,7 @@ export function checkLesson(l, { hook = false } = {}) {
   if (words && (words < 170 || words > 330)) bad("scenes", `the narration is ${words} words; aim for 200-300 words (about ${Math.round(seconds)} s now)`);
 
   const spokenText = scenes.map((s) => s?.narration ?? "").join(" ").toLowerCase();
+  if (hook) for (const c of CLICHES) if (spokenText.replace(/’/g, "'").includes(c)) bad("narration", `"${c}" is stock filler of generic AI videos; say something specific instead`);
   if (!Array.isArray(l.keywords) || l.keywords.length < 4 || l.keywords.length > 14) bad("keywords", "4-14 keywords");
   (l.keywords ?? []).forEach((k, i) => {
     if (!str(k?.term, 32) || !str(k?.meaning, 140)) return bad(`keywords[${i}]`, "needs a term and a one-sentence meaning");

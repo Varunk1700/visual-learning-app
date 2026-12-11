@@ -1,40 +1,424 @@
 {
  "topic": "Round-robin CPU scheduling",
  "id": "round-robin",
- "model": "gemini-3.8-flash",
- "started": "2026-12-11T20:16:32.450Z",
+ "style": "studio",
+ "model": "gemini-3.6-flash",
+ "judge": "gemini-3.5-flash",
+ "maxCalls": 5,
+ "started": "2026-12-11T22:27:13.220Z",
+ "calls": 5,
  "steps": [
   {
-   "name": "Writing the script",
-   "seconds": 70.942,
-   "version": "gemini-3.8-flash",
-   "tokens": 6904,
-   "problems": [
-    "keywords[0]: \"CPU\" is never said in the narration; say it, or drop the keyword",
-    "keywords[6]: \"preemption\" is never said in the narration; say it, or drop the keyword",
-    "keywords[7]: \"starvation\" is never said in the narration; say it, or drop the keyword"
-   ]
+   "name": "1. Studying the topic and inventing openings",
+   "seconds": 36.585,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 6278
   },
   {
-   "name": "Writing the script (fix 1)",
-   "seconds": 57.478,
-   "version": "gemini-3.8-flash",
-   "tokens": 8165,
-   "problems": []
+   "name": "2. Judging the openings",
+   "seconds": 14.205,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 6509
   },
   {
-   "name": "Checking the facts",
-   "seconds": 54.668,
-   "version": "gemini-3.8-flash",
-   "tokens": 2170
+   "name": "3. Planning the story and writing the script",
+   "seconds": 28.533,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 10968
   },
   {
-   "name": "Writing the storyboard",
-   "seconds": 78.264,
-   "version": "gemini-3.8-flash",
-   "tokens": 17168,
-   "problems": []
+   "name": "4. Checking the facts and reviewing the story",
+   "seconds": 9.493,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 5234
+  },
+  {
+   "name": "5. Fixing the script and writing the storyboard",
+   "seconds": 32.174,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 17820
   }
  ],
- "finished": "2026-12-11T20:20:53.814Z"
+ "hooks": [
+  {
+   "style": "Failure demo",
+   "narration": "Three quick tasks are waiting behind one massive job. If the CPU finishes the big task first, tiny tasks freeze for seconds.",
+   "onScreen": [
+    "A large red block tagged 100 ms moves onto the glowing CPU spot.",
+    "Three tiny blue blocks tagged 1 ms line up behind it, fidgeting with exclamation marks.",
+    "A timeline fills with solid red up to 100 ms while the blue blocks stay frozen.",
+    "A counter ticks up total wait time for the short tasks to 300 ms combined."
+   ],
+   "question": "How can a single processor run tiny tasks immediately without canceling long jobs?",
+   "payoff": "By slicing execution into fixed time chunks, short tasks finish in milliseconds while long tasks steadily advance.",
+   "honesty": "Task switching overhead is set to zero in the initial demonstration for visual clarity.",
+   "problems": [],
+   "judged": {
+    "index": 0,
+    "scores": {
+     "curiosity": {
+      "score": 7,
+      "why": "Shows immediate friction between long and short jobs, creating a clear problem the viewer wants solved."
+     },
+     "specificity": {
+      "score": 7,
+      "why": "Directly illustrates head-of-line blocking in CPU task scheduling."
+     },
+     "originality": {
+      "score": 7,
+      "why": "Avoids stock opener phrases and demonstrates the queue problem visually."
+     },
+     "educationalValue": {
+      "score": 8,
+      "why": "Directly sets up why preemptive round-robin scheduling is needed over First-Come First-Served."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "Clear visual contrast between the huge blocking task and fidgeting short tasks with a running wait counter."
+     },
+     "honesty": {
+      "score": 8,
+      "why": "Explicitly notes that context switching overhead is zeroed out for the initial demonstration."
+     }
+    },
+    "generic": false,
+    "critique": "Strong failure demonstration of the convoy effect that cleanly sets up time-slicing. To make it stronger, hint visually at the slicing action at the end of the hook."
+   },
+   "verdict": {
+    "pass": true,
+    "mean": 7.5,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Counterintuitive fact",
+   "narration": "Giving every task a smaller time slice makes response feel faster. But shrink it too far, and total work done plummets to zero.",
+   "onScreen": [
+    "A timer labeled Quantum counts down from 10 ms to 0.1 ms.",
+    "Coloured blocks swap on and off a central glowing CPU pad at high speed.",
+    "A grey bar labeled Overhead expands between block swaps, swallowing the timeline.",
+    "The total work counter stops incrementing entirely."
+   ],
+   "question": "Why does making process time slices smaller eventually stop any real work from completing?",
+   "payoff": "Every swap costs context-switching overhead, so quantums must balance responsiveness against processor time wasted switching.",
+   "honesty": "Hardware context switches take microseconds and save registers, represented here as grey overhead bars.",
+   "problems": [],
+   "judged": {
+    "index": 1,
+    "scores": {
+     "curiosity": {
+      "score": 8,
+      "why": "Presents a compelling paradox where making things faster eventually causes work to completely stop."
+     },
+     "specificity": {
+      "score": 8,
+      "why": "Focuses specifically on time slice quantum length and context switching overhead in round-robin."
+     },
+     "originality": {
+      "score": 8,
+      "why": "Starts with an edge-case trade-off rather than a generic introduction."
+     },
+     "educationalValue": {
+      "score": 8,
+      "why": "Immediately targets the core design dilemma of round-robin scheduling."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "The grey overhead bar visually swallowing the active timeline communicates thrashing immediately."
+     },
+     "honesty": {
+      "score": 8,
+      "why": "Accurately represents register saving and microsecond context switch overhead."
+     }
+    },
+    "generic": false,
+    "critique": "Visually dynamic and counterintuitive hook. Make sure the distinction between process execution time and switching overhead is clearly color-coded from frame one."
+   },
+   "verdict": {
+    "pass": true,
+    "mean": 8,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Real-world problem",
+   "narration": "Pressing a key shouldn't freeze because a video is rendering. Yet both tasks need the exact same processor core.",
+   "onScreen": [
+    "A huge purple block tagged Render 50 ms occupies the central CPU spot.",
+    "A small green block tagged Keypress 1 ms steps up and fidgets in line.",
+    "A giant red exclamation sign appears over the keypress block as a latency counter hits 50 ms."
+   ],
+   "question": "How does an operating system maintain instant interactive response during heavy CPU calculations?",
+   "payoff": "Round-robin cycles through active tasks so keyboard inputs wait no longer than one single time slice.",
+   "honesty": "Modern CPUs have multiple cores, but time-slicing within a single core remains the baseline scheduling mechanism.",
+   "problems": [],
+   "judged": {
+    "index": 2,
+    "scores": {
+     "curiosity": {
+      "score": 7,
+      "why": "Uses a relatable desktop experience (keypress latency during render) to spark interest."
+     },
+     "specificity": {
+      "score": 7,
+      "why": "Ties process scheduling directly to user-perceived interactive latency."
+     },
+     "originality": {
+      "score": 6,
+      "why": "The phrasing is slightly typical of YouTube tech explanations, though grounded in a real problem."
+     },
+     "educationalValue": {
+      "score": 7,
+      "why": "Connects interactive task prioritization to time-slice bounds."
+     },
+     "visualStrength": {
+      "score": 7,
+      "why": "Good visual pairing of a 50 ms render block blocking a 1 ms keypress."
+     },
+     "honesty": {
+      "score": 8,
+      "why": "Correctly acknowledges multi-core systems while grounding single-core scheduling mechanics."
+     }
+    },
+    "generic": false,
+    "critique": "Solid real-world problem framing. To improve, show the user interface lagging on screen alongside the CPU queue block diagram."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 7,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Thought experiment",
+   "narration": "Suppose four players share one arcade game. Instead of letting player one finish the game, each gets exactly three minutes per turn.",
+   "onScreen": [
+    "Four coloured blocks queue before a central glowing spot.",
+    "Block 1 steps onto the spot as a three-minute clock counter rolls down.",
+    "Block 1 slides to the back of the queue while Block 2 steps up.",
+    "A timeline fills with fair alternating segments of colour."
+   ],
+   "question": "What is the optimal turn duration to keep everyone moving without wasting time changing seats?",
+   "payoff": "Choosing the quantum length balances short queue wait times against lost time spent switching between tasks.",
+   "honesty": "Arcade players swapping seats mirrors context switching, though human switches are far slower than CPU switches.",
+   "problems": [],
+   "judged": {
+    "index": 3,
+    "scores": {
+     "curiosity": {
+      "score": 5,
+      "why": "An arcade game turn analogy is familiar, but lacks immediate tension or urgency."
+     },
+     "specificity": {
+      "score": 5,
+      "why": "Relies heavily on a human analogy rather than showing CPU scheduling mechanics directly."
+     },
+     "originality": {
+      "score": 5,
+      "why": "Fulfills the prompt format but feels like a generic classroom thought experiment."
+     },
+     "educationalValue": {
+      "score": 6,
+      "why": "Maps turn-taking to round-robin, but human scale obscures microsecond CPU scheduling reality."
+     },
+     "visualStrength": {
+      "score": 6,
+      "why": "Simple queue animation, but less dramatic than real process timing diagrams."
+     },
+     "honesty": {
+      "score": 7,
+      "why": "Notes the speed difference between human seat swapping and hardware context switching."
+     }
+    },
+    "generic": false,
+    "critique": "The arcade analogy slows down the pacing. Grounding the visually moving elements in actual computer processes will make the hook far more engaging."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 5.7,
+    "low": [
+     "curiosity",
+     "specificity",
+     "originality"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Scenario",
+   "narration": "Task A needs seven milliseconds, Task B needs two, and Task C needs four. A single core can only run one task at a time.",
+   "onScreen": [
+    "Three blocks labeled A (7 ms), B (2 ms), and C (4 ms) line up.",
+    "A glowing CPU pad sits empty in front of the queue.",
+    "A timeline counter stands at zero milliseconds."
+   ],
+   "question": "How should the processor split time between these three tasks to minimize average wait time?",
+   "payoff": "Rotating A, B, and C with a 3-millisecond quantum lets B finish at time 5, C at 12, and A at 13.",
+   "honesty": "In real systems, tasks arrive dynamically over time rather than arriving all at once in a fixed batch.",
+   "problems": [],
+   "judged": {
+    "index": 4,
+    "scores": {
+     "curiosity": {
+      "score": 4,
+      "why": "Reads like a dry textbook math problem rather than an intriguing hook."
+     },
+     "specificity": {
+      "score": 7,
+      "why": "Contains specific task durations, but framed like a generic exam question."
+     },
+     "originality": {
+      "score": 3,
+      "why": "Uses classic standard AI prompt structure listing Task A, Task B, and Task C."
+     },
+     "educationalValue": {
+      "score": 6,
+      "why": "Prepares for a numerical example, but fails to excite interest first."
+     },
+     "visualStrength": {
+      "score": 4,
+      "why": "Static blocks sitting in front of an empty CPU pad offer very little movement initially."
+     },
+     "honesty": {
+      "score": 8,
+      "why": "Notes that real tasks arrive dynamically rather than in a static batch."
+     }
+    },
+    "generic": false,
+    "critique": "Feels like a slide from an academic lecture. Ditch the 'Task A needs 7ms' narration and lead with visual action and conflict."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 5.3,
+    "low": [
+     "curiosity",
+     "originality",
+     "visualStrength"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Visual mystery",
+   "narration": "Watch these three tasks run. The shortest task arrived second, but it crosses the finish line long before the task ahead of it.",
+   "onScreen": [
+    "Block A (7 ms) enters the CPU spot, runs briefly, then slides back behind Block B (2 ms).",
+    "Block B steps onto the CPU spot, finishes, and flashes green with a checkmark.",
+    "Block A sits waiting in line behind Block C."
+   ],
+   "question": "Why did the processor push a running task back into line before it finished?",
+   "payoff": "The time slice timer expired, forcing Task A to yield the processor so waiting tasks could progress.",
+   "honesty": "Operating system timer interrupts force task switches automatically, represented here as blocks sliding back.",
+   "problems": [],
+   "judged": {
+    "index": 5,
+    "scores": {
+     "curiosity": {
+      "score": 7,
+      "why": "Seeing a running process forcefully pushed back creates an immediate visual question."
+     },
+     "specificity": {
+      "score": 8,
+      "why": "Demonstrates preemptive time-slicing in action before naming the quantum."
+     },
+     "originality": {
+      "score": 7,
+      "why": "Shows the outcome of preemption directly rather than explaining standard rules."
+     },
+     "educationalValue": {
+      "score": 8,
+      "why": "Leads naturally into explaining timer interrupts and round-robin queues."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "Clear animation of task swapping places mid-execution raises the question instantly."
+     },
+     "honesty": {
+      "score": 8,
+      "why": "Accurately attributes task yielding to hardware timer interrupts."
+     }
+    },
+    "generic": false,
+    "critique": "Great visual mystery that demonstrates preemption before explaining it. Make the visual trigger for the timer expiration stand out clearly on screen."
+   },
+   "verdict": {
+    "pass": true,
+    "mean": 7.7,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  }
+ ],
+ "review": {
+  "facts": [],
+  "story": {
+   "scores": {
+    "hookCuriosity": {
+     "score": 7,
+     "why": "It opens with a concrete contradiction: smaller time slices improve responsiveness, but shrinking them too much causes system throughput to collapse."
+    },
+    "hookSpecificity": {
+     "score": 8,
+     "why": "The opening directly addresses time quantums and switching penalty, making it completely specific to Round-Robin CPU scheduling."
+    },
+    "visualHook": {
+     "score": 8,
+     "why": "From the very first frame, a countdown timer ticks while blocks swap rapidly on the CPU pad and grey overhead swallows the timeline."
+    },
+    "progression": {
+     "score": 7,
+     "why": "The narrative flows naturally from FCFS starvation to Round-Robin queueing, through a concrete trace, into the overhead constraint."
+    },
+    "everySceneNeeded": {
+     "score": 6,
+     "why": "The final 'Recap' scene duplicates the lesson's core takeaway that was already clearly established in the 'Payoff' scene and could be merged into it."
+    },
+    "payoff": {
+     "score": 8,
+     "why": "The payoff directly answers the hook's central question by pointing back to context-switching overhead swallowing available CPU cycles."
+    },
+    "noFiller": {
+     "score": 6,
+     "why": "The dedicated recap scene repeats previous explanations without adding new depth or visualization."
+    },
+    "clarity": {
+     "score": 8,
+     "why": "The 3 ms quantum numerical example with Ava (7ms), Bob (2ms), and Carl (4ms) is trace-verified, completely accurate, and easy to follow."
+    },
+    "takeaway": {
+     "score": 7,
+     "why": "It leaves the viewer with a clear rule of thumb: time quantum must be much larger than context-switch overhead (Quantum >> Overhead)."
+    }
+   },
+   "strengths": [
+    "The worked example numbers are mathematically flawless and cleanly tracked visually step-by-step.",
+    "The visual hook immediately demonstrates the physical trade-off between task switching speed and wasted overhead.",
+    "The quiz question tests the exact trade-off mathematical relationship with an intuitive overhead scenario."
+   ],
+   "mustFix": [
+    "Remove or merge the 'Recap' scene into the 'Payoff' scene to avoid end-of-lesson repetition and keyword recap."
+   ]
+  },
+  "verdict": {
+   "pass": false,
+   "mean": 7.2,
+   "low": [
+    "everySceneNeeded",
+    "noFiller"
+   ],
+   "bar": "mean 7.5+, nothing under 7"
+  }
+ },
+ "handEdits": [
+  "hook: \"Giving every task a smaller time slice makes system response time feel much faster. But if you shrink it too far, the total work completed plummets to zero. Why does making time slices smaller eventually stop any real work from completing?\" -> \"Giving every task a smaller time slice makes response time feel faster. But shrink it too far, and the total work completed drops toward zero. Why does making slices smaller eventually stop real work?\""
+ ],
+ "finished": "2026-12-11T22:34:03.856Z"
 }

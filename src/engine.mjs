@@ -12,7 +12,7 @@ import { makeCharacter, makeHost, faceTexture, hostFace } from "./characters.mjs
 const W = 1920, H = 1080;
 const PALETTES = {
   classic: { white: 0xf1f4f8, orange: 0xe04a28, blue: 0x2a4a8c, green: 0x0a8560, purple: 0x6a4fb0, dark: 0x232c3b, grey: 0x56647a, yellow: 0xe8a91c, pink: 0xd6457f, teal: 0x1a9e9e },
-  vivid: { white: 0xffffff, orange: 0xff7a3d, blue: 0x3f7cff, green: 0x19c37d, purple: 0x9b5cff, dark: 0x2d2a55, grey: 0x8a93b8, yellow: 0xffc83d, pink: 0xff5fa2, teal: 0x14bfc0 },
+  vivid: { white: 0xf4f6ff, orange: 0xff8a4c, blue: 0x4c8dff, green: 0x2fd59a, purple: 0xa07bff, dark: 0x1a2048, grey: 0x5d6a9a, yellow: 0xffcf4d, pink: 0xff6b9d, teal: 0x2ad4d4 },
 };
 const WAIT = [1.2, 3.3, 0.9];
 const BIG = [1.3, 1.6, 0.5], SMALL = [ROW.w, ROW.h, ROW.d];
@@ -54,13 +54,14 @@ function seeded(seed) {
 }
 
 export function build(stage, board, timing, captions = true) {
-  const vivid = board.style === "vivid";
+  // "studio" is the grown-up variant of vivid: same stage, but faceless blocks, no host, no confetti.
+  const studio = board.style === "studio", vivid = board.style === "vivid" || studio;
   const P = PALETTES[vivid ? "vivid" : "classic"];
   const ROLE = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, new THREE.Color(v)]));
   const CSS = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, `#${v.toString(16).padStart(6, "0")}`]));
   const rgb = (name) => ROLE[name ?? "grey"].toArray();
   const inkOf = (name) => (name === "white" || (vivid && name === "yellow") ? c.ink.toArray() : c.white.toArray());
-  if (vivid) { c.rack.setHex(0x2d2a55); c.slot.setHex(0x46427e); c.disk.setHex(P.purple); stage.classList.add("vivid"); }
+  if (vivid) { c.rack.setHex(0x1f2756); c.slot.setHex(0x2e3873); c.disk.setHex(P.purple); stage.classList.add("vivid"); if (studio) stage.classList.add("studio"); }
 
   // ---- Stage ----
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: vivid });
@@ -71,7 +72,15 @@ export function build(stage, board, timing, captions = true) {
   const scene = new THREE.Scene();
   if (vivid) { renderer.setClearColor(0x000000, 0); renderer.autoClear = false; } else scene.background = c.bg;
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = vivid ? 0.55 : 0.42;
+  scene.environmentIntensity = vivid ? 0.6 : 0.42;
+  if (vivid) {
+    // A dark studio stage: a faint floor grid fading into fog, soft fill light.
+    scene.add(new THREE.HemisphereLight(0xbfd0ff, 0x1a1f40, 0.7));
+    const grid = new THREE.GridHelper(240, 120, 0x3b4a8f, 0x29336a);
+    grid.material.transparent = true; grid.material.opacity = 0.4; grid.position.y = 0.003;
+    scene.add(grid);
+    scene.fog = new THREE.Fog(0x131a3c, 26, 70);
+  }
   const sun = new THREE.DirectionalLight(0xffffff, 1.75);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -79,7 +88,7 @@ export function build(stage, board, timing, captions = true) {
   sun.shadow.radius = 4;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 160), new THREE.ShadowMaterial({ color: vivid ? 0x3a2f7a : 0x1b2a44, opacity: vivid ? 0.2 : 0.22 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 160), new THREE.ShadowMaterial({ color: vivid ? 0x000000 : 0x1b2a44, opacity: vivid ? 0.45 : 0.22 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
@@ -123,7 +132,8 @@ export function build(stage, board, timing, captions = true) {
   const GAP = 6.5, NEAR = 2.2;
   let backX = 4.25, strips = 0, lastBack = null;
   const RX = 80; // the diagram stands far away, reached by a cut
-  const gapFor = (type) => (lastBack && ["spot", "line"].includes(type) && ["spot", "line"].includes(lastBack) ? NEAR - GAP : 0);
+  const CLOSE = ["spot", "line", "counter", "timeline"];
+  const gapFor = (type) => (lastBack && CLOSE.includes(type) && CLOSE.includes(lastBack) ? NEAR - GAP : 0);
   const labelColor = (name) => CSS[name] ?? CSS.orange;
   for (const o of board.objects) {
     const ob = { ...o, vis: new Track(0), pop: new Track(1) };
@@ -172,11 +182,12 @@ export function build(stage, board, timing, captions = true) {
       const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.85, 0.16, 72), new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.35, roughness: 0.3, transparent: true }));
       pad.position.set(ob.x, 0.08, 0);
       pad.receiveShadow = true;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.07, 12, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6, transparent: true }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.07, 12, 96), new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.9, transparent: true }));
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(ob.x, 0.1, 0);
       scene.add(pad, ring);
       ob.meshes = [pad, ring];
+      ob.padColor = new Track(rgb(o.color ?? "yellow"));
       ob.occupants = [];
       ob.place = (i, n) => [ob.x + (i - (n - 1) / 2) * 1.85, 0.16, 0];
     }
@@ -202,7 +213,23 @@ export function build(stage, board, timing, captions = true) {
       ob.slotPos = (i) => [ob.x + len / 2 - 1.2 - i * 1.9, 0.06, 0];
       ob.queue = [];
     }
-    if (["table", "stack", "spot", "line"].includes(o.type)) lastBack = o.type;
+    if (o.type === "counter") {
+      backX += gapFor("counter");
+      ob.x = backX + 1.8; backX += 3.6 + GAP;
+      ob.meshes = [box(scene, 3.4, 1.7, 0.35, c.rack, ob.x, 2.35, 0, 0.18), box(scene, 0.3, 1.5, 0.3, c.rack, ob.x, 0.75, 0, 0.08)];
+      ob.meshes.forEach((m) => (m.material.transparent = true));
+      ob.val = new Track(o.value ?? 0);
+    }
+    if (o.type === "timeline") {
+      backX += gapFor("timeline");
+      ob.len = 8.4; ob.x = backX + ob.len / 2 + 0.3; backX += ob.len + 0.6 + GAP;
+      ob.u = ob.len / o.span; ob.x0 = ob.x - ob.len / 2;
+      ob.meshes = [box(scene, ob.len + 0.4, 1.0, 0.3, c.rack, ob.x, 1.95, -0.05, 0.12),
+        ...[-1, 1].map((sd) => box(scene, 0.2, 1.45, 0.2, c.rack, ob.x + sd * (ob.len / 2 - 0.3), 0.72, -0.05, 0.06))];
+      ob.meshes.forEach((m) => (m.material.transparent = true));
+      ob.segs = []; ob.cursor = 0;
+    }
+    if (["table", "stack", "spot", "line", "counter", "timeline"].includes(o.type)) lastBack = o.type;
     if (o.type === "token") {
       ob.p = piece(o.text, o.color ?? "orange", BIG, WAIT, { op: 0 });
       ob.vis.v0 = [1];
@@ -213,13 +240,13 @@ export function build(stage, board, timing, captions = true) {
       ob.steps = o.rows.map((r, i) => r.steps.map((s, j) => {
         const x = RX - 1.2 + j * 4.2;
         const p = piece(s, palette[j % palette.length], [3.3, 1.35, 0.6], [x, ob.rowY[i], -1.2], { op: 0, owner: ob, shadow: false });
-        const link = j ? box(scene, 0.9, 0.12, 0.12, c.ink, x - 2.1, ob.rowY[i], 0, 0.05) : null;
+        const link = j ? box(scene, 0.9, 0.12, 0.12, vivid ? new THREE.Color(0x8d99d6) : c.ink, x - 2.1, ob.rowY[i], 0, 0.05) : null;
         if (link) { link.castShadow = false; link.visible = false; }
         return { p, link, x };
       }));
     }
     if (o.type === "character") {
-      ob.ch = makeCharacter(scene, ROLE[o.color ?? "orange"]);
+      ob.ch = makeCharacter(scene, ROLE[o.color ?? "orange"], { face: !studio });
       ob.moods = [{ t: -1, mood: o.mood ?? "calm" }];
       ob.jumps = [];
       ob.tags = [];
@@ -323,6 +350,7 @@ export function build(stage, board, timing, captions = true) {
     if (style) el.style.cssText = style;
     stage.insertBefore(el, stage.querySelector("#fade"));
     labels.push({ el, at, opacity });
+    return el;
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const visOf = (o) => (t) => o.vis.value(t)[0];
@@ -339,6 +367,15 @@ export function build(stage, board, timing, captions = true) {
       addLabel(esc(o.title), "place", () => [o.x, 3.35, 0], visOf(o), `--tint:${labelColor(o.color ?? "teal")}`);
       addLabel("front", "small", () => [o.x + o.len / 2 + 0.75, 0.35, 0.6], visOf(o));
     }
+    if (o.type === "counter") {
+      addLabel(esc(o.title), "place", () => [o.x, 3.65, 0], visOf(o), `--tint:${labelColor(o.color ?? "yellow")}`);
+      o.numEl = addLabel("", "counter", () => [o.x, 2.35, 0.25], visOf(o), `--tint:${labelColor(o.color ?? "yellow")}`);
+    }
+    if (o.type === "timeline") {
+      addLabel(esc(o.title), "place", () => [o.x, 3.05, 0], visOf(o), "--tint:#c9d2ff");
+      const every = o.span > 12 ? 2 : 1;
+      for (let i = 0; i <= o.span; i += every) addLabel(`${i}${i === o.span && o.unit ? ` ${esc(o.unit)}` : ""}`, "small light tick", () => [o.x0 + i * o.u, 1.2, 0.2], visOf(o));
+    }
     if (o.type === "character") addLabel(esc(o.name), "name", (t) => { const p = o.pos.value(t); return [p[0], -0.05, p[2] + 1.0]; }, visOf(o), `--tint:${labelColor(o.color ?? "orange")}`);
     if (o.type === "diagram") o.rows.forEach((row, i) => {
       const first = o.steps[i][0].p;
@@ -350,7 +387,7 @@ export function build(stage, board, timing, captions = true) {
     return (t) => {
       if (o.type === "table") return [o.x, o.height + 1.5, 0];
       if (o.type === "stack") return [o.x, 4.3, 0];
-      if (o.type === "spot" || o.type === "line") return [o.x, 4.2, 0];
+      if (["spot", "line", "counter", "timeline"].includes(o.type)) return [o.x, 4.2, 0];
       if (kind === "character") { const p = o.pos.value(t); return [p[0], p[1] + 2.75, p[2] + 0.3]; }
       const ps = piecesOf(ref, t);
       const avg = [0, 1, 2].map((i) => ps.reduce((s, p) => s + p.pos.value(t)[i], 0) / Math.max(ps.length, 1));
@@ -458,6 +495,8 @@ export function build(stage, board, timing, captions = true) {
       addLabel(esc(a.text) + (a.sub ? `<small>${esc(a.sub)}</small>` : ""), vivid ? "bubble" : "", at, (time) => span(time, seg.t, seg.t + 0.3) * (1 - span(time, seg.end - 0.1, seg.end + 0.2)) * owner.vis.value(time)[0]);
     },
     paint(a, t) {
+      const target = objs.get(parseRef(a.paint).id);
+      if (target.type === "spot") return void target.padColor.to(t, rgb(a.color), 0.5);
       for (const p of piecesOf(a.paint, t)) { p.base.to(t, rgb(a.color), 0.5); p.ink.to(t, inkOf(a.color), 0.5); }
     },
     highlight(a, t) {
@@ -540,7 +579,7 @@ export function build(stage, board, timing, captions = true) {
     mood(a, t) {
       const o = objs.get(a.mood);
       o.moods.push({ t, mood: a.is });
-      if (LIVELY.includes(a.is)) { o.jumps.push(t); sound(t, "boing"); }
+      if (LIVELY.includes(a.is) && !studio) { o.jumps.push(t); sound(t, "boing"); }
     },
     tag(a, t) { const o = objs.get(a.tag); setTag(o, t, a.text, a.color); sound(t, "tick"); },
     enqueue(a, t) {
@@ -595,7 +634,36 @@ export function build(stage, board, timing, captions = true) {
       if (kind === "character") at = o.pos.value(t + 0.3).map((v, i) => v + [0, 2.2, 0.4][i]);
       else if (o.type === "diagram" || kind === "object") { const b = boxOf(o.id, t + 0.3); at = [(b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2 + 0.5]; }
       else at = where(a.burst, t);
-      burst(at, t);
+      if (!studio) burst(at, t);
+    },
+    count(a, t) {
+      const o = objs.get(a.count);
+      o.val.to(t, a.to, a.seconds ?? 1.5, 0, (x) => x);
+      o.decimals = Math.max(o.decimals ?? 0, Number.isInteger(a.to) ? 0 : 1);
+      sound(t, "tick"); sound(t + (a.seconds ?? 1.5), "tick");
+    },
+    segment(a, t) {
+      const o = objs.get(a.segment), dur = a.seconds ?? 1.2;
+      const w = a.length * o.u, start = o.x0 + o.cursor * o.u;
+      o.cursor += a.length;
+      const g = tile(scene, a.text || " ", ROLE[a.color ?? "blue"], Math.max(0.1, w - 0.08), 0.7, 0.36);
+      g.position.set(start + w / 2, 1.95, 0.2);
+      o.segs.push({ g, t, dur, w });
+      sound(t, "tick");
+    },
+    emit(a, t) {
+      const r = parseRef(a.emit), o = objs.get(r.id), n = a.times ?? 3, seconds = a.seconds ?? 2;
+      const rand = seeded(Math.round(t * 1000) + n);
+      for (let i = 0; i < n; i++) {
+        const t0 = t + (i * seconds) / n, dx = (rand() - 0.5) * 1.1;
+        const base = (time) => {
+          if (kindOf(r, o) === "character") { const p = o.pos.value(time); return [p[0], p[1] + 2.3, p[2]]; }
+          if (o.type === "token") return o.p.pos.value(time);
+          return [o.x ?? 0, 2.6, 0];
+        };
+        addLabel(esc(a.text), "emit", (time) => { const k = clamp((time - t0) / 1.6), b = base(time); return [b[0] + dx + Math.sin(k * 6) * 0.15, b[1] + k * 1.7, b[2] + 0.3]; },
+          (time) => (time < t0 || time > t0 + 1.6 ? 0 : Math.sin(Math.PI * clamp((time - t0) / 1.6))), `--tint:${CSS[a.color ?? "yellow"]}`);
+      }
     },
     host(a, t) { hostEvents.push({ t, act: a.host, say: a.say ?? null }); sound(t, a.say ? "blip" : "pop"); },
   };
@@ -611,6 +679,8 @@ export function build(stage, board, timing, captions = true) {
     if (o.type === "stack") add([o.x, 1.9, 0], [1.8, 2, 1.8]);
     if (o.type === "spot") add([o.x, 1.8, 0], [2.1, 1.8, 1.2]);
     if (o.type === "line") add([o.x, 1.8, 0], [o.len / 2 + 0.2, 1.8, 1.2]);
+    if (o.type === "counter") add([o.x, 2.1, 0], [1.9, 2.0, 0.4]);
+    if (o.type === "timeline") add([o.x, 1.9, 0], [o.len / 2 + 0.5, 1.6, 0.4]);
     if (o.type === "character") { const p = o.pos.value(t); add([p[0], p[1] + 1.15, p[2]], [1.0, 1.75, 0.7]); }
     if (o.type === "diagram") { o.steps.forEach((row, i) => row.forEach((s) => add([s.x, o.rowY[i], 0], [1.65, 0.7, 0.3]))); b.min.x = Math.min(b.min.x, RX - (vivid ? 10 : 6.8)); }
     return b;
@@ -642,24 +712,24 @@ export function build(stage, board, timing, captions = true) {
   const punch = (t) => Math.max(0, ...punches.map((p) => span(t, p, p + 0.25) * (1 - span(t, p + 0.7, p + 1.6))));
 
   // ---- Bit, the host, and the moving background (vivid) ----
-  const host = vivid ? makeHost() : null;
+  const host = vivid && !studio ? makeHost() : null;
   const bubbleEl = stage.querySelector("#bubble"), headlineEl = stage.querySelector("#headline");
   const shapes = [];
   if (vivid) {
     const bg = document.createElement("div");
     bg.id = "bg";
     stage.prepend(bg);
-    const rand = seeded(42), kinds = ["dot", "ring", "plus", "tri", "squiggle"], tints = ["orange", "blue", "green", "purple", "yellow", "pink", "teal"];
-    for (let i = 0; i < 18; i++) {
+    const rand = seeded(42), tints = ["blue", "purple", "teal", "pink", "blue", "purple"];
+    for (let i = 0; i < 6; i++) {
       const el = document.createElement("i");
-      const kind = kinds[i % kinds.length];
-      el.className = kind;
-      el.style.setProperty("--c", CSS[tints[i % tints.length]]);
-      const size = 34 + rand() * 80;
+      el.className = "glow";
+      el.style.setProperty("--c", CSS[tints[i]]);
+      const size = 380 + rand() * 420;
       el.style.width = el.style.height = `${size}px`;
       bg.append(el);
-      shapes.push({ el, x: rand() * 100, y: rand() * 100, speed: 0.6 + rand() * 1.4, spin: (rand() - 0.5) * 40, sway: rand() * 6 });
+      shapes.push({ el, x: rand() * 100 - 15, y: rand() * 100, speed: 0.25 + rand() * 0.35, spin: 0, sway: rand() * 6, size });
     }
+    shapes.bg = bg;
   }
   function drawHost(t) {
     if (!host) return false;
@@ -740,10 +810,27 @@ export function build(stage, board, timing, captions = true) {
         o.rack.slots.forEach((s, i) => (s.position.z = o.slotZ[i].value(t)[0]));
       }
       if (o.type === "stack") for (const m of o.meshes) { m.visible = vis > 0.01; m.material.opacity = vis; }
+      if (o.type === "counter") {
+        for (const m of o.meshes) { m.visible = vis > 0.01; m.material.opacity = vis; }
+        const val = o.val.value(t)[0];
+        o.numEl.innerHTML = `${o.decimals ? val.toFixed(1) : Math.round(val)}${o.unit ? `<small> ${esc(o.unit)}</small>` : ""}`;
+      }
+      if (o.type === "timeline") {
+        for (const m of o.meshes) { m.visible = vis > 0.01; m.material.opacity = vis; }
+        for (const sg of o.segs) {
+          const k = span(t, sg.t, sg.t + sg.dur), [body, face] = sg.g.children;
+          sg.g.visible = t >= sg.t && vis > 0.01;
+          body.scale.x = Math.max(0.001, k);
+          body.position.x = -(sg.w / 2) * (1 - k);
+          body.material.opacity = vis;
+          face.material.opacity = vis * span(t, sg.t + sg.dur - 0.15, sg.t + sg.dur + 0.2);
+        }
+      }
+      if (o.type === "spot") { cA.fromArray(o.padColor.value(t)); for (const m of o.meshes) { m.material.color.copy(cA); m.material.emissive.copy(cA); } o.meshes[0].material.color.multiplyScalar(0.55); }
       if (o.type === "spot" || o.type === "line") for (const m of o.meshes) {
         m.visible = vis > 0.01;
         m.material.opacity = vis * (m === o.meshes[0] && o.type === "line" ? 0.55 : 1);
-        if (o.type === "spot" && m === o.meshes[0]) m.material.emissiveIntensity = 0.3 + 0.12 * Math.sin(t * 3);
+        if (o.type === "spot" && m === o.meshes[0]) m.material.emissiveIntensity = 0.16 + 0.06 * Math.sin(t * 3);
       }
       if (o.type === "diagram") o.steps.flat().forEach((s) => s.link && (s.link.visible = s.shownAt !== undefined && t >= s.shownAt));
       if (o.type === "character") {
@@ -753,11 +840,14 @@ export function build(stage, board, timing, captions = true) {
         g.position.set(at[0], at[1] + lift + jump * 0.55, at[2]);
         const s = o.pop.value(t)[0];
         g.scale.setScalar(s);
-        const breathe = Math.sin(t * 2.6 + o.phase);
+        const m = latest(o.moods, t), mood = m.mood;
+        const frozen = mood === "frozen" ? span(t, m.t, m.t + 0.6) : 0;
+        const breathe = Math.sin(t * 2.6 + o.phase) * (1 - frozen);
         o.ch.inner.scale.set(1 - 0.012 * breathe, 1 + 0.025 * breathe, 1);
-        o.ch.inner.rotation.set(0, Math.sin(t * 0.6 + o.phase) * 0.12, lift ? Math.sin(t * 14) * 0.05 : 0);
-        const mood = latest(o.moods, t).mood;
-        o.ch.setFace(faceTexture(mood, ((t + o.phase) % 3.9) < 0.13));
+        o.ch.inner.rotation.set(0, Math.sin(t * 0.6 + o.phase) * 0.12 * (1 - frozen), lift ? Math.sin(t * 14) * 0.05 : 0);
+        if (mood === "impatient") { g.position.x += Math.sin(t * 38) * 0.035; o.ch.inner.rotation.z = Math.sin(t * 9) * 0.04; }
+        o.ch.tint(frozen);
+        o.ch.setFace(faceTexture(mood, mood !== "frozen" && ((t + o.phase) % 3.9) < 0.13));
         o.ch.fade(vis);
         const tag = latest(o.tags, t);
         for (const tg of o.tags) if (tg.tile) {
@@ -800,10 +890,11 @@ export function build(stage, board, timing, captions = true) {
       if (on) {
         headlineEl.style.setProperty("--c", CSS[h.color]);
         headlineEl.style.opacity = clamp(k / 0.1) * (1 - span(k, h.seconds - 0.3, h.seconds));
-        headlineEl.style.transform = `scale(${0.3 + 0.7 * backOut(clamp(k / 0.45))}) rotate(${-3 + Math.sin(k * 6) * 1.5 * Math.exp(-k * 1.5)}deg)`;
+        headlineEl.style.transform = studio ? `scale(${0.9 + 0.1 * clamp(k / 0.3)})` : `scale(${0.3 + 0.7 * backOut(clamp(k / 0.45))}) rotate(${-3 + Math.sin(k * 6) * 1.5 * Math.exp(-k * 1.5)}deg)`;
       } else headlineEl.style.opacity = 0;
+      if (shapes.bg) shapes.bg.style.backgroundPosition = `${t * 6}px ${-t * 3}px`;
       for (const s of shapes) {
-        const y = ((s.y - t * s.speed) % 110 + 110) % 110 - 5;
+        const y = ((s.y - t * s.speed) % 130 + 130) % 130 - 30;
         s.el.style.transform = `translate(${(s.x + Math.sin(t * 0.3 + s.sway) * 2) * 19.2}px, ${y * 10.8}px) rotate(${t * s.spin}deg)`;
       }
       const ev = latest(hostEvents, t);
@@ -843,5 +934,5 @@ export function build(stage, board, timing, captions = true) {
   sfx.sort((a, b) => a.t - b.t);
   const cues = sfx.filter((s, i) => !sfx.slice(Math.max(0, i - 4), i).some((p) => s.t - p.t < (p.kind === s.kind ? 0.15 : 0.06)));
   const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
-  return { seekTo, duration: timing.duration, style: vivid ? "vivid" : "classic", sfx: cues, gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown" };
+  return { seekTo, duration: timing.duration, style: studio ? "studio" : vivid ? "vivid" : "classic", sfx: cues, gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown" };
 }

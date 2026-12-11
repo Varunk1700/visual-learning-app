@@ -26,8 +26,8 @@ export function faceTexture(mood, blink) {
   if (faces.has(key)) return faces.get(key);
   const [cv, g] = canvas(512, 384);
   const eyes = [[150, 168], [362, 168]];
-  g.fillStyle = "rgba(255, 120, 160, 0.5)";
-  for (const x of [88, 424]) { g.beginPath(); g.ellipse(x, 262, 40, 22, 0, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "rgba(255, 120, 160, 0.22)";
+  for (const x of [88, 424]) { g.beginPath(); g.ellipse(x, 262, 36, 18, 0, 0, Math.PI * 2); g.fill(); }
 
   const closedHappy = mood === "proud";
   const sleepy = mood === "sleepy";
@@ -41,7 +41,7 @@ export function faceTexture(mood, blink) {
       g.stroke();
     }
   } else {
-    const ry = mood === "surprised" ? 70 : 60, pr = mood === "surprised" ? 19 : mood === "worried" ? 24 : 29;
+    const ry = mood === "surprised" || mood === "frozen" ? 66 : 56, pr = mood === "surprised" || mood === "frozen" ? 17 : mood === "worried" ? 22 : 26;
     const look = mood === "sad" ? 16 : mood === "worried" ? 4 : 8;
     for (const [x, y] of eyes) {
       g.fillStyle = "#fff"; line(g, 7);
@@ -52,7 +52,7 @@ export function faceTexture(mood, blink) {
   }
   // Eyebrows carry most of the feeling.
   line(g, 14);
-  const brow = { worried: [12, -14], sad: [16, -10], determined: [-16, 10], surprised: [0, 0] }[mood];
+  const brow = { worried: [12, -14], sad: [16, -10], determined: [-16, 10], impatient: [-22, 14], surprised: [0, 0] }[mood];
   if (brow) for (const [i, [x, y]] of eyes.entries()) {
     const s = i ? -1 : 1, top = y - (mood === "surprised" ? 100 : 82);
     g.beginPath(); g.moveTo(x - 40 * s, top + brow[0]); g.lineTo(x + 40 * s, top + brow[1]); g.stroke();
@@ -66,7 +66,8 @@ export function faceTexture(mood, blink) {
   } else if (mood === "surprised") { g.ellipse(256, 300, 26, 34, 0, 0, Math.PI * 2); g.fill(); }
   else if (mood === "worried") { g.moveTo(214, 300); g.bezierCurveTo(234, 282, 246, 318, 256, 300); g.bezierCurveTo(266, 282, 278, 318, 298, 300); g.stroke(); }
   else if (mood === "sad") { g.moveTo(216, 312); g.quadraticCurveTo(256, 272, 296, 312); g.stroke(); }
-  else if (mood === "determined" || sleepy) { g.moveTo(222, 296); g.lineTo(290, 296); g.stroke(); }
+  else if (mood === "determined" || sleepy || mood === "frozen") { g.moveTo(222, 296); g.lineTo(290, 296); g.stroke(); }
+  else if (mood === "impatient") { g.moveTo(214, 304); g.lineTo(232, 292); g.lineTo(250, 304); g.lineTo(268, 292); g.lineTo(286, 304); g.lineTo(298, 296); g.stroke(); }
   else { g.moveTo(214, 286); g.quadraticCurveTo(256, 322, 298, 286); g.stroke(); } // calm
   if (sleepy) { g.font = "700 64px Bahnschrift, sans-serif"; g.fillStyle = INK; g.fillText("z", 430, 90); }
   const tex = texture(cv);
@@ -106,7 +107,8 @@ function faded(group) {
 }
 
 // A character: a soft block body with a face, little feet, and a tag on its tummy.
-export function makeCharacter(scene, color) {
+// With face: false it is a plain block (the grown-up "studio" look).
+export function makeCharacter(scene, color, { face: withFace = true } = {}) {
   const group = new THREE.Group();
   const body = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.75, 1.15, 5, 0.24), new THREE.MeshStandardMaterial({ color, roughness: 0.42 }));
   body.position.y = 1.02;
@@ -122,14 +124,17 @@ export function makeCharacter(scene, color) {
     return f;
   });
   const inner = new THREE.Group(); // squashes and tilts without moving the feet
-  inner.add(body, face);
-  group.add(inner, ...feet);
+  inner.add(body);
+  if (withFace) inner.add(face);
+  group.add(inner, ...(withFace ? feet : []));
   scene.add(group);
   let mats = faded(group);
+  const base = new THREE.Color(color), ice = new THREE.Color(0xbfe4ff);
   return {
     group, inner,
+    tint(k) { body.material.color.lerpColors(base, ice, k); },
     addTag(tagGroup) { inner.add(tagGroup); tagGroup.position.set(0, 0.56, 0.6); mats = faded(group); },
-    setFace(tex) { if (face.material.map !== tex) { face.material.map = tex; face.material.needsUpdate = true; } },
+    setFace(tex) { if (!withFace) return; if (face.material.map !== tex) { face.material.map = tex; face.material.needsUpdate = true; } },
     fade(o) {
       for (const m of mats) m.opacity = o;
       group.visible = o > 0.01;

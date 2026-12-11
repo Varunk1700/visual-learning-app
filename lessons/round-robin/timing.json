@@ -1,191 +1,205 @@
 {
  "voice": "af_heart",
- "duration": 100.863,
+ "duration": 138.987,
  "scenes": [
   {
    "id": "hook",
    "start": 0,
-   "end": 9.28,
+   "end": 10.636,
    "lines": [
     {
-     "text": "One giant program could easily freeze your entire computer.",
+     "text": "Shrink the time slice each program gets, and your computer feels faster.",
      "start": 0.7,
-     "end": 5.16
+     "end": 5.4
     },
     {
-     "text": "Why does your music keep playing while a heavy game loads?",
-     "start": 5.16,
-     "end": 8.08
+     "text": "Shrink it too far, and almost no real work gets done.",
+     "start": 5.4,
+     "end": 8.543
+    },
+    {
+     "text": "Why?",
+     "start": 8.893,
+     "end": 9.436
     }
    ]
   },
   {
-   "id": "setup",
-   "start": 9.28,
-   "end": 35.216,
+   "id": "problem",
+   "start": 10.636,
+   "end": 36.406,
    "lines": [
     {
-     "text": "Each running program is called a process.",
-     "start": 9.28,
-     "end": 12.19
+     "text": "Three processes are waiting for one CPU core.",
+     "start": 10.636,
+     "end": 14.106
     },
     {
-     "text": "The operating system shares the CPU, the central processing unit, using round-robin scheduling.",
-     "start": 12.19,
-     "end": 18.354
+     "text": "P1 needs seven milliseconds, P2 needs two, and P3 needs four.",
+     "start": 14.106,
+     "end": 19.656
     },
     {
-     "text": "It lines up jobs in a ready queue, a waiting line of tasks.",
-     "start": 18.704,
-     "end": 22.924
+     "text": "First-Come First-Served runs each one to completion, in arrival order.",
+     "start": 19.656,
+     "end": 23.882
     },
     {
-     "text": "Each task gets a fixed turn called a time slice.",
-     "start": 22.924,
-     "end": 26.144
+     "text": "P2 and P3 sit frozen behind P1, waiting seven and nine milliseconds just to start.",
+     "start": 24.232,
+     "end": 31.632
     },
     {
-     "text": "Here, our time slice is two milliseconds.",
-     "start": 26.144,
-     "end": 28.581
-    },
-    {
-     "text": "Meet Ava and Bo.",
-     "start": 28.931,
-     "end": 30.511
-    },
-    {
-     "text": "Ava needs four milliseconds of work.",
-     "start": 30.511,
-     "end": 32.741
-    },
-    {
-     "text": "Bo needs only two.",
-     "start": 32.741,
-     "end": 34.016
+     "text": "This convoy effect makes interactive programs feel sluggish.",
+     "start": 31.632,
+     "end": 35.206
     }
    ]
   },
   {
-   "id": "turn1",
-   "start": 35.216,
-   "end": 54.943,
+   "id": "idea",
+   "start": 36.406,
+   "end": 50.905,
    "lines": [
     {
-     "text": "Ava sits at the front of the queue, so she runs first.",
-     "start": 35.216,
-     "end": 38.606
+     "text": "Round-Robin scheduling fixes this with a timer.",
+     "start": 36.406,
+     "end": 39.726
     },
     {
-     "text": "Watch the timer count down two milliseconds!",
-     "start": 38.606,
-     "end": 41.556
+     "text": "Each process gets a fixed slice of CPU time, called the time quantum.",
+     "start": 39.726,
+     "end": 44.222
     },
     {
-     "text": "Her time slice expires, but Ava still needs two more milliseconds.",
-     "start": 41.556,
-     "end": 45.529
-    },
-    {
-     "text": "Does Bo wait for her to finish?",
-     "start": 45.879,
-     "end": 48.069
-    },
-    {
-     "text": "No!",
-     "start": 48.069,
-     "end": 48.939
-    },
-    {
-     "text": "Preemption happens when the system forcibly pauses Ava and moves her to the back of the line.",
-     "start": 48.939,
-     "end": 53.743
+     "text": "When it expires, the scheduler preempts the process and moves it to the back of the ready queue.",
+     "start": 44.572,
+     "end": 49.705
     }
    ]
   },
   {
-   "id": "turn2",
-   "start": 54.943,
-   "end": 71.5,
+   "id": "demonstration",
+   "start": 50.905,
+   "end": 67.663,
    "lines": [
     {
-     "text": "Now it is Bo's turn.",
-     "start": 54.943,
-     "end": 56.803
+     "text": "With a quantum of three milliseconds, P1 runs three, leaving four, and goes to the back.",
+     "start": 50.905,
+     "end": 56.725
     },
     {
-     "text": "Bo steps up and runs for two milliseconds.",
-     "start": 56.803,
-     "end": 59.623
+     "text": "P2 needs only two, so it finishes at five.",
+     "start": 56.725,
+     "end": 59.559
     },
     {
-     "text": "That was all the time Bo needed!",
-     "start": 59.623,
-     "end": 61.683
+     "text": "P3 runs three, then P1 runs three more.",
+     "start": 59.909,
+     "end": 63.479
     },
     {
-     "text": "Bo leaves the queue completely done.",
-     "start": 61.683,
-     "end": 63.632
-    },
-    {
-     "text": "This prevents starvation, where a small process waits forever because a big job hogs the CPU.",
-     "start": 63.982,
-     "end": 70.3
+     "text": "P3 finishes at twelve, and P1 at thirteen.",
+     "start": 63.479,
+     "end": 66.463
     }
    ]
   },
   {
-   "id": "turn3",
-   "start": 71.5,
-   "end": 85.489,
+   "id": "compare",
+   "start": 67.663,
+   "end": 86.434,
    "lines": [
     {
-     "text": "Ava is up again.",
-     "start": 71.5,
-     "end": 72.98
+     "text": "Now compare response time: how long each process waits before it first runs.",
+     "start": 67.663,
+     "end": 73.133
     },
     {
-     "text": "She gets another two-millisecond slice.",
-     "start": 72.98,
-     "end": 75.61
+     "text": "First-Come First-Served averages five point three milliseconds.",
+     "start": 73.133,
+     "end": 76.894
     },
     {
-     "text": "That covers her last two milliseconds of work, so Ava finishes as well.",
-     "start": 75.61,
-     "end": 79.574
+     "text": "Round-Robin averages two point seven, about half.",
+     "start": 77.244,
+     "end": 80.983
     },
     {
-     "text": "Both programs shared the CPU smoothly, and neither user saw a freeze.",
-     "start": 79.924,
-     "end": 84.289
+     "text": "Average completion time barely moves, from nine point seven to ten.",
+     "start": 80.983,
+     "end": 85.234
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "start": 86.434,
+   "end": 104.564,
+   "lines": [
+    {
+     "text": "But switching is not free.",
+     "start": 86.434,
+     "end": 88.514
+    },
+    {
+     "text": "A context switch saves one process's state and loads the next, and no useful work happens meanwhile.",
+     "start": 88.514,
+     "end": 94.821
+    },
+    {
+     "text": "Suppose a switch costs one millisecond.",
+     "start": 95.171,
+     "end": 98.171
+    },
+    {
+     "text": "With a half-millisecond quantum, each slice of work is followed by a switch twice as long.",
+     "start": 98.171,
+     "end": 103.364
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "start": 104.564,
+   "end": 124.523,
+   "lines": [
+    {
+     "text": "Only one third of CPU time does useful work, and two thirds is overhead.",
+     "start": 104.564,
+     "end": 109.804
+    },
+    {
+     "text": "Shrink the quantum further, and useful work falls toward zero.",
+     "start": 109.804,
+     "end": 113.389
+    },
+    {
+     "text": "That is why tiny slices stop real work.",
+     "start": 113.739,
+     "end": 117.189
+    },
+    {
+     "text": "Real systems use quanta of ten to a hundred milliseconds, because a switch takes only microseconds.",
+     "start": 117.189,
+     "end": 123.323
     }
    ]
   },
   {
    "id": "recap",
-   "start": 85.489,
-   "end": 100.863,
+   "start": 124.523,
+   "end": 138.987,
    "lines": [
     {
-     "text": "Round-robin scheduling gives every ready process an equal time slice in turn.",
-     "start": 85.489,
-     "end": 90.999
+     "text": "Round-Robin spends a little efficiency on context switches to buy much faster response.",
+     "start": 124.523,
+     "end": 130.703
     },
     {
-     "text": "Long jobs get paused and moved to the back.",
-     "start": 90.999,
-     "end": 93.492
-    },
-    {
-     "text": "Short jobs avoid starvation and finish quickly.",
-     "start": 93.842,
-     "end": 97.012
-    },
-    {
-     "text": "Everyone gets a fair share.",
-     "start": 97.012,
-     "end": 98.363
+     "text": "Choose a quantum far larger than the switch time, yet small enough to keep every process responsive.",
+     "start": 130.703,
+     "end": 136.487
     }
    ]
   }

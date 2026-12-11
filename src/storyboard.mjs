@@ -2,14 +2,19 @@
 // An AI writes it; check() decides whether it may be drawn. Nothing in a
 // storyboard is ever run as code. See docs/storyboard.md for the format.
 import { sentences } from "./speech.mjs";
+import { checkPro } from "./procheck.mjs";
 
 export const COLORS = ["white", "orange", "blue", "green", "purple", "dark", "grey", "yellow", "pink", "teal"];
-export const TYPES = ["blocks", "strip", "table", "stack", "token", "diagram", "character", "spot", "line"];
+export const TYPES = ["blocks", "strip", "table", "stack", "token", "diagram", "character", "spot", "line", "counter", "timeline"];
 export const VERBS = ["show", "hide", "focus", "label", "paint", "highlight", "move", "put", "split", "join", "scan", "copy", "change", "verdict", "path",
-  "mood", "tag", "enqueue", "dequeue", "headline", "burst", "host"];
-export const MOODS = ["calm", "happy", "proud", "worried", "surprised", "sleepy", "sad", "determined"];
+  "mood", "tag", "enqueue", "dequeue", "headline", "burst", "host", "count", "segment", "emit"];
+export const MOODS = ["calm", "happy", "proud", "worried", "surprised", "sleepy", "sad", "determined", "impatient", "frozen"];
+// Actions that make something visibly happen: a hook needs some of these, not just words.
+export const MOTION = ["move", "put", "enqueue", "dequeue", "scan", "copy", "count", "segment", "emit", "mood", "burst", "split", "join"];
+// Moods that show without a face: fidgeting while waiting, freezing when stuck.
+export const STUDIO_MOODS = ["calm", "impatient", "frozen"];
 export const HOST_ACTS = ["wave", "point", "think", "cheer", "wow", "nod", "away"];
-const BACK = ["table", "stack", "spot", "line"];
+const BACK = ["table", "stack", "spot", "line", "counter", "timeline"];
 const ID = /^[a-z][a-z0-9_]{0,23}$/i;
 
 // "tlb.row[2].left" -> { id: "tlb", row: 2, side: "left" }
@@ -54,7 +59,8 @@ export function check(board, lesson) {
   const errors = [];
   const bad = (where, msg) => errors.push(`${where}: ${msg}`);
   if (!board || typeof board !== "object") return ["The storyboard must be a JSON object with objects and beats."];
-  if (board.style !== undefined && !["classic", "vivid"].includes(board.style)) bad("style", 'use "vivid" (or leave it out for the classic look)');
+  if (board.style === "pro") return checkPro(board, lesson, linesOf(lesson));
+  if (board.style !== undefined && !["classic", "vivid", "studio", "pro"].includes(board.style)) bad("style", 'use "pro", "studio" or "vivid" (or leave it out for the classic look)');
   const objects = Array.isArray(board.objects) ? board.objects : (bad("objects", "must be a list"), []);
   const beats = Array.isArray(board.beats) ? board.beats : (bad("beats", "must be a list"), []);
   if (objects.length > 40) bad("objects", "at most 40 objects");
@@ -96,6 +102,17 @@ export function check(board, lesson) {
       if (!text(o.title, 16) || !o.title) bad(at, `a ${o.type} needs a title of up to 16 characters`);
       color(at, o.color);
     }
+    if (o.type === "counter") {
+      if (!text(o.title, 16) || !o.title) bad(at, "a counter needs a title of up to 16 characters");
+      if (typeof (o.value ?? 0) !== "number") bad(at, "value: the starting number");
+      if (o.unit !== undefined && !text(o.unit, 6)) bad(at, "unit: up to 6 characters, like \"ms\"");
+      color(at, o.color);
+    }
+    if (o.type === "timeline") {
+      if (!text(o.title, 16) || !o.title) bad(at, "a timeline needs a title of up to 16 characters");
+      if (!(Number.isInteger(o.span) && o.span >= 2 && o.span <= 24)) bad(at, "span: the total length it shows, a whole number 2-24");
+      if (o.unit !== undefined && !text(o.unit, 6)) bad(at, "unit: up to 6 characters, like \"ms\"");
+    }
     if (o.type === "line") {
       if (o.members !== undefined && !(Array.isArray(o.members) && o.members.every((m) => typeof m === "string"))) bad(at, "members: a list of character ids, front first");
       if (o.size !== undefined && !(Number.isInteger(o.size) && o.size >= 2 && o.size <= 6)) bad(at, "size: how many can wait in it, 2-6");
@@ -110,7 +127,8 @@ export function check(board, lesson) {
   });
   const strips = objects.filter((o) => o.type === "strip").length;
   if (strips > 2) bad("objects", "at most 2 strips");
-  if (objects.filter((o) => BACK.includes(o.type)).length > 5) bad("objects", "at most 5 tables, stacks, spots and lines together");
+  if (objects.filter((o) => BACK.includes(o.type)).length > 6) bad("objects", "at most 6 tables, stacks, spots, lines, counters and timelines together");
+  const filled = new Map(objects.filter((o) => o.type === "timeline").map((o) => [o.id, 0]));
   if (objects.filter((o) => o.type === "character").length > 6) bad("objects", "at most 6 characters");
   // Lines start with their members in them; each character can stand in one line.
   const queues = new Map(), inLine = new Map();
@@ -187,7 +205,35 @@ export function check(board, lesson) {
           if (!(a.text === null || text(a.text, 24))) bad(w, "label text: up to 24 characters, or null to remove it");
           if (a.sub !== undefined && !text(a.sub, 34)) bad(w, "sub: up to 34 characters");
           break;
-        case "paint": ref(w, v, ["token", "cell", "cells", "row"]); color(w, a.color); if (!a.color) bad(w, "paint needs a color"); break;
+        case "paint": {
+          const r = ref(w, v, ["token", "cell", "cells", "row", "object"]);
+          if (r?.kind === "object" && r.obj.type !== "spot") bad(w, "paint on a whole object only works for a spot");
+          color(w, a.color); if (!a.color) bad(w, "paint needs a color");
+          break;
+        }
+        case "count": {
+          const r = ref(w, v, ["object"]);
+          if (r && r.obj.type !== "counter") bad(w, "count needs a counter");
+          if (typeof a.to !== "number" || Math.abs(a.to) > 1e9) bad(w, "to: the number to count to");
+          num("seconds", 0.2, 12);
+          break;
+        }
+        case "segment": {
+          const r = ref(w, v, ["object"]);
+          if (r && r.obj.type !== "timeline") { bad(w, "segment needs a timeline"); break; }
+          if (!(Number.isInteger(a.length) && a.length >= 1)) bad(w, "length: a whole number of units, at least 1");
+          if (a.text !== undefined && !text(a.text, 5)) bad(w, "text: up to 5 characters");
+          color(w, a.color); num("seconds", 0.2, 8);
+          if (r) { filled.set(r.id, filled.get(r.id) + (a.length ?? 0)); if (filled.get(r.id) > r.obj.span) bad(w, `timeline "${r.id}" only spans ${r.obj.span}; it is full here`); }
+          break;
+        }
+        case "emit": {
+          ref(w, v, ["character", "object", "token"]);
+          if (!(text(a.text, 3) && a.text)) bad(w, "text: 1-3 characters, like a music note or \"!\"");
+          if (a.times !== undefined && !(Number.isInteger(a.times) && a.times >= 1 && a.times <= 8)) bad(w, "times: 1-8");
+          num("seconds", 0.5, 8);
+          break;
+        }
         case "highlight":
           ref(w, v, ["row", "cell"]);
           num("seconds", 0.5, 10);
@@ -274,11 +320,25 @@ export function check(board, lesson) {
       }
     });
   });
-  if (board.style === "vivid") {
+  if (board.style === "vivid" || board.style === "studio") {
     const first = lesson.scenes[0].id;
-    const firstActs = beats.filter((b) => String(b?.line).startsWith(first + ".")).flatMap((b) => (Array.isArray(b.do) ? b.do : []));
-    if (!firstActs.some((a) => a && "headline" in a)) bad("hook", `the first scene ("${first}") must show a headline: the hook`);
-    if (!firstActs.some((a) => a && "host" in a)) bad("hook", `Bit, the host, must appear in the first scene ("${first}")`);
+    const acts = (pred) => beats.filter((b) => pred(String(b?.line))).flatMap((b) => (Array.isArray(b.do) ? b.do : [])).filter(Boolean);
+    const firstActs = acts((l) => l.startsWith(first + "."));
+    const moving = firstActs.filter((a) => MOTION.some((m) => m in a)).length;
+    if (moving < 3) bad("hook", `the first scene ("${first}") must SHOW something happening, not just words: use at least 3 actions like ${MOTION.slice(0, 9).join(", ")} (now ${moving})`);
+    const all = acts(() => true);
+    if (all.filter((a) => "headline" in a && a.headline).length > 3) bad("beats", "at most 3 headlines in a lesson");
+    const bits = all.filter((a) => "host" in a).length;
+    if (board.style === "vivid" && (bits < 2 || bits > 7)) bad("beats", `Bit, the host, should appear 2-7 times (now ${bits})`);
+    if (board.style === "studio") {
+      // The grown-up look: no host, no confetti, no cartoon faces; only moods that show as motion.
+      if (bits) bad("beats", "the studio look has no host: remove every \"host\" action");
+      if (all.some((a) => "burst" in a)) bad("beats", "the studio look has no confetti: remove every \"burst\" action");
+      const faceMoods = all.filter((a) => "mood" in a && !STUDIO_MOODS.includes(a.is)).map((a) => a.is);
+      if (faceMoods.length) bad("beats", `the studio look has no faces; moods can only be ${STUDIO_MOODS.join(", ")} (not ${[...new Set(faceMoods)].join(", ")})`);
+      const cute = all.filter((a) => "emit" in a && /[♪♫]|^z+$/i.test(String(a.text))).length;
+      if (cute) bad("beats", "the studio look keeps emits to signs that carry meaning, like ?, ! or a number; no music notes or zz");
+    }
     const covered = new Set(beats.map((b) => b?.line));
     const missing = Object.entries(lines).flatMap(([id, ls]) => ls.map((_, i) => `${id}.${i}`)).filter((l) => !covered.has(l));
     if (missing.length) bad("beats", `every sentence needs at least one beat, so the screen keeps changing. Missing: ${missing.join(", ")}`);
