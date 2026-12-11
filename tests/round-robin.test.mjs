@@ -55,3 +55,24 @@ test("the pro checker catches a clock that runs backwards or stops early", async
   assert.ok(errors.some((e) => e.startsWith("clocks.rr[3]")), errors.join("\n"));
   assert.ok(errors.some((e) => e.startsWith("clocks.fcfs") && e.includes("end at 13")), errors.join("\n"));
 });
+
+test("the pro checker makes the narration say the numbers the simulation computes", async () => {
+  const { check } = await import("../src/storyboard.mjs");
+  const b = structuredClone(board);
+  b.data.processes[1].burst = 3; // the narration still says "P2 needs two"
+  const errors = check(b, lesson);
+  assert.ok(errors.some((e) => e.includes("P2's burst")), errors.join("\n"));
+  assert.ok(errors.some((e) => e.includes("compare scene")), errors.join("\n"));
+});
+
+test("the facts sheet gives the model the computed schedule", async () => {
+  const { factSheet } = await import("../src/scheduling.mjs");
+  const { checkData, spoken } = await import("../src/procheck.mjs");
+  const sheet = factSheet(board.data);
+  assert.match(sheet, /P1 runs 0-3 ms \(preempted with 4 ms left/);
+  assert.match(sheet, /average 2\.7 ms/);
+  assert.deepEqual(checkData(board.data), []);
+  assert.ok(checkData({ ...board.data, processes: [{ id: "P1", burst: 3 }, { id: "P2", burst: 2 }], quantum: 3 }).some((e) => e.includes("longest burst")));
+  assert.equal(spoken(5.333), "five point three");
+  assert.equal(spoken(10), "ten");
+});

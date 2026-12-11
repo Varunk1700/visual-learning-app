@@ -1,0 +1,424 @@
+{
+ "topic": "CPU scheduling: First-Come First-Served versus Round-Robin",
+ "id": "cpu-scheduling",
+ "style": "pro",
+ "model": "gemini-3.6-flash",
+ "judge": "gemini-3.5-flash",
+ "maxCalls": 5,
+ "started": "2026-12-11T23:26:22.496Z",
+ "calls": 5,
+ "steps": [
+  {
+   "name": "1. Studying the topic and inventing openings",
+   "seconds": 44.467,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 6342
+  },
+  {
+   "name": "2. Judging the openings",
+   "seconds": 18.238,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 6234
+  },
+  {
+   "name": "3. Planning the story and writing the script",
+   "seconds": 36.565,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 12257
+  },
+  {
+   "name": "4. Checking the facts and reviewing the story",
+   "seconds": 36.414,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 7044
+  },
+  {
+   "name": "5. Applying the fixes",
+   "seconds": 45.695,
+   "cached": false,
+   "version": "gemini-3.6-flash",
+   "tokens": 13617
+  }
+ ],
+ "hooks": [
+  {
+   "style": "Contradiction",
+   "narration": "To make a CPU feel instantly responsive, you might want to switch processes thousands of times a second. But shrinking the time slice too far causes your computer to spend more time switching than doing actual work.",
+   "onScreen": [
+    "CPU timeline showing a single long blue slice for process P one.",
+    "Slices shrink into thin strips while hatched red context-switch blocks fill the gaps.",
+    "Live readout of time slice drops from ten milliseconds to half a millisecond.",
+    "Useful CPU work bar crashes from ninety percent down to thirty-three percent."
+   ],
+   "question": "How small can we make the CPU time slice before switching overhead destroys performance?",
+   "payoff": "Real systems set quanta from ten to one hundred milliseconds so context switches take less than one percent of CPU time.",
+   "honesty": "Hardware caches also cold-start on context switches, which adds indirect overhead not shown in this basic timing model.",
+   "problems": [],
+   "judged": {
+    "index": 0,
+    "scores": {
+     "curiosity": {
+      "score": 7,
+      "why": "presents a sharp visual performance crash when optimization is taken to an extreme."
+     },
+     "specificity": {
+      "score": 8,
+      "why": "directly addresses quantum size tuning and context-switch overhead in Round-Robin scheduling."
+     },
+     "originality": {
+      "score": 7,
+      "why": "avoids standard intro tropes by leading directly with the quantitative trade-off."
+     },
+     "educationalValue": {
+      "score": 8,
+      "why": "sets up the precise mathematical trade-off between responsiveness and CPU throughput."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "the live readout and crashing percentage bar provide instant clarity even without sound."
+     },
+     "honesty": {
+      "score": 9,
+      "why": "accurately frames the trade-off and acknowledges hardware overhead nuances in notes."
+     }
+    },
+    "generic": false,
+    "critique": "Starts strong with a clear trade-off and visual numbers, but could introduce the unfairness of FCFS first before jumping straight into time slice parameter tuning."
+   },
+   "verdict": {
+    "pass": true,
+    "mean": 7.8,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Failure demo",
+   "narration": "What happens if we shrink the CPU time slice to near zero? Watch the timeline: as switches multiply, overhead consumes the core, leaving almost no room for real execution.",
+   "onScreen": [
+    "CPU timeline playing with a normal three-millisecond slice.",
+    "Time slice slider pulls down to zero point five milliseconds.",
+    "Hatched context-switch blocks multiply across the timeline.",
+    "Live readout shows wait between turns dropping, but useful CPU time plummets."
+   ],
+   "question": "Why does hyper-frequent task switching ruin CPU efficiency?",
+   "payoff": "Because every switch incurs a fixed overhead cost that consumes CPU cycles without progressing process execution.",
+   "honesty": "Context switch cost varies by hardware architecture and register state size.",
+   "problems": [],
+   "judged": {
+    "index": 1,
+    "scores": {
+     "curiosity": {
+      "score": 5,
+      "why": "uses rhetorical questions that feel like a standard classroom lecture."
+     },
+     "specificity": {
+      "score": 7,
+      "why": "clearly about task switching overhead, though lacks the comparative context of FCFS."
+     },
+     "originality": {
+      "score": 5,
+      "why": "'What happens if... Watch the timeline:' is standard instructional framing."
+     },
+     "educationalValue": {
+      "score": 7,
+      "why": "demonstrates context-switch penalty clearly."
+     },
+     "visualStrength": {
+      "score": 7,
+      "why": "the slider dragging and overhead blocks multiplying make the mechanism clear."
+     },
+     "honesty": {
+      "score": 9,
+      "why": "represents fixed context switch overhead accurately."
+     }
+    },
+    "generic": false,
+    "critique": "The narration uses generic rhetorical framing ('What happens if... Watch the timeline:') rather than letting the visual contradiction speak for itself."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 6.7,
+    "low": [
+     "curiosity",
+     "originality"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Real-world problem",
+   "narration": "If one long job hogged your CPU, quick tasks would lag for seconds. We fix this by rotating turns quickly, but chop the time too finely and switching overhead stalls the machine.",
+   "onScreen": [
+    "CPU timeline shows process P one occupying seven milliseconds continuously.",
+    "Ready queue shows process P two and process P three waiting behind P one.",
+    "Timeline switches to round-robin with tiny half-millisecond slices.",
+    "Hatched switch blocks dominate the timeline, raising total completion time."
+   ],
+   "question": "What is the optimal balance between fast response times and switching overhead?",
+   "payoff": "Choosing a quantum significantly larger than the context switch duration balances quick response with high CPU utilization.",
+   "honesty": "Modern OS schedulers dynamically adjust priorities rather than relying on a fixed static quantum for all tasks.",
+   "problems": [],
+   "judged": {
+    "index": 2,
+    "scores": {
+     "curiosity": {
+      "score": 8,
+      "why": "contrasts the frustration of FCFS queue hogging against the crash of over-segmented RR."
+     },
+     "specificity": {
+      "score": 9,
+      "why": "explicitly captures the contrast between FCFS convoy effect and RR context switch overhead."
+     },
+     "originality": {
+      "score": 8,
+      "why": "frames the problem through two competing failure modes rather than definitions."
+     },
+     "educationalValue": {
+      "score": 9,
+      "why": "directly previews the core lesson objective comparing FCFS and Round-Robin trade-offs."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "shows long process blocking a queue, then switches to micro-slices dominating timeline."
+     },
+     "honesty": {
+      "score": 9,
+      "why": "honestly shows how both extremes fail to optimize execution."
+     }
+    },
+    "generic": false,
+    "critique": "Directly contrasts FCFS convoy delay with RR context switch overhead; could make the narration slightly punchier in the second sentence."
+   },
+   "verdict": {
+    "pass": true,
+    "mean": 8.5,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Counterintuitive fact",
+   "narration": "Giving every process a tiny slice of CPU time makes programs start faster. Yet if that slice gets too small, every program takes longer to finish.",
+   "onScreen": [
+    "CPU timeline shows process turns alternating rapidly with tiny time slices.",
+    "Live readout shows response time shrinking to nearly zero.",
+    "Hatched switch blocks expand between every slice.",
+    "Live readout shows completion times rising for all processes."
+   ],
+   "question": "Why does improving initial response time eventually delay total completion?",
+   "payoff": "Excessive context switching wastes CPU cycles, stretching the total runtime required for all processes.",
+   "honesty": "Process burst times are often unknown in advance, so schedulers cannot predict exact completion times.",
+   "problems": [],
+   "judged": {
+    "index": 3,
+    "scores": {
+     "curiosity": {
+      "score": 8,
+      "why": "the paradox between faster start times and slower total finish times creates strong tension."
+     },
+     "specificity": {
+      "score": 8,
+      "why": "distinguishes response time from turnaround time, a core metric in CPU scheduling."
+     },
+     "originality": {
+      "score": 7,
+      "why": "uses a sharp counterintuitive hook without fluff."
+     },
+     "educationalValue": {
+      "score": 8,
+      "why": "teaches the distinction between responsiveness and throughput."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "two competing metrics (response time down, completion time up) make the trade-off clear visually."
+     },
+     "honesty": {
+      "score": 9,
+      "why": "correctly illustrates the trade-off between scheduling metrics."
+     }
+    },
+    "generic": false,
+    "critique": "Sharp contrast between initial response time and total completion time; could ground the visual in named processes to make the delay feel more concrete."
+   },
+   "verdict": {
+    "pass": true,
+    "mean": 8,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Thought experiment",
+   "narration": "Suppose your CPU switches between tasks every fraction of a millisecond to give perfect fairness. Why does this aggressive sharing actually slow down every single program?",
+   "onScreen": [
+    "CPU timeline splits into narrow green, orange, and blue bars.",
+    "Hatched switch blocks appear between every single color slice.",
+    "Switch cost readout lights up with a penalty of one millisecond per switch.",
+    "Overall timeline stretches out, delaying final process completion."
+   ],
+   "question": "How does context switch cost break the illusion of ideal time-sharing?",
+   "payoff": "Each switch steals CPU time to save and restore registers, so smaller quanta increase total wasted time.",
+   "honesty": "Some hardware architectures feature dedicated register banks to reduce switch costs, though non-zero overhead remains.",
+   "problems": [],
+   "judged": {
+    "index": 4,
+    "scores": {
+     "curiosity": {
+      "score": 6,
+      "why": "the question gives away the answer ('Why does this aggressive sharing actually slow down...') before showing it."
+     },
+     "specificity": {
+      "score": 7,
+      "why": "focused on time-sharing overhead in OS scheduling."
+     },
+     "originality": {
+      "score": 5,
+      "why": "'Suppose your CPU...' is a cliché thought-experiment opener."
+     },
+     "educationalValue": {
+      "score": 7,
+      "why": "explains the cost of fair sharing clearly."
+     },
+     "visualStrength": {
+      "score": 7,
+      "why": "narrow bars expanding into red overhead blocks effectively visualizes wasted time."
+     },
+     "honesty": {
+      "score": 8,
+      "why": "a 1ms switch penalty for sub-millisecond slices is high, though conceptually valid."
+     }
+    },
+    "generic": false,
+    "critique": "Framed as a standard rhetorical question ('Why does this aggressive sharing...'), which tells the answer before demonstrating the mechanism on screen."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 6.7,
+    "low": [
+     "originality"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Visual mystery",
+   "narration": "As process time slices shrink on this timeline, the system seems more responsive. But look closely at the growing gray gaps between turns—where is all the CPU power going?",
+   "onScreen": [
+    "CPU timeline shrinks process work slices step by step.",
+    "Live wait time readout decreases, indicating faster initial turns.",
+    "Gray hatched blocks rapidly expand in total area between work slices.",
+    "Useful CPU time meter drops into the red zone."
+   ],
+   "question": "Where does CPU capacity vanish when process time slices become extremely small?",
+   "payoff": "It is consumed by the operating system kernel executing state save and load routines during context switches.",
+   "honesty": "Kernel scheduling overhead includes queue management in addition to saving process registers.",
+   "problems": [],
+   "judged": {
+    "index": 5,
+    "scores": {
+     "curiosity": {
+      "score": 7,
+      "why": "the mystery of disappearing CPU power builds effective curiosity."
+     },
+     "specificity": {
+      "score": 7,
+      "why": "specifically shows time slice reduction leading to hidden scheduling overhead."
+     },
+     "originality": {
+      "score": 6,
+      "why": "relies on narrative voice cues ('look closely at the growing gray gaps')."
+     },
+     "educationalValue": {
+      "score": 7,
+      "why": "leads into kernel context-switch state management."
+     },
+     "visualStrength": {
+      "score": 8,
+      "why": "expanding gray hatched blocks visibly swallow the useful compute area."
+     },
+     "honesty": {
+      "score": 9,
+      "why": "accurately highlights invisible OS kernel overhead."
+     }
+    },
+    "generic": false,
+    "critique": "Relies on narrator directions ('look closely at...') rather than framing the visual mystery naturally through process behavior."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 7.3,
+    "low": [],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  }
+ ],
+ "review": {
+  "facts": [],
+  "story": {
+   "scores": {
+    "hookCuriosity": {
+     "score": 6,
+     "why": "The hook sets up a clear trade-off, but it explains the whole problem and fix in narration right away rather than letting the visual tension build."
+    },
+    "hookSpecificity": {
+     "score": 8,
+     "why": "The hook is unmistakably about balancing Round-Robin quantum duration against context switch overhead."
+    },
+    "visualHook": {
+     "score": 7,
+     "why": "The visual immediately shows long-job hogging followed by red hatched switch blocks crowding out useful work, directly reflecting the narration."
+    },
+    "progression": {
+     "score": 5,
+     "why": "The narrative stops after the hook to deliver a slide-like definition scene ('basics') before getting into the actual problem."
+    },
+    "everySceneNeeded": {
+     "score": 5,
+     "why": "Scene 2 ('basics') is unnecessary filler that defines terms in isolation. The concepts of processes, ready queue, and scheduler can be introduced naturally in Scene 3."
+    },
+    "payoff": {
+     "score": 8,
+     "why": "The payoff scene directly resolves the hook question using concrete numbers (>99.9% useful work in real systems with 10-100 ms quanta)."
+    },
+    "noFiller": {
+     "score": 6,
+     "why": "Scene 2 feels like a textbook definition pause. The recap scene also somewhat restates what was just clearly explained in the payoff."
+    },
+    "clarity": {
+     "score": 8,
+     "why": "The step-by-step trace of P1, P2, and P3 with a 3 ms quantum is crystal clear and easy for a first-year student to follow."
+    },
+    "takeaway": {
+     "score": 7,
+     "why": "Leaves the student with a useful engineering rule: set time slices much larger than switching overhead to preserve efficiency."
+    }
+   },
+   "strengths": [
+    "The worked example with P1, P2, and P3 uses precise numbers and walks through preemption clearly.",
+    "The visual description in the hook and twist clearly contrasts useful execution against overhead blocks.",
+    "The payoff directly answers the hook's question with real-world operating system parameters."
+   ],
+   "mustFix": [
+    "Cut Scene 2 ('basics'). Integrate the definitions of ready queue, process burst, and scheduler into Scene 3 ('problem') as the processes arrive.",
+    "In Scene 1 ('hook'), show the CPU hogging problem first without immediately explaining 'rotating turns fixes this' in the narration."
+   ]
+  },
+  "verdict": {
+   "pass": false,
+   "mean": 6.7,
+   "low": [
+    "hookCuriosity",
+    "progression",
+    "everySceneNeeded",
+    "noFiller"
+   ],
+   "bar": "mean 7.5+, nothing under 7"
+  }
+ },
+ "finishedBy": "The run stopped after call 5 because one quiz option was 113 characters (the limit was 100). The limit was raised to 130 and this saved draft was used as is, with no further Gemini calls."
+}

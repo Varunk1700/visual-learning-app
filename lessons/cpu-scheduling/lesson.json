@@ -1,0 +1,142 @@
+{
+ "version": 1,
+ "title": "CPU Scheduling: FCFS vs Round-Robin",
+ "objective": "Explain how Round-Robin scheduling improves response time for short tasks and why context switch overhead sets a lower limit on quantum size.",
+ "level": "University, first operating systems course",
+ "prerequisites": [
+  "Basic understanding of CPU execution",
+  "Concept of program state"
+ ],
+ "source": "Operating System Concepts by Silberschatz, Galvin and Gagne, 10th edition, Chapter 5 (CPU Scheduling)",
+ "simplifications": [
+  "Single-core processor model without I/O bursts.",
+  "Processes arrive simultaneously at time zero in order P1, P2, P3.",
+  "Context switch overhead is zero during basic comparison, then introduced as a fixed cost."
+ ],
+ "keywords": [
+  {
+   "term": "process",
+   "meaning": "A running program with its state and needed work."
+  },
+  {
+   "term": "burst",
+   "meaning": "The CPU execution time required by a process."
+  },
+  {
+   "term": "CPU core",
+   "meaning": "The hardware component executing instructions."
+  },
+  {
+   "term": "ready queue",
+   "meaning": "A line of processes waiting to execute on the CPU core."
+  },
+  {
+   "term": "scheduler",
+   "meaning": "Operating system software deciding which process runs next."
+  },
+  {
+   "term": "First-Come First-Served",
+   "meaning": "A policy running processes to completion in arrival order."
+  },
+  {
+   "term": "Round-Robin",
+   "meaning": "A policy rotating fixed time slices among ready processes."
+  },
+  {
+   "term": "time quantum",
+   "meaning": "The max continuous CPU time given to a process per turn."
+  },
+  {
+   "term": "preempt",
+   "meaning": "Stopping a running process early to run another process."
+  },
+  {
+   "term": "response time",
+   "meaning": "The time a process waits before it first runs."
+  },
+  {
+   "term": "context switch",
+   "meaning": "Saving one process state and restoring another."
+  },
+  {
+   "term": "overhead",
+   "meaning": "CPU time spent managing tasks instead of executing work."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The Quantum Dilemma",
+   "narration": "Smaller time slices make tasks feel responsive. But if slices become too small, switching tasks consumes processor time. How do we balance fast responses with switching costs?",
+   "visual": "A CPU timeline shows process P1 occupying seven milliseconds continuously while P2 and P3 wait. The timeline then switches to rapid half-millisecond slices, where red hatched switch blocks crowd out useful work."
+  },
+  {
+   "id": "basics",
+   "title": "Core Components",
+   "narration": "A process is a running program with state and remaining burst. One CPU core runs one process while others wait in the ready queue. The scheduler picks which process runs next.",
+   "visual": "A central CPU core icon connects to a ready queue line. A process card displays process ID, state, and remaining burst duration, guided by an OS scheduler block."
+  },
+  {
+   "id": "problem",
+   "title": "First-Come First-Served",
+   "narration": "Three processes wait for one CPU core. P1 needs seven milliseconds, P2 needs two, and P3 needs four. First-Come First-Served runs each to completion in arrival order. P2 waits seven milliseconds and P3 waits nine milliseconds. This delay is the convoy effect.",
+   "visual": "Process cards P1 (7 ms), P2 (2 ms), and P3 (4 ms) arrive at time zero. The FCFS timeline fills sequentially: P1 runs from 0 to 7 ms, P2 from 7 to 9 ms, and P3 from 9 to 13 ms. Highlight markers emphasize wait times."
+  },
+  {
+   "id": "idea",
+   "title": "Round-Robin Idea",
+   "narration": "Round-Robin scheduling adds a timer. Each process gets at most one time quantum. When time expires, the scheduler will preempt the process and move it to the ready queue.",
+   "visual": "A circular countdown timer animates above the CPU core. As the quantum expires, a running process card is preempted and shifted to the tail of the ready queue."
+  },
+  {
+   "id": "demonstration",
+   "title": "3 ms Quantum Walkthrough",
+   "narration": "With a three millisecond quantum, P1 runs first and moves back. P2 runs next and finishes at five milliseconds. P3 runs, P1 runs, and P3 finishes at twelve milliseconds. P1 finishes last at thirteen milliseconds.",
+   "visual": "Gantt chart steps through time blocks: P1 (0-3 ms), P2 (3-5 ms, marked complete), P3 (5-8 ms), P1 (8-11 ms), P3 (11-12 ms, marked complete), P1 (12-13 ms, marked complete)."
+  },
+  {
+   "id": "compare",
+   "title": "Comparing Metrics",
+   "narration": "Response time is the wait before a process first runs. First-Come First-Served averages five point three milliseconds. Round-Robin lowers average response time to two point seven milliseconds. Average completion time changes from nine point seven to ten point zero milliseconds.",
+   "visual": "Side-by-side comparison panel contrasting FCFS and Round-Robin. Visual bars compare average response time (5.3 ms vs 2.7 ms) and average completion time (9.7 ms vs 10.0 ms)."
+  },
+  {
+   "id": "twist",
+   "title": "The Cost of Switching",
+   "narration": "Switching tasks is not free. A context switch saves process state and loads the next, doing no work. A zero point five millisecond quantum with a one millisecond switch creates huge waste. This overhead eats up CPU time.",
+   "visual": "A detailed context-switch diagram highlights memory state save and restore operations lasting 1 ms. A 0.5 ms quantum timeline shows 0.5 ms work blocks alternating with 1.0 ms hatched switch blocks."
+  },
+  {
+   "id": "payoff",
+   "title": "Finding the Balance",
+   "narration": "That tiny quantum leaves useful work at thirty-three percent and overhead at sixty-seven percent. Shrinking further pushes useful work toward zero. Balance requires a time quantum much larger than the context switch time. Real systems use quanta of ten to one hundred milliseconds with microsecond switches.",
+   "visual": "A live useful-work graph plot dips toward zero as quantum size drops. Numerical indicators show 33% work / 67% overhead for 0.5 ms quantum, then shift to real system values showing >99.9% useful work."
+  },
+  {
+   "id": "recap",
+   "title": "Takeaway",
+   "narration": "Rotating CPU turns gives short processes fast responses. A quantum much larger than context switch overhead keeps the processor efficient.",
+   "visual": "Summary card displaying a balanced scale between interactive responsiveness and low context switch overhead."
+  }
+ ],
+ "quiz": {
+  "question": "If an operating system developer decreases the Round-Robin time quantum from ten milliseconds to zero point two milliseconds, what will happen?",
+  "options": [
+   {
+    "text": "Response time improves for waiting processes, but overall CPU overhead increases due to frequent context switching.",
+    "correct": true,
+    "feedback": "Correct. Smaller quanta give waiting processes a turn sooner, but frequent context switches waste CPU time on overhead."
+   },
+   {
+    "text": "Processes finish much faster overall because the CPU core executes instructions faster.",
+    "correct": false,
+    "feedback": "Incorrect. The CPU core speed is unchanged, and increased switching overhead actually delays overall process completion."
+   },
+   {
+    "text": "Context switch overhead decreases because individual process turns are shorter.",
+    "correct": false,
+    "feedback": "Incorrect. Context switch overhead depends on switch duration and frequency, not turn length."
+   }
+  ]
+ }
+}

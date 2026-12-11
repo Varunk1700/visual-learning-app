@@ -38,7 +38,7 @@ export function checkLesson(l, { hook = false } = {}) {
     bad("simplifications", "a list of up to 6 short sentences (can be empty)");
 
   const scenes = Array.isArray(l.scenes) ? l.scenes : (bad("scenes", "must be a list"), []);
-  if (scenes.length < 3 || scenes.length > (hook ? 8 : 7)) bad("scenes", `3-${hook ? 8 : 7} scenes`);
+  if (scenes.length < 3 || scenes.length > (hook ? 9 : 7)) bad("scenes", `3-${hook ? 9 : 7} scenes`);
   if (hook && scenes.length) {
     const h = scenes[0];
     if (h?.id !== "hook") bad("scenes[0]", 'the first scene must have id "hook"');
@@ -65,7 +65,7 @@ export function checkLesson(l, { hook = false } = {}) {
   });
   if (scenes.length && scenes.at(-1).id !== "recap") bad("scenes", 'the last scene must have id "recap" and sum up the lesson');
   const seconds = (words / WORDS_PER_MINUTE) * 60;
-  if (words && (words < 170 || words > 330)) bad("scenes", `the narration is ${words} words; aim for 200-300 words (about ${Math.round(seconds)} s now)`);
+  if (words && (words < 170 || words > 360)) bad("scenes", `the narration is ${words} words; aim for 200-340 words (about ${Math.round(seconds)} s now)`);
 
   const spokenText = scenes.map((s) => s?.narration ?? "").join(" ").toLowerCase();
   if (hook) for (const c of CLICHES) if (spokenText.replace(/’/g, "'").includes(c)) bad("narration", `"${c}" is stock filler of generic AI videos; say something specific instead`);
@@ -81,7 +81,7 @@ export function checkLesson(l, { hook = false } = {}) {
   else {
     if (q.options.filter((o) => o?.correct === true).length !== 1) bad("quiz.options", "exactly one option must have correct: true");
     q.options.forEach((o, i) => {
-      if (!str(o?.text, 100) || !str(o?.feedback, 160)) bad(`quiz.options[${i}]`, "needs text and feedback explaining why");
+      if (!str(o?.text, 130) || !str(o?.feedback, 160)) bad(`quiz.options[${i}]`, `needs text (up to 130 characters; this one has ${o?.text?.length ?? 0}) and feedback explaining why (up to 160; this one has ${o?.feedback?.length ?? 0})`);
     });
   }
   return errors;

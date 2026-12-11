@@ -1,0 +1,28 @@
+{
+ "style": "pro",
+ "module": "cpu-scheduling",
+ "data": {
+  "processes": [
+   {
+    "id": "P1",
+    "burst": 7
+   },
+   {
+    "id": "P2",
+    "burst": 2
+   },
+   {
+    "id": "P3",
+    "burst": 4
+   }
+  ],
+  "quantum": 3,
+  "switchCost": 1,
+  "tinyQuantum": 0.5,
+  "realQuantum": [
+   10,
+   100
+  ],
+  "realSwitchUs": 10
+ }
+}

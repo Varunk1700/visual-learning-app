@@ -2,10 +2,33 @@
 // itself: it names a visual module that is written by hand once, and fills in
 // that module's data and timing. So a model writes a few numbers and sentence
 // references, which are much harder to get wrong than a list of beats.
-import { fcfs, roundRobin } from "./scheduling.mjs";
+import { fcfs, roundRobin, stats } from "./scheduling.mjs";
 
 export const MODULES = ["cpu-scheduling"];
 export const ACTS = ["hook", "problem", "idea", "demonstration", "compare", "twist", "payoff", "recap"];
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+  "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+/** How a number is said in the narration: 5 -> "five", 5.3 -> "five point three". */
+export const spoken = (x) => { const [a, b] = x.toFixed(1).split("."); return b === "0" ? WORDS[+a] : `${WORDS[+a]} point ${WORDS[+b]}`; };
+
+/** The worked example's numbers: the rules the module's layout and story need. */
+export function checkData(d = {}) {
+  const errors = [], bad = (where, msg) => errors.push(`${where}: ${msg}`), P = d?.processes;
+  if (!Array.isArray(P) || P.length < 2 || P.length > 3) bad("data.processes", "2-3 processes (the layout holds three)");
+  else P.forEach((p, i) => {
+    if (!/^P[1-9]$/.test(p?.id ?? "") || P.findIndex((x) => x.id === p.id) !== i) bad(`data.processes[${i}]`, 'a unique id like "P1"');
+    if (!Number.isInteger(p?.burst) || p.burst < 1 || p.burst > 9) bad(`data.processes[${i}]`, "burst: a whole number of milliseconds, 1-9");
+  });
+  if (!Number.isInteger(d.quantum) || d.quantum < 1 || d.quantum > 6) bad("data.quantum", "a whole number of milliseconds, 1-6");
+  if (!(d.switchCost > 0 && d.switchCost <= 2)) bad("data.switchCost", "milliseconds, more than 0 and at most 2");
+  if (!(d.tinyQuantum > 0 && d.tinyQuantum < d.switchCost)) bad("data.tinyQuantum", "milliseconds, smaller than switchCost");
+  if (errors.length) return errors;
+  if (d.quantum >= Math.max(...P.map((p) => p.burst))) bad("data.quantum", "smaller than the longest burst, or Round-Robin never preempts");
+  const total = P.reduce((s, p) => s + p.burst, 0);
+  if (total > 16) bad("data.processes", `the bursts add up to ${total} ms; keep the total to 16 so the chart stays readable`);
+
+  return errors;
+}
 
 /** lines: { sceneId: [sentence, ...] } from the lesson. */
 export function checkPro(board, lesson, lines) {
@@ -16,17 +39,8 @@ export function checkPro(board, lesson, lines) {
   for (const act of ACTS) if (!order.has(acts[act] ?? act)) bad("acts", `the "${act}" part needs a scene; name it in acts, e.g. "acts": { "${act}": "<scene id>" }`);
 
   const d = board.data ?? {}, P = d.processes;
-  if (!Array.isArray(P) || P.length < 2 || P.length > 3) bad("data.processes", "2-3 processes (the layout holds three)");
-  else P.forEach((p, i) => {
-    if (!/^P[1-9]$/.test(p?.id ?? "") || P.findIndex((x) => x.id === p.id) !== i) bad(`data.processes[${i}]`, 'a unique id like "P1"');
-    if (!Number.isInteger(p?.burst) || p.burst < 1 || p.burst > 9) bad(`data.processes[${i}]`, "burst: a whole number of milliseconds, 1-9");
-  });
-  if (!Number.isInteger(d.quantum) || d.quantum < 1 || d.quantum > 6) bad("data.quantum", "a whole number of milliseconds, 1-6");
-  if (!(d.switchCost > 0 && d.switchCost <= 2)) bad("data.switchCost", "milliseconds, more than 0 and at most 2");
-  if (!(d.tinyQuantum > 0 && d.tinyQuantum < d.switchCost)) bad("data.tinyQuantum", "milliseconds, smaller than switchCost");
+  errors.push(...checkData(d));
   if (errors.length) return errors;
-  const total = P.reduce((s, p) => s + p.burst, 0);
-  if (total > 16) bad("data.processes", `the bursts add up to ${total} ms; keep the total to 16 so the chart stays readable`);
 
   const ref = (r, where) => {
     const [id, line, frac = 0] = Array.isArray(r) ? r : [];
@@ -39,6 +53,7 @@ export function checkPro(board, lesson, lines) {
   const key = ([id, line, frac = 0]) => order.get(id) * 1000 + line + frac * 0.999;
   const ends = { fcfs: fcfs(P).at(-1).end, rr: roundRobin(P, d.quantum).at(-1).end };
   for (const name of ["fcfs", "rr"]) {
+    if (!board.clocks?.[name]) continue; // optional: the renderer spreads the clock over the scene
     const list = board.clocks?.[name];
     if (!Array.isArray(list) || list.length < 2) { bad(`clocks.${name}`, "a list of [scene, sentence, fraction, milliseconds], at least two"); continue; }
     list.forEach((k, i) => {
@@ -50,12 +65,16 @@ export function checkPro(board, lesson, lines) {
     if (list[0][3] !== 0) bad(`clocks.${name}`, "start at 0 ms");
     if (list.at(-1)[3] !== ends[name]) bad(`clocks.${name}`, `end at ${ends[name]} ms, when the last process finishes`);
   }
-  const terms = board.terms ?? [];
-  if (!Array.isArray(terms) || terms.length > 4) bad("terms", "up to 4 key terms");
-  else terms.forEach((t, i) => {
-    if (typeof t?.text !== "string" || !t.text || t.text.length > 24) bad(`terms[${i}]`, "text: up to 24 characters");
-    if (typeof t?.def !== "string" || !t.def || t.def.length > 48) bad(`terms[${i}]`, "def: up to 48 characters");
-    ref(t?.at, `terms[${i}].at`);
-  });
+  if ("terms" in board) bad("terms", "not used any more: every keyword in the lesson gets its own box when it is first said");
+
+  // The numbers on screen are computed, so the narration must say the same ones. Checked here, for free.
+  const say = (...ids) => ids.flatMap((id) => lines[acts[id] ?? id] ?? []).map((x) => x.toLowerCase());
+  const has = (list, n, ...also) => list.some((x) => (x.includes(spoken(n)) || new RegExp(`\\b${n}\\b`).test(x)) && also.every((w) => x.includes(w.toLowerCase())));
+  for (const p of P) if (!has(say("basics", "problem"), p.burst, p.id)) bad("narration", `say ${p.id}'s burst in one sentence of the problem (or basics) scene, e.g. "${p.id} needs ${spoken(p.burst)} milliseconds"`);
+  if (!has(say("idea", "demonstration"), d.quantum)) bad("narration", `say the quantum, "${spoken(d.quantum)} milliseconds", in the idea or demonstration scene`);
+  const rr = roundRobin(P, d.quantum), f = stats(fcfs(P)), r = stats(rr);
+  for (const run of rr.filter((x) => x.done)) if (!has(say("demonstration"), run.end)) bad("narration", `the demonstration should say that ${run.id} finishes at ${spoken(run.end)}`);
+  for (const [label, v] of [["First-Come First-Served average response", f.avgResponse], ["Round-Robin average response", r.avgResponse], ["First-Come First-Served average completion", f.avgCompletion], ["Round-Robin average completion", r.avgCompletion]])
+    if (!say("compare").some((x) => x.includes(spoken(v)))) bad("narration", `the compare scene should say the ${label} time, "${spoken(v)}" milliseconds`);
   return errors;
 }

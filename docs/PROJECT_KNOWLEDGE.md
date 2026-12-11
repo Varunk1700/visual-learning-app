@@ -221,6 +221,12 @@ The full notes are in `reference_library/PILOT_SHOT_BY_SHOT.md`, in the research
 - No music in pro yet (voice only); a quiet ambient bed is an option.
 - `scripts/generate.mjs` still writes studio storyboards. Next: have it write pro storyboards (module data, clocks, terms). That is far less for Gemini to get wrong, so it should also cut failed call-5 storyboards.
 
+## 8c. 12 Dec, night: owner feedback on the pro look, and the generator switched to it
+
+- Owner: "far better". From now on: pitch-black (or plain-white) background; no blue, glows or fonts that look AI-made; a small box explaining every keyword when it is said (e.g. "overhead"); start every lesson from the basics of the topic; easier script.
+- Done: black background, Okabe-Ito palette, Georgia + Bahnschrift, flat shapes; automatic keyword boxes from `lesson.keywords`; an optional `basics` scene (one PCB card explained); automatic clocks.
+- `scripts/generate.mjs` now defaults to `--style pro`. Call 1 also picks the worked example's numbers; code computes the schedules (`factSheet` in `src/scheduling.mjs`) and gives them to the writer and the judge, so the model never does the arithmetic; the storyboard is built locally; call 5 runs only if there is something to fix. The pro module fixes the story shape (9 scenes), so it only fits CPU-scheduling topics: a new topic needs a new module.
+
 ## 9. Next steps (in order)
 
 1. Render the round-robin video, watch it, and commit everything with a clear message.

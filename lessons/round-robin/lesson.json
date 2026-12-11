@@ -16,6 +16,14 @@
  ],
  "keywords": [
   {
+   "term": "process",
+   "meaning": "A program that is running, with its own state and the CPU work it still needs."
+  },
+  {
+   "term": "CPU core",
+   "meaning": "The part of the processor that runs one process's instructions at a time."
+  },
+  {
    "term": "Round-Robin scheduling",
    "meaning": "A preemptive scheduler that gives each ready process the CPU for at most one time quantum, in turn."
   },

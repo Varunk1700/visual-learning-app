@@ -128,13 +128,16 @@ A short example on a different topic (a printer queue). The hook acts out the pr
 
 ## The pro look (`"style": "pro"`)
 
-A pro storyboard has no objects or beats. It names a hand-written visual module and fills it in, so a model only writes numbers and sentence references:
+A pro storyboard has no objects or beats. It names a hand-written visual module and fills in its data, so a model only chooses a few numbers:
 
-- `module`: `"cpu-scheduling"` (the only one so far).
-- `data`: `processes` (2-3, ids like `P1`, whole-millisecond bursts), `quantum`, `switchCost`, `tinyQuantum`, and optionally `realQuantum` and `realSwitchUs`.
-- `clocks.fcfs`, `clocks.rr`: `[scene, sentence, fraction, milliseconds]` keys that tie the simulated clock to the narration. They start at 0, never run backwards, and end when the last process finishes.
-- `terms`: up to 4 key-term cards, each `{ "text", "def", "at": [scene, sentence, fraction] }`.
-- `acts` (optional): which scene plays each part (`hook`, `problem`, `idea`, `demonstration`, `compare`, `twist`, `payoff`, `recap`) when scene ids differ.
+```json
+{ "style": "pro", "module": "cpu-scheduling",
+  "data": { "processes": [{ "id": "P1", "burst": 7 }, { "id": "P2", "burst": 2 }, { "id": "P3", "burst": 4 }],
+            "quantum": 3, "switchCost": 1, "tinyQuantum": 0.5, "realQuantum": [10, 100], "realSwitchUs": 10 } }
+```
 
-`src/procheck.mjs` checks all of this; see `lessons/round-robin/storyboard.json`.
-
+- `module`: `"cpu-scheduling"` (the only one so far). Its scenes, in order: `hook`, optional `basics`, `problem`, `idea`, `demonstration`, `compare`, `twist`, `payoff`, `recap`. Use `acts` to map them when scene ids differ.
+- Every keyword in `lesson.json` gets a small box with its meaning when it is first said. There is no `terms` list.
+- `clocks` (optional): `[scene, sentence, fraction, milliseconds]` keys that tie the simulated clock to the words. Without them, the clock is spread over the scene that tells it.
+- `src/procheck.mjs` checks the data, and checks that the narration says the numbers the simulation computes (each burst, the quantum, each finishing time, the four averages).
+- Look: pitch black, white type, Okabe-Ito colour-blind-safe colours (no blue), Georgia titles and Bahnschrift labels, flat shapes with no glows.

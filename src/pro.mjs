@@ -6,9 +6,11 @@
 import { fcfs, roundRobin, stats, usefulFraction } from "./scheduling.mjs";
 
 const W = 1920, H = 1080, FPS = 30;
-const INK = "#e9eef5", MUTE = "#8f99ab", DIM = "#5b6576", LINE = "#2f3745", GOLD = "#ebb54f", RED = "#ff7b72", GREEN = "#41c48a";
-const PCOL = ["#5aa9ff", "#41c48a", "#f4a259"];
-const SANS = '"Segoe UI Variable Display", "Segoe UI", sans-serif', MONO = '"Cascadia Mono", Consolas, monospace';
+// Pitch black, white type, and the Okabe-Ito colour-blind-safe palette (no blue): orange, green and
+// pink-purple for the three processes, yellow for time, vermillion for waste. Flat fills, no glows.
+const INK = "#f2f2f2", MUTE = "#9b9b9b", DIM = "#5e5e5e", LINE = "#2e2e2e", ACCENT = "#F0E442", RED = "#E8692A", GREEN = "#009E73";
+const PCOL = ["#E69F00", "#009E73", "#CC79A7"];
+const SANS = 'Bahnschrift, "Segoe UI", sans-serif', MONO = SANS, CODE = "Consolas, monospace", SERIF = "Georgia, Cambria, serif";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
@@ -52,7 +54,23 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   const runs = { fcfs: fcfs(P), rr: roundRobin(P, Q) };
   const sums = { fcfs: stats(runs.fcfs), rr: stats(runs.rr) };
   const SPAN = runs.rr.at(-1).end;
-  const keys = Object.fromEntries(Object.entries(board.clocks).map(([k, list]) => [k, list.map(([a, l, f, ms]) => [at(a, l, f), ms])]));
+  // The simulated clock is tied to the narration: by hand-placed keys if the storyboard has them,
+  // otherwise spread over the scene that tells it (FCFS in "problem", Round-Robin in "demonstration").
+  function autoClock(name) {
+    const act = name === "fcfs" ? "problem" : "demonstration", sc = sceneOf(act), n = sc.lines.length;
+    let first = 0;
+    if (name === "fcfs") { const k = sc.lines.findIndex((l) => /first-come|fcfs/i.test(l.text)); first = k >= 0 ? k : Math.min(1, n - 1); }
+    const t0 = at(act, first, 0.3), t1 = name === "fcfs" ? at(act, Math.max(first, n - 2), 0.95) : at(act, n - 1, 0.85);
+    const list = runs[name], hold = 0.45, perMs = Math.max(1, t1 - t0 - hold * (list.length - 1)) / SPAN, out = [[t0, 0]];
+    let t = t0;
+    list.forEach((r, i) => { t += (r.end - r.start) * perMs; out.push([t, r.end]); if (i < list.length - 1) out.push([(t += hold), r.end]); });
+    return out;
+  }
+  const keys = Object.fromEntries(["fcfs", "rr"].map((k) => [k, board.clocks?.[k] ? board.clocks[k].map(([a, l, f, ms]) => [at(a, l, f), ms]) : autoClock(k)]));
+  // Optional "basics" scene: one process card, explained, before the queue and the CPU appear.
+  const BASICS = Boolean(sceneOf("basics"));
+  const introEnd = BASICS ? (sceneOf("basics").lines.length > 1 ? at("basics", 1, 0) : at("basics", 0, 0.7)) : -1;
+  const afterHook = timing.scenes[1]?.start ?? begin("problem");
   function sim(name, t) {
     const k = keys[name];
     if (t < k[0][0]) return null;
@@ -88,6 +106,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     st.queue.forEach((id, i) => (out[id] = { x: slotX(i), y: L.qy, k: 1, where: "queue" }));
     if (st.cpu) out[st.cpu] = { x: L.cx, y: L.cy, k: 0.84, where: "cpu" };
     st.done.forEach((id, i) => (out[id] = { x: L.doneX, y: L.doneY[i], k: 0.74, where: "done" }));
+    if (t < introEnd) out[P[0].id] = { x: 960, y: 450, k: 1.7, where: "intro" };
     return { out, st, s, name };
   }
   const FRAMES = Math.ceil(timing.duration * FPS) + 2;
@@ -149,52 +168,41 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   const hatch = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 14;
     const g = c.getContext("2d");
-    g.fillStyle = "#252c38"; g.fillRect(0, 0, 14, 14);
-    g.strokeStyle = "#5f687a"; g.lineWidth = 2.2; g.beginPath();
+    g.fillStyle = "#141414"; g.fillRect(0, 0, 14, 14);
+    g.strokeStyle = "#5c5c5c"; g.lineWidth = 2; g.beginPath();
     for (const o of [-14, 0, 14]) { g.moveTo(o, 14); g.lineTo(o + 14, 0); }
     g.stroke();
     return ctx.createPattern(c, "repeat");
   })();
 
-  // One steady background: a soft vignette and a faint engineering grid.
+  // One steady background: plain black.
   const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
-  {
-    const g = bg.getContext("2d"), grad = g.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.5, W * 0.72);
-    grad.addColorStop(0, "#161c27"); grad.addColorStop(1, "#090c11");
-    g.fillStyle = grad; g.fillRect(0, 0, W, H);
-    g.strokeStyle = "rgba(255,255,255,0.022)"; g.lineWidth = 1; g.beginPath();
-    for (let x = 0; x <= W; x += 64) { g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); }
-    for (let y = 28; y <= H; y += 64) { g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); }
-    g.stroke();
-  }
+  { const g = bg.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, W, H); }
 
   // ---- Parts ----
   function chip(x, y, size, glowColor, glow) {
     const h = size / 2, n = 9, pitch = (size * 0.78) / n, pin = 15, pw = pitch * 0.46;
     ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = "#a8945f";
+    ctx.fillStyle = "#6c6c6c";
     for (let i = 0; i < n; i++) {
       const o = -size * 0.39 + (i + 0.5) * pitch - pw / 2;
       ctx.fillRect(o, -h - pin, pw, pin); ctx.fillRect(o, h, pw, pin);
       ctx.fillRect(-h - pin, o, pin, pw); ctx.fillRect(h, o, pin, pw);
     }
-    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    rr(-h, -h, size, size, 14);
-    const pg = ctx.createLinearGradient(-h, -h, h, h); pg.addColorStop(0, "#353d4b"); pg.addColorStop(1, "#191e26");
-    ctx.fillStyle = pg; ctx.fill(); ctx.shadowColor = "transparent";
-    ctx.strokeStyle = "#4b5567"; ctx.lineWidth = 1.5; ctx.stroke();
-    rr(-h + 7, -h + 7, size - 14, size - 14, 10); ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.stroke();
-    ctx.beginPath(); ctx.arc(-h + 18, -h + 18, 4.5, 0, Math.PI * 2); ctx.fillStyle = "#5b6576"; ctx.fill();
+    rr(-h, -h, size, size, 6);
+    ctx.fillStyle = "#1c1c1c"; ctx.fill();
+    ctx.strokeStyle = "#4a4a4a"; ctx.lineWidth = 1.5; ctx.stroke();
+    rr(-h + 7, -h + 7, size - 14, size - 14, 4); ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-h + 18, -h + 18, 4.5, 0, Math.PI * 2); ctx.fillStyle = "#555"; ctx.fill();
     const d = size * 0.54;
-    rr(-d / 2, -d / 2, d, d, 8);
-    const dg = ctx.createLinearGradient(-d / 2, -d / 2, d / 2, d / 2); dg.addColorStop(0, "#3d4656"); dg.addColorStop(1, "#222831");
-    ctx.fillStyle = dg; ctx.fill(); ctx.strokeStyle = "#5d687c"; ctx.lineWidth = 1.2; ctx.stroke();
+    rr(-d / 2, -d / 2, d, d, 3);
+    ctx.fillStyle = "#2a2a2a"; ctx.fill(); ctx.strokeStyle = "#5a5a5a"; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 1; ctx.beginPath();
     for (let i = 1; i < 6; i++) { const o = -d / 2 + (i * d) / 6; ctx.moveTo(o, -d / 2 + 4); ctx.lineTo(o, d / 2 - 4); ctx.moveTo(-d / 2 + 4, o); ctx.lineTo(d / 2 - 4, o); }
     ctx.stroke();
     if (glow > 0.01) {
-      ctx.globalAlpha *= glow; ctx.shadowColor = glowColor; ctx.shadowBlur = 46;
-      rr(-d / 2, -d / 2, d, d, 8); ctx.fillStyle = rgba(glowColor, 0.3); ctx.fill();
+      ctx.globalAlpha *= glow;
+      rr(-d / 2, -d / 2, d, d, 3); ctx.fillStyle = rgba(glowColor, 0.45); ctx.fill();
     }
     ctx.restore();
   }
@@ -203,22 +211,19 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     const w = 216, h = 124;
     layer(alpha, () => {
       ctx.translate(x, y); ctx.scale(k, k);
-      ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
-      rr(-w / 2, -h / 2, w, h, 14); ctx.fillStyle = "#1a202a"; ctx.fill();
-      ctx.shadowColor = "transparent";
-      ctx.lineWidth = 2; ctx.strokeStyle = rgba(col[id], 0.9); ctx.stroke();
-      ctx.save(); ctx.clip(); ctx.fillStyle = col[id]; ctx.fillRect(-w / 2, -h / 2, 8, h); ctx.restore();
+      rr(-w / 2, -h / 2, w, h, 5); ctx.fillStyle = "#0b0b0b"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = col[id]; ctx.stroke();
       text(id, -w / 2 + 26, -h / 2 + 40, { size: 34, weight: 700, color: col[id], align: "left" });
-      text("PCB", w / 2 - 18, -h / 2 + 34, { size: 17, weight: 600, color: DIM, align: "right", font: MONO, spacing: 1 });
+      text("PCB", w / 2 - 18, -h / 2 + 34, { size: 18, weight: 600, color: DIM, align: "right" });
       const n = burst[id], gap = 5, cw = Math.min(24, (w - 52 - (n - 1) * gap) / n), y0 = -h / 2 + 58;
       for (let i = 0; i < n; i++) {
         const a = clamp(reveal * n - i);
         if (a <= 0) continue;
         ctx.save(); ctx.globalAlpha *= a;
         const x0 = -w / 2 + 26 + i * (cw + gap);
-        rr(x0, y0, cw, 18, 3); ctx.strokeStyle = rgba(col[id], 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+        rr(x0, y0, cw, 18, 2); ctx.strokeStyle = rgba(col[id], 0.5); ctx.lineWidth = 1.5; ctx.stroke();
         const fill = clamp(left - i);
-        if (fill > 0) { rr(x0, y0, cw * fill, 18, 3); ctx.fillStyle = col[id]; ctx.fill(); }
+        if (fill > 0) { rr(x0, y0, cw * fill, 18, 2); ctx.fillStyle = col[id]; ctx.fill(); }
         ctx.restore();
       }
       if (note) text(note, -w / 2 + 26, h / 2 - 18, { size: 20, color: noteColor, align: "left", font: MONO });
@@ -243,7 +248,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   }
 
   function readout(label, value, x, y, color = INK, align = "center") {
-    text(label, x, y, { size: 20, weight: 600, color: MUTE, align, spacing: 3 });
+    text(label, x, y, { size: 26, weight: 400, color: MUTE, align });
     text(value, x, y + 78, { size: 70, weight: 600, color, align, font: MONO });
   }
 
@@ -265,31 +270,39 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
         ? loglerp(8, 2, up(t, at("hook", 0, 0.1), 0.85 * len("hook", 0)))
         : loglerp(2, 0.1, up(t, at("hook", 1, 0.05), 0.85 * len("hook", 1)));
       const f = usefulFraction(q, S), wait = (P.length - 1) * q + P.length * S;
-      readout("TIME SLICE  q", `${q < 1 ? q.toFixed(2) : q.toFixed(1)} ms`, 360, 330);
-      readout("WAIT BETWEEN TURNS", `${wait.toFixed(1)} ms`, 960, 330);
-      readout("USEFUL CPU WORK", pct(f), 1560, 330, f > 0.6 ? mix(GOLD, GREEN, (f - 0.6) / 0.3) : mix(RED, GOLD, (f - 0.2) / 0.4));
-      text("CPU time", 210, 488, { size: 22, weight: 600, color: MUTE, align: "left", spacing: 2 });
+      readout("Time slice q", `${q < 1 ? q.toFixed(2) : q.toFixed(1)} ms`, 360, 330);
+      readout("Wait between turns", `${wait.toFixed(1)} ms`, 960, 330);
+      readout("Useful CPU work", pct(f), 1560, 330, f > 0.6 ? mix(ACCENT, GREEN, (f - 0.6) / 0.3) : mix(RED, ACCENT, (f - 0.2) / 0.4));
+      text("CPU time", 210, 488, { size: 24, color: MUTE, align: "left" });
       pattern(210, 1710, 560, 100, 24, q, S, t * 2.4);
       legend([[`processes ${P.map((p) => p.id).join(", ")}`, PCOL[0]], [`context switch (${num(S)} ms each)`, hatch]], 680);
     });
     // Title card after the question.
-    layer(vis(t, at("hook", 2, 1) + 0.45, begin("problem") + 1.0, 0.55), () => {
-      text("OPERATING SYSTEMS  ·  CPU SCHEDULING", W / 2, 420, { size: 22, weight: 600, color: GOLD, spacing: 4 });
-      text(lesson.title, W / 2, 520, { size: 88, weight: 700 });
-      line(W / 2 - 70, 560, W / 2 + 70, 560, GOLD, 3);
+    layer(vis(t, at("hook", 2, 1) + 0.45, afterHook + (BASICS ? 0.35 : 1.0), BASICS ? 0.4 : 0.55), () => {
+      text("Operating systems: CPU scheduling", W / 2, 420, { size: 28, color: MUTE });
+      text(lesson.title, W / 2, 520, { size: 84, weight: 400, font: SERIF });
+      line(W / 2 - 60, 562, W / 2 + 60, 562, INK, 1.5);
       text("How an operating system shares one CPU core between many processes", W / 2, 625, { size: 30, color: MUTE });
     });
   }
 
   // ---- Scenes 2-4: ready queue, CPU and PCB cards ----
-  const burstAt = Object.fromEntries(P.map((p, i) => [p.id, at("problem", 1, 0.03 + i * 0.36)]));
+  const spokenAt = (word) => {
+    for (const sc of timing.scenes.slice(1)) for (const l of sc.lines) {
+      const i = l.text.indexOf(word);
+      if (i >= 0) return l.start + (i / l.text.length) * (l.end - l.start);
+    }
+    return Infinity;
+  };
+  const burstAt = Object.fromEntries(P.map((p, i) => [p.id, Math.min(spokenAt(p.id) === Infinity ? at("problem", 1, 0.03 + i * 0.36) : spokenAt(p.id), i === 0 && BASICS ? at("basics", 0, 0.4) : Infinity)]));
   const arrowPts = [[L.cx - 70, L.cy + 125], [L.cx - 160, 610], [slotX(P.length - 1) + 160, 610], [slotX(P.length - 1), L.qy + 92]];
   function machine(t) {
-    const a = vis(t, at("problem", 0, 0.38), begin("compare"), 0.6);
+    const a = vis(t, BASICS ? at("basics", 0, 0) : at("problem", 0, 0.38), begin("compare"), 0.6);
     if (a <= 0.003) return;
     const { st, s, name } = targets(t);
     layer(a, () => {
-      // Ready queue
+      // Ready queue (after the basics' first sentence, if there is one)
+      ctx.save(); ctx.globalAlpha *= BASICS ? up(t, introEnd + 0.1, 0.7) : 1;
       const x0 = slotX(P.length - 1) - 132, x1 = L.head + 132, y0 = L.qy - 84;
       rr(x0, y0, x1 - x0, 168, 18); ctx.fillStyle = "rgba(255,255,255,0.025)"; ctx.fill();
       ctx.setLineDash([8, 8]); ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
@@ -300,8 +313,9 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       arrow(x1 + 14, L.qy, L.cx - L.ring - 14, L.qy, MUTE, 1, 2.5);
       text("dispatch", (x1 + L.cx - L.ring) / 2, L.qy - 16, { size: 18, color: DIM, font: MONO });
       // CPU, with the quantum timer once Round-Robin arrives
-      chip(L.cx, L.cy, L.chip, st.cpu ? col[st.cpu] : GOLD, st.cpu ? 1 : 0);
+      chip(L.cx, L.cy, L.chip, st.cpu ? col[st.cpu] : ACCENT, st.cpu ? 1 : 0);
       text("CPU core", L.cx, L.cy + L.ring + 42, { size: 24, weight: 600, color: MUTE });
+      ctx.restore();
       const ringA = vis(t, at("idea", 0, 0.25), begin("compare"), 0.6);
       let p = 0;
       if (t < at("demonstration", 0, 0)) p = clamp((t - at("idea", 0, 0.55)) / 2.2) * (1 - up(t, at("idea", 2, 0.85), 0.5));
@@ -309,7 +323,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       layer(ringA, () => {
         ctx.lineWidth = 6; ctx.strokeStyle = LINE; ctx.beginPath(); ctx.arc(L.cx, L.cy, L.ring, 0, Math.PI * 2); ctx.stroke();
         if (p > 0.002) {
-          ctx.save(); ctx.strokeStyle = GOLD; ctx.lineCap = "round"; ctx.shadowColor = GOLD; ctx.shadowBlur = 14;
+          ctx.save(); ctx.strokeStyle = ACCENT; ctx.lineCap = "butt";
           ctx.beginPath(); ctx.arc(L.cx, L.cy, L.ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(p)); ctx.stroke(); ctx.restore();
         }
         for (let i = 0; i < Q; i++) {
@@ -318,15 +332,15 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
         }
         layer(up(t, at("idea", 1, 0.55)), () => {
           const px = L.cx + L.ring * 0.72 + 44, py = L.cy - L.ring * 0.72 - 6, w = measure(`q = ${Q} ms`, 22, 600, MONO) + 28;
-          rr(px - w / 2, py - 20, w, 38, 19); ctx.fillStyle = "#2a2416"; ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke();
-          text(`q = ${Q} ms`, px, py + 7, { size: 22, weight: 600, color: GOLD, font: MONO });
+          rr(px - w / 2, py - 20, w, 38, 4); ctx.fillStyle = "#000"; ctx.fill(); ctx.strokeStyle = ACCENT; ctx.lineWidth = 1.5; ctx.stroke();
+          text(`q = ${Q} ms`, px, py + 7, { size: 22, weight: 600, color: ACCENT, font: MONO });
         });
       });
       // The rule, drawn once before the worked example: time's up -> tail of the queue
       layer(up(t, at("idea", 2, 0.3)) * (1 - 0.7 * up(t, at("demonstration", 0, 0))), () => {
-        curve(arrowPts, GOLD, up(t, at("idea", 2, 0.3), 1.4), 3);
+        curve(arrowPts, ACCENT, up(t, at("idea", 2, 0.3), 1.4), 3);
         const [mx, my] = bez(...arrowPts, 0.5);
-        layer(up(t, at("idea", 2, 0.55)), () => text("time's up: preempt, back to the tail", mx, my + 40, { size: 22, weight: 600, color: GOLD }));
+        layer(up(t, at("idea", 2, 0.55)), () => text("time's up: preempt, back to the tail", mx, my + 40, { size: 22, weight: 600, color: ACCENT }));
       });
       // Completed column
       layer(up(t, at("problem", 2, 0.3)), () => text("Completed", L.doneX, 228, { size: 24, weight: 600, color: MUTE }));
@@ -334,9 +348,10 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       const order = [...P.map((p) => p.id)].sort((x, y) => (x === st.cpu) - (y === st.cpu));
       for (const id of order) {
         const i = P.findIndex((p) => p.id === id), g = placeOf(id, t);
-        const ca = up(t, at("problem", 0, 0.5) + i * 0.25, 0.5);
+        const ca = BASICS ? up(t, i ? introEnd + 0.3 + i * 0.25 : Math.max(at("basics", 0, 0.05), afterHook + 0.8), 0.5) : up(t, at("problem", 0, 0.5) + i * 0.25, 0.5);
         let note = "", nc = MUTE;
-        if (t >= burstAt[id]) {
+        if (t < introEnd) note = "ready to run";
+        else if (t >= burstAt[id]) {
           const last = runs[name].find((r) => r.id === id && r.done);
           if (st.done.includes(id)) [note, nc] = [`done at ${last.end} ms`, GREEN];
           else if (st.cpu === id) [note, nc] = [`${num(st.left[id])} ms left`, INK];
@@ -349,10 +364,10 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       // A one-line scheduler log above the CPU
       if (s !== null || (t > at("idea", 2, 0.1) && t < at("demonstration", 0, 0))) {
         let msg = "", c = INK;
-        if (s === null) [msg, c] = ["quantum expired  →  preempt  →  tail of queue", GOLD];
+        if (s === null) [msg, c] = ["quantum expired  →  preempt  →  tail of queue", ACCENT];
         else {
           const e = [...events[name]].reverse().find((x) => x.t <= t && t - x.t < 1.6);
-          if (e && !e.r.done) [msg, c] = [`t = ${e.r.end} ms   quantum expired: ${e.r.id} → tail`, GOLD];
+          if (e && !e.r.done) [msg, c] = [`t = ${e.r.end} ms   quantum expired: ${e.r.id} → tail`, ACCENT];
           else if (e) [msg, c] = [`t = ${e.r.end} ms   ${e.r.id} finished`, GREEN];
           else if (st.cpu) msg = `t = ${s.toFixed(1)} ms   ${st.cpu} running`;
         }
@@ -375,10 +390,8 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
         if (s === null || r.start >= s) return;
         const xa = X(r.start, k), xb = X(Math.min(r.end, s), k);
         rr(xa + 1.5, y - G.h / 2 + 3, xb - xa - 3, G.h - 6, 6);
-        const g = ctx.createLinearGradient(0, y - G.h / 2, 0, y + G.h / 2);
-        g.addColorStop(0, col[r.id]); g.addColorStop(1, rgba(col[r.id], 0.7));
-        ctx.fillStyle = g; ctx.fill();
-        if (xb - xa > 46) text(r.id, (xa + xb) / 2, y + 8, { size: 22, weight: 700, color: "#0d1117" });
+        ctx.fillStyle = col[r.id]; ctx.fill();
+        if (xb - xa > 46) text(r.id, (xa + xb) / 2, y + 8, { size: 22, weight: 700, color: "#000" });
         if (o.done !== false && r.done && s >= r.end - 1e-9) {
           line(xb, y - G.h / 2 - 2, xb, y - G.h / 2 - 9, col[r.id], 2);
           text(String(r.end), xb, y - G.h / 2 - 14, { size: 20, weight: 600, color: col[r.id], font: MONO });
@@ -399,7 +412,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       if (o.outline > 0) layer(o.outline, () => {
         const r = list[0];
         rr(X(r.start, 0) - 4, y - G.h / 2 - 4, X(r.end, 0) - X(r.start, 0) + 8, G.h + 8, 9);
-        ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.shadowColor = GOLD; ctx.shadowBlur = 16; ctx.stroke();
+        ctx.strokeStyle = ACCENT; ctx.lineWidth = 3; ctx.stroke();
       });
       if (o.label2 > 0) layer(o.label2, () => {
         const xa = X(list[0].end, 0), w = open * px;
@@ -433,7 +446,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       const k = keys[name], s = sim(name, t), pa = vis(t, k[0][0] - 0.3, k.at(-1)[0] + 0.6, 0.3);
       if (s === null || pa <= 0.003 || phase(t) !== (name === "fcfs" ? "fcfs" : "rr")) continue;
       const x = G.x0 + (s * (G.x1 - G.x0)) / SPAN, top = (name === "fcfs" ? fy : ry) - G.h / 2 - 6;
-      layer(pa, () => { line(x, top, x, 860 + dy, GOLD, 2); head(x, 860 + dy - 1, Math.PI / 2, 10, GOLD); });
+      layer(pa, () => { line(x, top, x, 860 + dy, ACCENT, 2); head(x, 860 + dy - 1, Math.PI / 2, 10, ACCENT); });
     }
     // FCFS: how long the short jobs waited behind P1
     layer(vis(t, at("problem", 3, 0.3), begin("idea") - 0.3), () => {
@@ -472,11 +485,11 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       const r1 = up(t, at("compare", 1, 0.15), 0.9), r2 = up(t, at("compare", 2, 0.1), 0.9), c = up(t, at("compare", 3, 0.1), 0.9);
       bars(330, 590, "Average response time", "time from arrival to first run", [
         { label: "FCFS", value: sums.fcfs.avgResponse, grow: r1, note: formula("fcfs", "first"), color: "#7d8799" },
-        { label: "RR", value: sums.rr.avgResponse, grow: r2, note: formula("rr", "first"), color: GOLD },
+        { label: "RR", value: sums.rr.avgResponse, grow: r2, note: formula("rr", "first"), color: ACCENT },
       ], 62, up(t, at("compare", 1, 0)));
       bars(1080, 590, "Average completion time", "time from arrival to finishing", [
         { label: "FCFS", value: sums.fcfs.avgCompletion, grow: c, color: "#7d8799" },
-        { label: "RR", value: sums.rr.avgCompletion, grow: c, color: GOLD },
+        { label: "RR", value: sums.rr.avgCompletion, grow: c, color: ACCENT },
       ], 30, up(t, at("compare", 3, 0)));
     });
   }
@@ -485,12 +498,12 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   function pcb(x, y, id, rows, a) {
     layer(a, () => {
       const w = 340, h = 222;
-      rr(x - w / 2, y - h / 2, w, h, 14); ctx.fillStyle = "#171c25"; ctx.fill(); ctx.strokeStyle = rgba(col[id], 0.75); ctx.lineWidth = 2; ctx.stroke();
-      text(`PCB  ·  ${id}`, x - w / 2 + 22, y - h / 2 + 40, { size: 26, weight: 700, color: col[id], align: "left" });
+      rr(x - w / 2, y - h / 2, w, h, 5); ctx.fillStyle = "#0b0b0b"; ctx.fill(); ctx.strokeStyle = rgba(col[id], 0.75); ctx.lineWidth = 2; ctx.stroke();
+      text(`PCB of ${id}`, x - w / 2 + 22, y - h / 2 + 40, { size: 26, weight: 600, color: col[id], align: "left" });
       line(x - w / 2 + 22, y - h / 2 + 56, x + w / 2 - 22, y - h / 2 + 56, LINE, 1.5);
       rows.forEach(([k, v], i) => {
         text(k, x - w / 2 + 22, y - h / 2 + 92 + i * 34, { size: 19, color: MUTE, align: "left", font: MONO });
-        text(v, x + w / 2 - 22, y - h / 2 + 92 + i * 34, { size: 19, color: INK, align: "right", font: MONO, weight: 600 });
+        text(v, x + w / 2 - 22, y - h / 2 + 92 + i * 34, { size: 19, color: INK, align: "right", font: v.startsWith("0x") ? CODE : SANS, weight: 600 });
       });
     });
   }
@@ -504,10 +517,10 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       pcb(470, 430, run0.id, [["state", "ready"], ["program counter", "0x00401A2C"], ["registers", "r0 – r15"], ["burst left", `${num(burst[run0.id] - (run0.end - run0.start))} ms`]], 1);
       pcb(1450, 430, run1.id, [["state", "running"], ["program counter", "0x00402F10"], ["registers", "r0 – r15"], ["burst left", `${num(burst[run1.id])} ms`]], 1);
       const sv = up(t, at("twist", 1, 0.12), 1.1), ld = up(t, at("twist", 1, 0.45), 1.1);
-      arrow(960 - 112, 400, 470 + 186, 400, GOLD, sv, 3);
-      layer(sv, () => text("1  save state", (960 - 112 + 470 + 186) / 2, 382, { size: 22, weight: 600, color: GOLD }));
-      arrow(1450 - 186, 462, 960 + 112, 462, GOLD, ld, 3);
-      layer(ld, () => text("2  load state", (1450 - 186 + 960 + 112) / 2, 500, { size: 22, weight: 600, color: GOLD }));
+      arrow(960 - 112, 400, 470 + 186, 400, ACCENT, sv, 3);
+      layer(sv, () => text("1  save state", (960 - 112 + 470 + 186) / 2, 382, { size: 22, weight: 600, color: ACCENT }));
+      arrow(1450 - 186, 462, 960 + 112, 462, ACCENT, ld, 3);
+      layer(ld, () => text("2  load state", (1450 - 186 + 960 + 112) / 2, 500, { size: 22, weight: 600, color: ACCENT }));
       layer(up(t, at("twist", 1, 0.72)), () => text("While this happens, no process makes progress.", 960, 650, { size: 28, color: MUTE }));
     });
     // The overhead strip: a half-millisecond slice, then a one-millisecond switch, over and over
@@ -515,7 +528,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     layer(sa, () => {
       const x0 = 260, x1 = 1660, y = 430, ms = 12, px = (x1 - x0) / ms;
       const reveal = ((t - at("twist", 3, 0.12)) / (0.8 * len("twist", 3))) * ms;
-      text("CPU time", x0, y - 96, { size: 22, weight: 600, color: MUTE, align: "left", spacing: 2 });
+      text("CPU time", x0, y - 96, { size: 24, color: MUTE, align: "left" });
       pattern(x0, x1, y, 80, ms, TQ, S, 0, Math.max(0, reveal));
       for (let i = 0; i <= ms; i++) { line(x0 + i * px, y + 48, x0 + i * px, y + 56, MUTE, 1.5); if (i % 2 === 0) text(String(i), x0 + i * px, y + 80, { size: 19, color: MUTE, font: MONO }); }
       text("ms", x1 + 18, y + 80, { size: 19, color: MUTE, font: MONO, align: "left" });
@@ -526,7 +539,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
         text(`s = ${num(S)} ms`, xa + (S * px) / 2, y - 70, { size: 24, weight: 600, font: MONO });
       });
       layer(up(t, at("twist", 3, 0.3)), () => {
-        text("q", x0 + (TQ * px) / 2, y - 52, { size: 26, weight: 700, color: GOLD, font: MONO });
+        text("q", x0 + (TQ * px) / 2, y - 52, { size: 26, weight: 700, color: ACCENT, font: MONO });
         text("s", x0 + (TQ + S / 2) * px, y - 52, { size: 26, weight: 700, color: MUTE, font: MONO });
       });
       layer(up(t, at("twist", 3, 0.3)), () => legend([[`process work  q = ${num(TQ)} ms`, PCOL[0]], [`context switch  s = ${num(S)} ms`, hatch]], 580));
@@ -536,13 +549,13 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
         rr(bx, by - 25, bw * f * g, 50, 6); ctx.fillStyle = PCOL[0]; ctx.fill();
         rr(bx + bw * f * g, by - 25, bw * (1 - f) * g, 50, 6); ctx.fillStyle = hatch; ctx.fill();
         layer(clamp(g * 2 - 1), () => {
-          text(`useful work  ${pct(f)}`, bx + 20, by + 9, { size: 24, weight: 700, color: "#0d1117", align: "left" });
+          text(`useful work  ${pct(f)}`, bx + 20, by + 9, { size: 24, weight: 700, color: "#000", align: "left" });
           const lx = bx + bw * f + 20, lw = measure(`overhead  ${pct(1 - f)}`, 24, 700) + 24;
-          rr(lx - 12, by - 19, lw, 38, 8); ctx.fillStyle = "rgba(9,12,17,0.85)"; ctx.fill();
+          rr(lx - 12, by - 19, lw, 38, 8); ctx.fillStyle = "#000"; ctx.fill();
           text(`overhead  ${pct(1 - f)}`, lx, by + 9, { size: 24, weight: 700, align: "left" });
         });
       });
-      layer(up(t, at("payoff", 0, 0.45)), () => text(`useful fraction = q / (q + s) = ${num(TQ)} / (${num(TQ)} + ${num(S)}) ≈ ${pct(f)}`, W / 2, 790, { size: 32, weight: 600, font: MONO }));
+      layer(up(t, at("payoff", 0, 0.45)), () => text(`useful fraction = q / (q + s) = ${num(TQ)} / (${num(TQ)} + ${num(S)}) ≈ ${pct(f)}`, W / 2, 790, { size: 34, weight: 400, font: SERIF }));
     });
   }
 
@@ -575,19 +588,19 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       });
       ctx.save(); ctx.beginPath();
       for (let i = 0; i <= 400; i++) { const v = (i / 400) * PL.qmax, x = X(v), y = Y(usefulFraction(v, s)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      ctx.strokeStyle = PCOL[0]; ctx.lineWidth = 4; ctx.shadowColor = PCOL[0]; ctx.shadowBlur = 12; ctx.stroke(); ctx.restore();
-      text(`switch cost  s = ${fmtS(s)}`, PL.x1, PL.y1 - 24, { size: 24, weight: 600, color: s < S * 0.98 ? GOLD : MUTE, align: "right", font: MONO });
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke(); ctx.restore();
+      text(`switch cost  s = ${fmtS(s)}`, PL.x1, PL.y1 - 24, { size: 24, weight: 600, color: s < S * 0.98 ? ACCENT : MUTE, align: "right", font: MONO });
       const f = usefulFraction(q, s), px = X(q), py = Y(f);
-      line(px, py, px, PL.y0, rgba(GOLD, 0.5), 1.5, [5, 5]); line(PL.x0, py, px, py, rgba(GOLD, 0.5), 1.5, [5, 5]);
-      ctx.save(); ctx.shadowColor = GOLD; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = GOLD; ctx.fill(); ctx.restore();
+      line(px, py, px, PL.y0, rgba(ACCENT, 0.5), 1.5, [5, 5]); line(PL.x0, py, px, py, rgba(ACCENT, 0.5), 1.5, [5, 5]);
+      ctx.save(); ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = ACCENT; ctx.fill(); ctx.restore();
       const bx = Math.min(px + 24, PL.x1 - 250), byy = Math.max(py - 96, PL.y1 - 4) + (py - 96 < PL.y1 - 4 ? 120 : 0);
-      rr(bx, byy, 236, 78, 10); ctx.fillStyle = "rgba(9,12,17,0.88)"; ctx.fill(); ctx.strokeStyle = rgba(GOLD, 0.6); ctx.lineWidth = 1.5; ctx.stroke();
+      rr(bx, byy, 236, 78, 4); ctx.fillStyle = "#000"; ctx.fill(); ctx.strokeStyle = rgba(ACCENT, 0.6); ctx.lineWidth = 1.5; ctx.stroke();
       text(`q = ${q < 1 ? q.toFixed(2) : q.toFixed(1)} ms`, bx + 18, byy + 32, { size: 22, weight: 600, font: MONO, align: "left" });
-      text(`${pct(f)} useful`, bx + 18, byy + 62, { size: 22, weight: 600, font: MONO, align: "left", color: GOLD });
+      text(`${pct(f)} useful`, bx + 18, byy + 62, { size: 22, weight: 600, font: MONO, align: "left", color: ACCENT });
       layer(up(t, at("payoff", 3, 0.6)), () => {
         const x = 1010, y = 540;
-        rr(x, y, 500, 168, 14); ctx.fillStyle = "rgba(20,25,34,0.95)"; ctx.fill(); ctx.strokeStyle = LINE; ctx.lineWidth = 1.5; ctx.stroke();
-        text("Real systems", x + 24, y + 40, { size: 24, weight: 700, color: GOLD, align: "left" });
+        rr(x, y, 500, 168, 4); ctx.fillStyle = "#0b0b0b"; ctx.fill(); ctx.strokeStyle = LINE; ctx.lineWidth = 1.5; ctx.stroke();
+        text("Real systems", x + 24, y + 42, { size: 28, color: INK, align: "left", font: SERIF });
         const [q0, q1] = board.data.realQuantum ?? [10, 100];
         text(`quantum  q = ${q0}–${q1} ms`, x + 24, y + 80, { size: 22, font: MONO, align: "left" });
         text(`switch   s < ${board.data.realSwitchUs ?? 10} µs`, x + 24, y + 114, { size: 22, font: MONO, align: "left" });
@@ -600,19 +613,29 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   function recap(t) {
     layer(vis(t, begin("recap") + 0.3, timing.duration + 5), () => {
       const item = (n, title, sub, y, a) => layer(a, () => {
-        ctx.beginPath(); ctx.arc(440, y - 12, 26, 0, Math.PI * 2); ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.stroke();
-        text(String(n), 440, y - 2, { size: 26, weight: 700, color: GOLD, font: MONO });
-        text(title, 500, y, { size: 40, weight: 600, align: "left" });
+        ctx.beginPath(); ctx.arc(440, y - 12, 26, 0, Math.PI * 2); ctx.strokeStyle = ACCENT; ctx.lineWidth = 2.5; ctx.stroke();
+        text(String(n), 440, y - 2, { size: 26, weight: 700, color: ACCENT, font: MONO });
+        text(title, 500, y, { size: 40, weight: 400, align: "left", font: SERIF });
         text(sub, 500, y + 44, { size: 26, color: MUTE, align: "left" });
       });
       item(1, "Round-Robin preempts each process after one quantum q", `Average response in our example: ${sums.fcfs.avgResponse.toFixed(1)} ms with FCFS, ${sums.rr.avgResponse.toFixed(1)} ms with Round-Robin`, 330, up(t, at("recap", 0, 0.05)));
       item(2, "Choose q far larger than the switch time s", "but small enough that every process stays responsive", 500, up(t, at("recap", 1, 0.05)));
       layer(up(t, at("recap", 1, 0.5)), () => {
         const w = 760;
-        rr(W / 2 - w / 2, 630, w, 96, 14); ctx.fillStyle = "rgba(20,25,34,0.95)"; ctx.fill(); ctx.strokeStyle = rgba(GOLD, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
-        text("useful CPU fraction  =  q / (q + s)", W / 2, 690, { size: 36, weight: 600, font: MONO });
+        rr(W / 2 - w / 2, 630, w, 96, 4); ctx.fillStyle = "#0b0b0b"; ctx.fill(); ctx.strokeStyle = rgba(ACCENT, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+        text("useful CPU fraction  =  q / (q + s)", W / 2, 690, { size: 38, weight: 400, font: SERIF });
         text(`Source: ${lesson.source}`, W / 2, 790, { size: 20, color: DIM });
       });
+    });
+  }
+
+  function intro(t) {
+    if (!BASICS) return;
+    layer(vis(t, Math.max(at("basics", 0, 0.1), afterHook + 0.8), introEnd - 0.35, 0.5), () => {
+      const g = placeOf(P[0].id, t), k = g.k, right = g.x + 108 * k + 22;
+      text("A process", g.x, g.y - 62 * k - 40, { size: 44, font: SERIF });
+      [["process ID", -33, 0.15], ["CPU work it still needs (its burst)", 9, 0.4], ["state", 37, 0.65]].forEach(([label, dy, f]) =>
+        layer(up(t, at("basics", 0, f)), () => { line(right, g.y + dy * k, right + 64, g.y + dy * k, MUTE, 1.5); text(label, right + 78, g.y + dy * k + 9, { size: 27, align: "left" }); }));
     });
   }
 
@@ -621,46 +644,66 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     lesson.scenes.forEach((sc, i) => {
       const tm = timing.scenes.find((x) => x.id === sc.id);
       if (!i || !tm) return;
-      const from = i === 1 ? begin("problem") + 1.4 : tm.start + 0.15;
+      const from = i === 1 ? afterHook + 1.4 : tm.start + 0.15;
       layer(vis(t, from, tm.end - 0.35, 0.45), () => {
-        text(String(i).padStart(2, "0"), 96, 92, { size: 22, weight: 600, color: GOLD, font: MONO, align: "left" });
-        text(sc.title, 140, 93, { size: 30, weight: 600, align: "left" });
-        line(96, 112, 140 + measure(sc.title, 30, 600), 112, LINE, 1.5);
+        text(String(i).padStart(2, "0"), 96, 92, { size: 24, color: DIM, align: "left" });
+        text(sc.title, 136, 93, { size: 34, font: SERIF, align: "left" });
       });
     });
-    for (const term of board.terms ?? []) {
-      const t0 = at(...term.at);
-      layer(vis(t, t0, t0 + 5.5, 0.5), () => {
-        const w = Math.max(measure(term.text, 30, 600), measure(term.def, 22)) + 56, x = 1824 - w, y = 56;
-        rr(x, y, w, 120, 12); ctx.fillStyle = "rgba(20,25,34,0.92)"; ctx.fill(); ctx.strokeStyle = LINE; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = GOLD; ctx.fillRect(x, y + 14, 3, 92);
-        text("KEY TERM", x + 28, y + 32, { size: 16, weight: 700, color: GOLD, align: "left", spacing: 3 });
-        text(term.text, x + 28, y + 70, { size: 30, weight: 600, align: "left" });
-        text(term.def, x + 28, y + 102, { size: 22, color: MUTE, align: "left" });
+    for (const b of boxes) {
+      const a = vis(t, b.t, b.t + HOLD, 0.4);
+      if (a <= 0.003) continue;
+      const title = b.term[0].toUpperCase() + b.term.slice(1), body = wrap(b.meaning, 500, 22);
+      const w = Math.max(measure(title, 30, 400, SERIF), ...body.map((x) => measure(x, 22, 400))) + 48, h = 64 + body.length * 29 + 10;
+      const x = 1824 - w - b.slot * 600, y = 40;
+      layer(a, () => {
+        rr(x, y, w, h, 4); ctx.fillStyle = "#000"; ctx.fill(); ctx.strokeStyle = "#4a4a4a"; ctx.lineWidth = 1.5; ctx.stroke();
+        text(title, x + 24, y + 44, { size: 30, font: SERIF, align: "left" });
+        body.forEach((ln, k) => text(ln, x + 24, y + 80 + k * 29, { size: 22, weight: 400, color: MUTE, align: "left" }));
       });
     }
   }
   const lines = timing.scenes.flatMap((s) => s.lines);
+  function wrap(str, width, size, font = SANS, weight = 400) {
+    ctx.font = `${weight} ${size}px ${font}`; ctx.letterSpacing = "0px";
+    const out = [""];
+    for (const word of str.split(" ")) {
+      const next = out.at(-1) ? `${out.at(-1)} ${word}` : word;
+      if (ctx.measureText(next).width > width && out.at(-1)) out.push(word); else out[out.length - 1] = next;
+    }
+    return out;
+  }
+  // Every keyword gets a small box when it is first said: the term and its plain meaning.
+  // Two can show at once, side by side; a third waits for a free place.
+  const HOLD = 5.5;
+  const boxes = (() => {
+    const found = [];
+    for (const k of lesson.keywords ?? []) {
+      const term = k.term.toLowerCase();
+      const l = lines.find((x) => x.text.toLowerCase().includes(term));
+      if (l) found.push({ ...k, t: l.start + (l.text.toLowerCase().indexOf(term) / l.text.length) * (l.end - l.start) });
+    }
+    found.sort((a, b) => a.t - b.t);
+    const free = [0, 0];
+    for (const b of found) {
+      const slot = free[0] <= b.t ? 0 : free[1] <= b.t ? 1 : free[0] <= free[1] ? 0 : 1;
+      b.t = Math.max(b.t, free[slot]); b.slot = slot; free[slot] = b.t + HOLD + 0.5;
+    }
+    return found;
+  })();
   function captions(t) {
     const i = lines.findLastIndex((l) => l.start <= t + 0.05);
     if (i < 0) return;
     const l = lines[i], until = lines[i + 1]?.start ?? l.end + 0.8;
     if (t > Math.max(l.end + 0.6, until) || (lines[i + 1] && t > until)) return;
-    ctx.font = `500 38px ${SANS}`;
-    const out = [""];
-    for (const word of l.text.split(" ")) {
-      const next = out.at(-1) ? `${out.at(-1)} ${word}` : word;
-      if (ctx.measureText(next).width > 1440 && out.at(-1)) out.push(word); else out[out.length - 1] = next;
-    }
-    const w = Math.max(...out.map((s) => ctx.measureText(s).width)) + 56, h = out.length * 50 + 26;
-    rr(W / 2 - w / 2, 1044 - h, w, h, 12); ctx.fillStyle = "rgba(6,8,12,0.72)"; ctx.fill();
-    out.forEach((s, k) => text(s, W / 2, 1044 - h + 50 + k * 50, { size: 38, weight: 500, color: "#f3f6fa" }));
+    const out = wrap(l.text, 1440, 38);
+    out.forEach((s, k) => text(s, W / 2, 1030 - (out.length - 1 - k) * 50, { size: 38, weight: 400, color: INK }));
   }
 
   function seekTo(t) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     ctx.drawImage(bg, 0, 0);
-    hook(t); machine(t); gantt(t); compare(t); twist(t); plot(t); recap(t); chrome(t);
+    hook(t); machine(t); intro(t); gantt(t); compare(t); twist(t); plot(t); recap(t); chrome(t);
     if (show) captions(t);
   }
   return { seekTo, canvas, duration: timing.duration, style: "pro", sfx: [], gpu: "2D canvas" };

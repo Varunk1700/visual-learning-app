@@ -2,25 +2,129 @@
  "style": "pro",
  "module": "cpu-scheduling",
  "data": {
-  "processes": [{ "id": "P1", "burst": 7 }, { "id": "P2", "burst": 2 }, { "id": "P3", "burst": 4 }],
+  "processes": [
+   {
+    "id": "P1",
+    "burst": 7
+   },
+   {
+    "id": "P2",
+    "burst": 2
+   },
+   {
+    "id": "P3",
+    "burst": 4
+   }
+  ],
   "quantum": 3,
   "switchCost": 1,
   "tinyQuantum": 0.5,
-  "realQuantum": [10, 100],
+  "realQuantum": [
+   10,
+   100
+  ],
   "realSwitchUs": 10
  },
  "clocks": {
-  "fcfs": [["problem", 2, 0.3, 0], ["problem", 3, 0.35, 7], ["problem", 3, 0.55, 9], ["problem", 3, 0.95, 13]],
+  "fcfs": [
+   [
+    "problem",
+    2,
+    0.3,
+    0
+   ],
+   [
+    "problem",
+    3,
+    0.35,
+    7
+   ],
+   [
+    "problem",
+    3,
+    0.55,
+    9
+   ],
+   [
+    "problem",
+    3,
+    0.95,
+    13
+   ]
+  ],
   "rr": [
-   ["demonstration", 0, 0.4, 0], ["demonstration", 0, 0.72, 3],
-   ["demonstration", 1, 0.15, 3], ["demonstration", 1, 0.75, 5],
-   ["demonstration", 2, 0.0, 5], ["demonstration", 2, 0.38, 8], ["demonstration", 2, 0.55, 8], ["demonstration", 2, 0.97, 11],
-   ["demonstration", 3, 0.1, 11], ["demonstration", 3, 0.4, 12], ["demonstration", 3, 0.55, 12], ["demonstration", 3, 0.85, 13]
+   [
+    "demonstration",
+    0,
+    0.4,
+    0
+   ],
+   [
+    "demonstration",
+    0,
+    0.72,
+    3
+   ],
+   [
+    "demonstration",
+    1,
+    0.15,
+    3
+   ],
+   [
+    "demonstration",
+    1,
+    0.75,
+    5
+   ],
+   [
+    "demonstration",
+    2,
+    0.0,
+    5
+   ],
+   [
+    "demonstration",
+    2,
+    0.38,
+    8
+   ],
+   [
+    "demonstration",
+    2,
+    0.55,
+    8
+   ],
+   [
+    "demonstration",
+    2,
+    0.97,
+    11
+   ],
+   [
+    "demonstration",
+    3,
+    0.1,
+    11
+   ],
+   [
+    "demonstration",
+    3,
+    0.4,
+    12
+   ],
+   [
+    "demonstration",
+    3,
+    0.55,
+    12
+   ],
+   [
+    "demonstration",
+    3,
+    0.85,
+    13
+   ]
   ]
- },
- "terms": [
-  { "text": "Convoy effect", "def": "Short jobs stuck behind one long job", "at": ["problem", 4, 0.0] },
-  { "text": "Time quantum", "def": "The longest CPU turn before preemption", "at": ["idea", 1, 0.5] },
-  { "text": "Context switch", "def": "Save one process's state, load the next", "at": ["twist", 1, 0.05] }
- ]
+ }
 }
