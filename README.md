@@ -15,15 +15,14 @@ Length: 1:40. Made entirely on a Windows PC, for $0.
 ## How it works
 
 ```
-lesson.json ──► Kokoro voice ──► narration.wav + timing.json (when each sentence starts)
-     │                                        │
-     └──► memory.mjs (the rules) ──► Three.js scene, seekTo(t) ──► Edge, frame by frame ──► ffmpeg ──► lesson.mp4
-                                                                                                  │
-                                                       iPhone app (SwiftUI, offline) ◄────────────┘
+lessons/<id>/lesson.json ──► Kokoro voice ──► audio + timing.json (when each sentence starts)
+lessons/<id>/storyboard.json ──► checker ──► engine: Three.js scene, seekTo(t) ──► Edge, frame by frame ──► ffmpeg ──► MP4
+                                                                                                              │
+                                                                   iPhone app (SwiftUI, offline) ◄────────────┘
 ```
 
-- **One source of truth.** `src/lesson.json` holds the script, keywords, simplifications and quiz. The video, captions, transcript and app all read from it.
-- **The picture can't disagree with the maths.** `src/memory.mjs` implements address translation (following OSTEP figures 21.2 and 21.3). The scene asks it for every number it shows, and the tests check the script against it.
+- **A lesson is data, not code.** `lesson.json` holds the script, keywords, simplifications and quiz. `storyboard.json` says what the animation shows on each sentence, in a [small fixed vocabulary](docs/storyboard.md): show, focus, move, scan, highlight and so on. The engine decides layout, motion and camera. This is what lets an AI write new lessons safely: the checker rejects anything outside the format, and nothing it writes is ever run as code.
+- **The picture can't disagree with the maths.** For the TLB lesson, `src/memory.mjs` implements address translation (following OSTEP figures 21.2 and 21.3). Tests check that the script and the storyboard show exactly the numbers it computes.
 - **Animation follows the voice.** The voice is recorded first. `scripts/narrate.mjs` measures when each sentence starts, and every movement is cued to those times. Change a line, re-record, and the animation retimes itself.
 - **Deterministic rendering.** The scene is a pure function of time, so each frame is drawn exactly, in a hidden Edge window, then encoded to H.264.
 - **The app is plain SwiftUI.** It has a video player, a caption under the video with keywords in bold, chapters, a tap-to-replay transcript, keywords and a quiz. Everything ships inside the app, so it works offline.
@@ -36,10 +35,12 @@ Needs Node.js 22+ and Microsoft Edge.
 npm install
 npm test           # rules, script, speech and app data checks
 npm run narrate    # record the voice (downloads the free Kokoro model, about 310 MB, once)
-npm run render     # out/lesson.mp4 with captions, out/lesson-clean.mp4 without
+npm run render     # out/tlb-miss.mp4 with captions, out/tlb-miss-clean.mp4 without
 npm run app        # copies the clean video and lesson data into ios/Lesson/Resources
 npm run stills -- 12,40,80   # contact sheet of chosen moments, for checking
 ```
+
+Every script takes `--lesson <id>` for a lesson in `lessons/` other than `tlb-miss`. Open `src/index.html?lesson=tlb-miss` through any local web server to scrub a lesson in the browser.
 
 ## The iPhone app without a Mac
 

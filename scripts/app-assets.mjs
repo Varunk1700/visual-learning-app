@@ -4,12 +4,16 @@
 import { copyFile, mkdir, writeFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import lesson from "../src/lesson.json" with { type: "json" };
-import timing from "../src/timing.json" with { type: "json" };
+import { readFile } from "node:fs/promises";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const arg = process.argv.indexOf("--lesson");
+const LESSON = arg > 0 ? process.argv[arg + 1] : "tlb-miss";
+if (!/^[a-z0-9-]+$/.test(LESSON)) throw new Error("Bad lesson id");
+const read = async (name) => JSON.parse(await readFile(path.join(ROOT, "lessons", LESSON, name), "utf8"));
+const [lesson, timing] = await Promise.all([read("lesson.json"), read("timing.json")]);
 const OUT = path.join(ROOT, "ios", "Lesson", "Resources");
-const video = path.join(ROOT, "out", "lesson-clean.mp4");
+const video = path.join(ROOT, "out", `${LESSON}-clean.mp4`);
 
 await stat(video).catch(() => { throw new Error("Render the clean video first: node scripts/render.mjs --clean"); });
 await mkdir(OUT, { recursive: true });

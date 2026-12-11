@@ -3,6 +3,7 @@
 //   node scripts/render.mjs                  full video, captions in the picture
 //   node scripts/render.mjs --clean          same without captions (for the app)
 //   node scripts/render.mjs --at 5,12.5,40   PNG stills at those seconds
+//   add --lesson <id> for a lesson other than tlb-miss
 import http from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
@@ -17,6 +18,9 @@ const OUT = path.join(ROOT, "out"), FPS = 30;
 const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json" };
 const clean = process.argv.includes("--clean");
 const still = process.argv.indexOf("--at");
+const arg = process.argv.indexOf("--lesson");
+const LESSON = arg > 0 ? process.argv[arg + 1] : "tlb-miss";
+if (!/^[a-z0-9-]+$/.test(LESSON)) throw new Error("Bad lesson id");
 
 const server = http.createServer(async (req, res) => {
   const file = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -34,17 +38,17 @@ try {
   const problems = [];
   page.on("pageerror", (e) => problems.push(e.message));
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
-  await page.goto(`http://127.0.0.1:${server.address().port}/src/index.html${clean ? "?captions=0" : ""}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/src/index.html?lesson=${LESSON}${clean ? "&captions=0" : ""}`);
   await page.waitForFunction(() => window.lesson, null, { timeout: 30000 }).catch(() => { throw new Error("Lesson did not load: " + problems.join("; ")); });
-  const { duration, gpu, runs } = await page.evaluate(() => ({ duration: lesson.duration, gpu: lesson.gpu, runs: lesson.runs }));
-  console.log("GPU:", gpu, "| answers:", JSON.stringify(runs));
+  const { duration, gpu } = await page.evaluate(() => ({ duration: lesson.duration, gpu: lesson.gpu }));
+  console.log(`Lesson ${LESSON}, ${duration.toFixed(1)} s | GPU: ${gpu}`);
   await mkdir(OUT, { recursive: true });
   const shoot = async (t, options) => { await page.evaluate((x) => lesson.seekTo(x), t); return page.screenshot(options); };
   if (still > 0) {
     for (const t of process.argv[still + 1].split(",")) await writeFile(path.join(OUT, `at-${Number(t).toFixed(2).padStart(6, "0")}.png`), await shoot(Number(t), { type: "png" }));
   } else {
-    const file = path.join(OUT, clean ? "lesson-clean.mp4" : "lesson.mp4");
-    const enc = spawn(ffmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-i", path.join(ROOT, "audio", "narration.wav"),
+    const file = path.join(OUT, clean ? `${LESSON}-clean.mp4` : `${LESSON}.mp4`);
+    const enc = spawn(ffmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-i", path.join(ROOT, "audio", `${LESSON}.wav`),
       "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
       "-af", "volume=4.5dB,alimiter=limit=0.89:level=false", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", file],

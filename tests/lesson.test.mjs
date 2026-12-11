@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { LESSON, newMachine, access, hex } from "../src/memory.mjs";
 
-const lesson = JSON.parse(readFileSync(new URL("../src/lesson.json", import.meta.url)));
+const lesson = JSON.parse(readFileSync(new URL("../lessons/tlb-miss/lesson.json", import.meta.url)));
 const scene = (id) => lesson.scenes.find((s) => s.id === id);
 
 test("hit: only the TLB is used", () => {

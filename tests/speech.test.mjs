@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { phonemize } from "phonemizer";
 import { spoken, chunks, joinWav } from "../src/speech.mjs";
 
-const lesson = JSON.parse(readFileSync(new URL("../src/lesson.json", import.meta.url)));
+const lesson = JSON.parse(readFileSync(new URL("../lessons/tlb-miss/lesson.json", import.meta.url)));
 
 test("the address is read two, ay, seven, see", async () => {
   const sounds = (await phonemize(spoken("2 A 7 C"), "en-us")).join(" ");

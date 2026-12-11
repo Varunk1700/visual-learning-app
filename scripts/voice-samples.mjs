@@ -8,7 +8,7 @@ import ffmpeg from "ffmpeg-static";
 import { env } from "@huggingface/transformers";
 import { KokoroTTS } from "kokoro-js";
 import { chunks, joinWav } from "../src/speech.mjs";
-import lesson from "../src/lesson.json" with { type: "json" };
+import lesson from "../lessons/tlb-miss/lesson.json" with { type: "json" };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 env.cacheDir = path.join(ROOT, "models");

@@ -1,12 +1,16 @@
 // Records the whole lesson with one Kokoro voice and writes the exact start
-// time of every sentence to src/timing.json. The animation reads that file.
+// time of every sentence to lessons/<id>/timing.json. The animation reads that file.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { env } from "@huggingface/transformers";
 import { KokoroTTS } from "kokoro-js";
 import { chunks, joinWav, sentences, sentenceStarts } from "../src/speech.mjs";
-import lesson from "../src/lesson.json" with { type: "json" };
+import { readFile } from "node:fs/promises";
+
+const arg = process.argv.indexOf("--lesson");
+const LESSON = arg > 0 ? process.argv[arg + 1] : "tlb-miss";
+if (!/^[a-z0-9-]+$/.test(LESSON)) throw new Error("Bad lesson id");
 
 const VOICE = "af_heart", SPEED = 0.95;
 const LEAD_IN = 0.7, BETWEEN_CHUNKS = 0.35;
@@ -14,6 +18,8 @@ const LEAD_IN = 0.7, BETWEEN_CHUNKS = 0.35;
 const AFTER = { question: 0.8, split: 0.9, hit: 1.6, miss: 2.2, fault: 2.6, recap: 2.5 };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIR = path.join(ROOT, "lessons", LESSON);
+const lesson = JSON.parse(await readFile(path.join(DIR, "lesson.json"), "utf8"));
 env.cacheDir = path.join(ROOT, "models");
 const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 
@@ -51,6 +57,6 @@ for (const scene of lesson.scenes) {
 }
 const round = (_, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v);
 await mkdir(path.join(ROOT, "audio"), { recursive: true });
-await writeFile(path.join(ROOT, "audio", "narration.wav"), joinWav([Float32Array.from(pieces.flatMap((p) => [...p]))], rate, 0, false).wav);
-await writeFile(path.join(ROOT, "src", "timing.json"), JSON.stringify({ voice: VOICE, duration: t, scenes }, round, 1));
+await writeFile(path.join(ROOT, "audio", `${LESSON}.wav`), joinWav([Float32Array.from(pieces.flatMap((p) => [...p]))], rate, 0, false).wav);
+await writeFile(path.join(DIR, "timing.json"), JSON.stringify({ voice: VOICE, duration: t, scenes }, round, 1));
 for (const s of scenes) { console.log(`\n${s.id}  ${s.start.toFixed(1)}-${s.end.toFixed(1)}`); for (const l of s.lines) console.log(`  ${l.start.toFixed(2)}-${l.end.toFixed(2)}  ${l.text}`); }
