@@ -8,32 +8,28 @@ struct VisualLearningApp: App {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
     }
 
+    @State private var progress = ProgressStore()
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(progress)
         }
     }
 }
 
-/// Loads the lesson that ships inside the app. Everything works offline.
+/// Loads the list of lessons that ship inside the app. Everything works offline.
 struct RootView: View {
-    private let lesson = Result { try Lesson.load() }
-    private let video = Bundle.main.url(forResource: "lesson", withExtension: "mp4")
+    private let catalog = Result { try Catalog.load() }
 
     var body: some View {
         NavigationStack {
-            switch (lesson, video) {
-            case (.success(let lesson), .some(let video)):
-                LessonView(lesson: lesson, videoURL: video)
-            case (.failure(let error), _):
+            switch catalog {
+            case .success(let catalog):
+                LessonListView(catalog: catalog)
+            case .failure(let error):
                 problem(error.localizedDescription)
-            case (.success, .none):
-                problem("lesson.mp4 is missing from the app.")
             }
         }
-    }
-
-    private func problem(_ text: String) -> some View {
-        ContentUnavailableView("The lesson could not be opened", systemImage: "exclamationmark.triangle", description: Text(text))
     }
 }

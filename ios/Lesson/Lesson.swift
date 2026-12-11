@@ -3,6 +3,7 @@ import Foundation
 /// One lesson, read from lesson.json inside the app. The file is made by
 /// scripts/app-assets.mjs from the same script and timings as the video.
 struct Lesson: Decodable {
+    let id: String
     let title: String
     let objective: String
     let source: String
@@ -65,11 +66,17 @@ struct Lesson: Decodable {
         keywords.map(\.term).filter { !["page", "frame"].contains($0) } + ["pages", "frames"]
     }
 
-    static func load(from bundle: Bundle = .main) throws -> Lesson {
-        guard let url = bundle.url(forResource: "lesson", withExtension: "json") else {
-            throw LoadError.missing("lesson.json")
+    /// Reads <id>.json from the app. scripts/app-assets.mjs puts it there.
+    static func load(id: String, from bundle: Bundle = .main) throws -> Lesson {
+        guard let url = bundle.url(forResource: id, withExtension: "json") else {
+            throw LoadError.missing("\(id).json")
         }
         return try JSONDecoder().decode(Lesson.self, from: Data(contentsOf: url))
+    }
+
+    /// The lesson's video, <id>.mp4, if it is in the app.
+    static func videoURL(id: String, in bundle: Bundle = .main) -> URL? {
+        bundle.url(forResource: id, withExtension: "mp4")
     }
 
     enum LoadError: LocalizedError {

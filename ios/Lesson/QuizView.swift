@@ -3,6 +3,8 @@ import SwiftUI
 /// One question with instant feedback. Wrong answers explain why and can be retried.
 struct QuizView: View {
     let quiz: Lesson.Quiz
+    /// Told whether each chosen answer was right, so progress can be saved.
+    var onAnswer: (Bool) -> Void = { _ in }
     @State private var chosen: Lesson.Option?
 
     var body: some View {
@@ -11,7 +13,7 @@ struct QuizView: View {
             Text(quiz.question)
 
             ForEach(quiz.options) { option in
-                Button { chosen = option } label: {
+                Button { chosen = option; onAnswer(option.correct) } label: {
                     HStack(alignment: .firstTextBaseline) {
                         Text(option.text).multilineTextAlignment(.leading)
                         Spacer()

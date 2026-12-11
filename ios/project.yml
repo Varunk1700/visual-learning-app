@@ -13,7 +13,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: Lesson   # Swift files are compiled; lesson.json and lesson.mp4 are copied in
+      - path: Lesson   # Swift files are compiled; catalog.json and each lesson's <id>.json and <id>.mp4 are copied in
     scheme: {}
     settings:
       base:

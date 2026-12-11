@@ -1,0 +1,18 @@
+{
+ "lessons": [
+  {
+   "id": "tlb-miss",
+   "title": "A TLB miss is not a page fault",
+   "objective": "Tell a TLB hit, a TLB miss and a page fault apart, and say what happens in each.",
+   "level": "University, first operating systems course",
+   "duration": 99.887
+  },
+  {
+   "id": "cpu-scheduling",
+   "title": "CPU Scheduling: FCFS vs Round-Robin",
+   "objective": "Explain how Round-Robin scheduling improves response time for short tasks and why context switch overhead sets a lower limit on quantum size.",
+   "level": "University, first operating systems course",
+   "duration": 148.142
+  }
+ ]
+}

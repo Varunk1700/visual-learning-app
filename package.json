@@ -8,7 +8,7 @@
     "narrate": "node scripts/narrate.mjs",
     "stills": "bash scripts/sheet.sh",
     "render": "node scripts/render.mjs && node scripts/render.mjs --clean",
-    "app": "node scripts/app-assets.mjs",
+    "app": "node scripts/app-assets.mjs --lessons tlb-miss,cpu-scheduling",
     "generate": "node scripts/generate.mjs"
   },
   "dependencies": {

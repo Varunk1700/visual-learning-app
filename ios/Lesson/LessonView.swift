@@ -5,6 +5,7 @@ import SwiftUI
 struct LessonView: View {
     let lesson: Lesson
     @State private var model: PlayerModel
+    @Environment(ProgressStore.self) private var progress
 
     init(lesson: Lesson, videoURL: URL) {
         self.lesson = lesson
@@ -28,13 +29,21 @@ struct LessonView: View {
 
                 chapters
                 keywords
-                QuizView(quiz: lesson.quiz)
+                QuizView(quiz: lesson.quiz) { correct in
+                    if correct { progress.markPassed(lesson.id) }
+                }
                 transcript
                 about
             }
             .padding()
         }
         .navigationBarTitleDisplayMode(.inline)
+        // Counts as watched a few seconds before the end, so the closing silence can be skipped.
+        .onChange(of: model.time) { _, now in
+            if now >= lesson.duration - 3 { progress.markWatched(lesson.id) }
+        }
+        // Stop the narration when going back to the list.
+        .onDisappear { model.player.pause() }
     }
 
     // Caption under the video, with keywords in bold. Fixed height so the page doesn't jump.
