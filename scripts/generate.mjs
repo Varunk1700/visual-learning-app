@@ -49,10 +49,17 @@ async function untilValid(name, first, validate, fix, tries) {
 }
 
 const WRITER = `You write short narrated 3D lessons that explain one idea to a university student, in very simple words.
-Return one JSON object shaped exactly like the example lesson.
+Viewers are used to short videos and leave within seconds if nothing grabs them, so the lesson must hook them at once and keep moving.
+Return one JSON object shaped exactly like the example lesson (but the example has no hook; yours must).
 
 How the lesson must read:
-- About 230-290 spoken words in 4-7 scenes. The last scene has id "recap" and sums up the idea in 2-5 short sentences.
+- About 230-290 spoken words in 5-8 scenes.
+- The FIRST scene has id "hook": 1-2 sentences, at most 24 words, about 5 seconds. Open with a surprising fact, a puzzle, or a relatable problem with stakes,
+  for example "Your laptop runs a hundred programs on four cores. So how does nothing freeze?" Never open with "Today", "In this video", "Hi" or "Let's learn".
+- The last scene has id "recap" and sums up the idea in 2-5 short sentences.
+- Give the things that act or wait (processes, threads, packets, requests) short friendly names whose first letter matches their label, like "Ava" for process A,
+  and a little personality ("Bo only needs a moment"). Use the names in the narration. Feelings must never bend the facts.
+- Keep it lively: a question every so often, "Watch what happens next", "Uh-oh". Simple words still.
 - Simple everyday words. Short sentences: never more than 21 words. Every sentence ends with . ? or !
 - Each technical term is said out loud and explained the first time it is used. List 6-12 of them as keywords, each with a one-sentence meaning.
 - Start with a concrete question or situation, then follow ONE small worked example all the way through, with real numbers or names.
@@ -91,6 +98,7 @@ const reviewSchema = {
     properties: { severity: { type: "string", enum: ["error", "warning"] }, where: { type: "string" }, problem: { type: "string" }, fix: { type: "string" } } } } },
 };
 
+const checkNew = (l) => checkLesson(l, { hook: true });
 const fixLesson = (lesson, problems) => ({
   system: WRITER, schema: lessonSchema, temperature: 0.4,
   prompt: `Here is your lesson:\n${show(lesson)}\n\nFix these problems and return the whole corrected lesson. Change nothing else.\n- ${problems.join("\n- ")}`,
@@ -100,7 +108,7 @@ console.log(`Writing a lesson on "${topic}" with ${MODEL} (free tier)\n`);
 // ---- 1. The script ----
 let lesson = await untilValid("Writing the script",
   { system: WRITER, schema: lessonSchema, prompt: `Example of a finished lesson (a different topic; copy its shape and style, not its content):\n${show(example)}\n\nNow write a lesson on: ${topic}` },
-  checkLesson, fixLesson, 3);
+  checkNew, fixLesson, 3);
 
 // ---- 2. The fact check ----
 const review = async () => (await step("Checking the facts", { system: REVIEWER, schema: reviewSchema, temperature: 0.2, prompt: show(lesson) })).problems ?? [];
@@ -108,7 +116,7 @@ let problems = await review();
 const errorsOf = (list) => list.filter((p) => p.severity === "error").map((p) => `${p.where}: ${p.problem} Fix: ${p.fix}`);
 if (errorsOf(problems).length) {
   console.log(`  The examiner found ${errorsOf(problems).length} error(s):\n  - ${errorsOf(problems).join("\n  - ")}`);
-  lesson = await untilValid("Correcting the facts", fixLesson(lesson, errorsOf(problems)), checkLesson, fixLesson, 2);
+  lesson = await untilValid("Correcting the facts", fixLesson(lesson, errorsOf(problems)), checkNew, fixLesson, 2);
   problems = await review();
 }
 lesson.version = 1;
@@ -123,13 +131,16 @@ if (errorsOf(problems).length) console.log(`  Still flagged after correcting (ke
 // ---- 3. The storyboard ----
 const sentenceList = (l) => Object.entries(linesOf(l)).map(([scene, lines]) => lines.map((s, i) => `${scene}.${i}: ${s}`).join("\n")).join("\n");
 const ARTIST = `You turn a lesson script into an animation storyboard, in the exact JSON format described below. Return only the storyboard JSON.
-Every number and word on screen must match the narration exactly. Keep the screen simple: focus on what each sentence talks about.
+Use "style": "vivid". Every number and word on screen must match the narration exactly. Focus on what each sentence talks about.
+Make the lesson's named actors characters (same colour all lesson), put waiting ones in a line and the resource they want on a spot.
+The hook must grab attention in the first second: a headline, the characters already on screen, and Bit waving.
+Change something on screen on every sentence. Show feelings with moods, and celebrate finished work with a burst.
 
 ${format}`;
 const board = await untilValid("Writing the storyboard",
-  { system: ARTIST, temperature: 0.5, prompt: `A finished example (a different lesson). Its sentences:\n${sentenceList(example)}\n\nIts storyboard:\n${JSON.stringify(exampleBoard)}\n\n` +
+  { system: ARTIST, temperature: 0.5, prompt: `A finished example in the older classic style (a different lesson; it shows how beats follow sentences, but has no hook, characters or Bit). Its sentences:\n${sentenceList(example)}\n\nIts storyboard:\n${JSON.stringify(exampleBoard)}\n\n` +
     `Now write the storyboard for this lesson:\n${show(lesson)}\n\nIts sentences, which beats must refer to by "scene.number":\n${sentenceList(lesson)}` },
-  (b) => checkBoard(b, lesson),
+  (b) => [...(b?.style === "vivid" ? [] : ['style: set "style": "vivid"']), ...checkBoard(b, lesson)],
   (b, errs) => ({ system: ARTIST, temperature: 0.3, prompt: `The lesson:\n${show(lesson)}\n\nIts sentences:\n${sentenceList(lesson)}\n\nYour storyboard:\n${JSON.stringify(b)}\n\nThe checker rejected it. Fix every problem below and return the whole corrected storyboard:\n- ${errs.join("\n- ")}` }),
   4).catch(async (e) => {
     await mkdir(path.join(ROOT, "out", "drafts"), { recursive: true });

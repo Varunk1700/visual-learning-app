@@ -7,7 +7,9 @@ const ID = /^[a-z][a-z0-9_]{0,15}$/;
 // Characters the voice can't read naturally, or that suggest code or markup.
 const UNSPEAKABLE = /[<>{}[\]\\|^~`@#$%&*_=+/]|->|https?:/;
 
-export function checkLesson(l) {
+// With { hook: true } (every new lesson), the first scene must be a short hook.
+const DULL_OPENERS = /^(in this (video|lesson)|today|hello|hi\b|welcome|let's learn|we will learn)/i;
+export function checkLesson(l, { hook = false } = {}) {
   const errors = [];
   const bad = (where, msg) => errors.push(`${where}: ${msg}`);
   if (!l || typeof l !== "object") return ["The lesson must be a JSON object."];
@@ -20,7 +22,16 @@ export function checkLesson(l) {
     bad("simplifications", "a list of up to 6 short sentences (can be empty)");
 
   const scenes = Array.isArray(l.scenes) ? l.scenes : (bad("scenes", "must be a list"), []);
-  if (scenes.length < 3 || scenes.length > 7) bad("scenes", "3-7 scenes");
+  if (scenes.length < 3 || scenes.length > (hook ? 8 : 7)) bad("scenes", `3-${hook ? 8 : 7} scenes`);
+  if (hook && scenes.length) {
+    const h = scenes[0];
+    if (h?.id !== "hook") bad("scenes[0]", 'the first scene must have id "hook"');
+    else {
+      const n = String(h.narration ?? "").split(/\s+/).filter(Boolean).length;
+      if (n > 24 || sentences(h.narration ?? "x.").length > 2) bad("scenes[0]", `the hook is 1-2 sentences and at most 24 words (now ${n}), about 5 seconds`);
+      if (DULL_OPENERS.test(String(h.narration ?? "").trim())) bad("scenes[0]", 'the hook must grab attention at once: no "Today", "In this video", greetings or "let\'s learn"');
+    }
+  }
   const ids = new Set();
   let words = 0;
   scenes.forEach((s, i) => {

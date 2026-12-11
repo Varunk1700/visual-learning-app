@@ -19,10 +19,42 @@
   #fade { position: absolute; inset: 0; background: #dbe2ea; }
   #caption { position: absolute; left: 210px; right: 210px; bottom: 46px; text-align: center; font-size: 44px; font-weight: 400; line-height: 1.22; text-wrap: balance; }
   #caption b { font-weight: 700; }
+  #headline, #bubble { display: none; }
+
+  /* The vivid look: colour, characters, Bit, a hook headline, word-by-word captions. */
+  #stage.vivid { background: linear-gradient(165deg, #cfe6ff 0%, #e6dcff 48%, #ffdcec 100%); color: #1d1b3a; }
+  .vivid #fade { background: linear-gradient(165deg, #cfe6ff 0%, #e6dcff 48%, #ffdcec 100%); }
+  #bg { position: absolute; inset: 0; overflow: hidden; }
+  #bg i { position: absolute; left: 0; top: 0; opacity: 0.3; }
+  #bg .dot { border-radius: 50%; background: var(--c); }
+  #bg .ring { border-radius: 50%; border: 11px solid var(--c); box-sizing: border-box; }
+  #bg .plus { background: linear-gradient(var(--c), var(--c)) center / 100% 28% no-repeat, linear-gradient(var(--c), var(--c)) center / 28% 100% no-repeat; }
+  #bg .tri { background: var(--c); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  #bg .squiggle { border-radius: 40%; border: 10px dashed var(--c); box-sizing: border-box; }
+  .vivid .label { font-weight: 700; }
+  .vivid .label.place, .vivid .label.name { background: var(--tint); color: #fff; box-shadow: 0 6px 0 rgba(29, 27, 58, 0.22); }
+  .vivid .label.place { padding: 8px 24px 11px; border-radius: 18px; font-size: 36px; }
+  .vivid .label.name { padding: 3px 18px 6px; border-radius: 999px; font-size: 29px; }
+  .vivid .label.bubble { background: #fff; padding: 10px 24px 13px; border-radius: 20px; font-size: 33px; box-shadow: 0 6px 0 rgba(29, 27, 58, 0.16); }
+  .vivid .label.small { font-weight: 600; opacity: 0.8; }
+  .vivid #path span { background: rgba(255, 255, 255, 0.75); color: #6b6890; }
+  .vivid #verdict { width: fit-content; margin: 0 auto; top: 112px; padding: 8px 34px 13px; border-radius: 20px; background: #1d1b3a; color: #fff; font-size: 50px; box-shadow: 0 8px 0 #ff5fa2; }
+  .vivid #headline { display: block; position: absolute; left: 0; right: 0; top: 96px; text-align: center; font-size: 132px; font-weight: 700; color: #fff;
+    -webkit-text-stroke: 16px #1d1b3a; paint-order: stroke fill; text-shadow: 0 14px 0 var(--c); opacity: 0; }
+  .vivid #bubble { display: block; position: absolute; left: 292px; bottom: 360px; max-width: 540px; padding: 16px 28px 19px; border-radius: 28px; background: #fff;
+    font-size: 38px; font-weight: 700; line-height: 1.15; box-shadow: 0 8px 0 rgba(29, 27, 58, 0.18); transform-origin: 0 100%; opacity: 0; }
+  .vivid #bubble::after { content: ""; position: absolute; left: 34px; bottom: -22px; border: 14px solid transparent; border-top: 18px solid #fff; border-left: 4px solid transparent; }
+  .vivid #caption { left: 400px; right: 110px; bottom: 54px; font-size: 62px; font-weight: 700; color: #fff; line-height: 1.16;
+    -webkit-text-stroke: 13px #1d1b3a; paint-order: stroke fill; }
+  .vivid #caption span { display: inline-block; margin: 0 0.1em; }
+  .vivid #caption span.key { color: #ffc83d; }
+  .vivid #caption span.on { color: #ff6fae; transform: scale(1.09); }
 </style>
 <div id="stage">
   <div id="path"><span>TLB</span><i></i><span>Page table</span><i></i><span>Disk</span></div>
   <div id="verdict"></div>
+  <div id="headline"></div>
+  <div id="bubble"></div>
   <div id="fade"></div>
   <div id="caption"></div>
 </div>

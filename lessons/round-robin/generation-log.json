@@ -2,55 +2,39 @@
  "topic": "Round-robin CPU scheduling",
  "id": "round-robin",
  "model": "gemini-3.8-flash",
- "started": "2026-12-11T19:35:12.705Z",
+ "started": "2026-12-11T20:16:32.450Z",
  "steps": [
   {
    "name": "Writing the script",
-   "seconds": 56.542,
+   "seconds": 70.942,
    "version": "gemini-3.8-flash",
-   "tokens": 6596,
+   "tokens": 6904,
    "problems": [
-    "scenes[2]: id: short, lowercase, unique (letters, digits, _)",
-    "scenes[3]: id: short, lowercase, unique (letters, digits, _)",
-    "scenes[4]: id: short, lowercase, unique (letters, digits, _)",
-    "keywords[1]: \"CPU scheduler\" is never said in the narration; say it, or drop the keyword",
+    "keywords[0]: \"CPU\" is never said in the narration; say it, or drop the keyword",
+    "keywords[6]: \"preemption\" is never said in the narration; say it, or drop the keyword",
     "keywords[7]: \"starvation\" is never said in the narration; say it, or drop the keyword"
    ]
   },
   {
    "name": "Writing the script (fix 1)",
-   "seconds": 59.405,
+   "seconds": 57.478,
    "version": "gemini-3.8-flash",
-   "tokens": 4583,
+   "tokens": 8165,
    "problems": []
   },
   {
    "name": "Checking the facts",
-   "seconds": 63.324,
+   "seconds": 54.668,
    "version": "gemini-3.8-flash",
-   "tokens": 1950
+   "tokens": 2170
   },
   {
    "name": "Writing the storyboard",
-   "seconds": 194.076,
+   "seconds": 78.264,
    "version": "gemini-3.8-flash",
-   "tokens": 29195,
-   "problems": [
-    "beats[1].do[1]: \"procs[0-1]\" is a cells; here you need: row or cell",
-    "beats[2].do[1]: \"procs[2-3]\" is a cells; here you need: row or cell",
-    "beats[7].do[0]: colors: a pair, like [\"orange\", \"green\"]",
-    "beats[12].do[1]: colors: a pair, like [\"orange\", \"green\"]",
-    "beats[20].do[0]: colors: a pair, like [\"orange\", \"green\"]",
-    "beats[28].do[0]: \"cpu_a2\" is a object; here you need: row or cell"
-   ]
-  },
-  {
-   "name": "Writing the storyboard (fix 1)",
-   "seconds": 82.1,
-   "version": "gemini-3.8-flash",
-   "tokens": 11651,
+   "tokens": 17168,
    "problems": []
   }
  ],
- "finished": "2026-12-11T19:42:59.662Z"
+ "finished": "2026-12-11T20:20:53.814Z"
 }

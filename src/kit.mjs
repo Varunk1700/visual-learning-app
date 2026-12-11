@@ -93,3 +93,6 @@ export class Rack {
   small(text, color = c.dim) { return tile(this.scene, text, color, ROW.w, ROW.h, ROW.d); }
   place(shift, shown) { this.shift = shift; this.group.position.x = this.x + shift; this.group.visible = shown; }
 }
+
+// Overshoots a little, then settles: for things that pop into place.
+export const backOut = (x) => { const k = 1.70158; return 1 + (k + 1) * (x - 1) ** 3 + k * (x - 1) ** 2; };

@@ -1,24 +1,29 @@
 // Plays any checked storyboard as a 3D scene: seekTo(t) draws the frame at t.
 // The storyboard says what happens and when; this file decides where things
 // go, how they move and where the camera looks.
+// Two looks: "classic" (the first lesson) and "vivid" (characters, the host,
+// colour, a hook headline, word-by-word captions and sound cues).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { c, clamp, span, mix, tile, box, Rack, ROW } from "./kit.mjs";
+import { c, clamp, span, mix, tile, box, Rack, ROW, backOut } from "./kit.mjs";
 import { parseRef, kindOf, beatTime, rowCount } from "./storyboard.mjs";
+import { makeCharacter, makeHost, faceTexture, hostFace } from "./characters.mjs";
 
 const W = 1920, H = 1080;
-const ROLE = { white: c.plain, orange: c.page, blue: c.offset, green: c.frame, purple: c.disk, dark: c.rack, grey: c.dim };
-const CSS = { orange: "#e04a28", blue: "#2a4a8c", green: "#0a8560", purple: "#6a4fb0", dark: "#232c3b" };
-const rgb = (name) => ROLE[name ?? "grey"].toArray();
-const inkOf = (name) => (name === "white" ? c.ink.toArray() : c.white.toArray());
+const PALETTES = {
+  classic: { white: 0xf1f4f8, orange: 0xe04a28, blue: 0x2a4a8c, green: 0x0a8560, purple: 0x6a4fb0, dark: 0x232c3b, grey: 0x56647a, yellow: 0xe8a91c, pink: 0xd6457f, teal: 0x1a9e9e },
+  vivid: { white: 0xffffff, orange: 0xff7a3d, blue: 0x3f7cff, green: 0x19c37d, purple: 0x9b5cff, dark: 0x2d2a55, grey: 0x8a93b8, yellow: 0xffc83d, pink: 0xff5fa2, teal: 0x14bfc0 },
+};
 const WAIT = [1.2, 3.3, 0.9];
 const BIG = [1.3, 1.6, 0.5], SMALL = [ROW.w, ROW.h, ROW.d];
+const LIVELY = ["happy", "proud", "surprised"];
 
 // A value that changes over time: a start value, then timed changes, each eased.
+// `hops` turns the arc into that many little jumps (a character walking).
 class Track {
   constructor(v) { this.v0 = [].concat(v); this.keys = []; }
-  to(t, v, dur = 0.5, arc = 0) {
-    const key = { t, v: [].concat(v), dur: Math.max(dur, 0.001), arc };
+  to(t, v, dur = 0.5, arc = 0, ease = null, hops = 0) {
+    const key = { t, v: [].concat(v), dur: Math.max(dur, 0.001), arc, ease, hops };
     const i = this.keys.findIndex((k) => k.t > t);
     i < 0 ? this.keys.push(key) : this.keys.splice(i, 0, key);
     return this;
@@ -27,9 +32,10 @@ class Track {
     let v = this.v0.slice(), lift = 0;
     for (const k of this.keys) {
       if (t < k.t) break;
-      const e = span(t, k.t, k.t + k.dur);
-      v = v.map((x, i) => mix(x, k.v[i], e));
-      if (k.arc) lift += Math.sin(Math.PI * e) * k.arc;
+      const x = clamp((t - k.t) / k.dur);
+      const e = k.ease ? k.ease(x) : span(t, k.t, k.t + k.dur);
+      v = v.map((a, i) => mix(a, k.v[i], e));
+      if (k.arc) lift += (k.hops ? Math.abs(Math.sin(Math.PI * k.hops * x)) : Math.sin(Math.PI * e)) * k.arc;
     }
     return { v, lift };
   }
@@ -37,17 +43,35 @@ class Track {
   last() { return (this.keys.at(-1)?.v ?? this.v0).slice(); }
 }
 
+// Small deterministic random numbers, so every render is identical.
+function seeded(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function build(stage, board, timing, captions = true) {
+  const vivid = board.style === "vivid";
+  const P = PALETTES[vivid ? "vivid" : "classic"];
+  const ROLE = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, new THREE.Color(v)]));
+  const CSS = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, `#${v.toString(16).padStart(6, "0")}`]));
+  const rgb = (name) => ROLE[name ?? "grey"].toArray();
+  const inkOf = (name) => (name === "white" || (vivid && name === "yellow") ? c.ink.toArray() : c.white.toArray());
+  if (vivid) { c.rack.setHex(0x2d2a55); c.slot.setHex(0x46427e); c.disk.setHex(P.purple); stage.classList.add("vivid"); }
+
   // ---- Stage ----
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: vivid });
   renderer.setSize(W, H);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   stage.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = c.bg;
+  if (vivid) { renderer.setClearColor(0x000000, 0); renderer.autoClear = false; } else scene.background = c.bg;
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = vivid ? 0.55 : 0.42;
   const sun = new THREE.DirectionalLight(0xffffff, 1.75);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -55,11 +79,15 @@ export function build(stage, board, timing, captions = true) {
   sun.shadow.radius = 4;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 160), new THREE.ShadowMaterial({ color: 0x1b2a44, opacity: 0.22 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 160), new THREE.ShadowMaterial({ color: vivid ? 0x3a2f7a : 0x1b2a44, opacity: vivid ? 0.2 : 0.22 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
   const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+
+  // Sound cues for the renderer to mix in (vivid only).
+  const sfx = [];
+  const sound = (t, kind) => { if (vivid) sfx.push({ t: Math.max(0, t), kind }); };
 
   // ---- Pieces: every tile that can move, fade or change colour ----
   const pieces = [];
@@ -73,6 +101,7 @@ export function build(stage, board, timing, captions = true) {
     pieces.push(p);
     return p;
   }
+  const pop = (track, t, from = 0.55) => vivid && track.to(t, from, 0.001).to(t + 0.001, 1, 0.5, 0, backOut);
   const cA = new THREE.Color(), cB = new THREE.Color();
   function drawPiece(p, t) {
     const { v, lift } = p.pos.at(t);
@@ -88,13 +117,16 @@ export function build(stage, board, timing, captions = true) {
 
   // ---- Objects, placed automatically ----
   const objs = new Map();
-  // Tables and stacks stand in a row behind the front, far enough apart that a
-  // neighbour doesn't peek into a shot of one of them.
-  const GAP = 6.5;
-  let backX = 4.25, strips = 0;
+  // Tables, stacks, spots and lines stand in a row behind the front, far enough
+  // apart that a neighbour doesn't peek into a shot of one of them. A line and
+  // the spot it feeds stand close, so they can share a shot.
+  const GAP = 6.5, NEAR = 2.2;
+  let backX = 4.25, strips = 0, lastBack = null;
   const RX = 80; // the diagram stands far away, reached by a cut
+  const gapFor = (type) => (lastBack && ["spot", "line"].includes(type) && ["spot", "line"].includes(lastBack) ? NEAR - GAP : 0);
+  const labelColor = (name) => CSS[name] ?? CSS.orange;
   for (const o of board.objects) {
-    const ob = { ...o, vis: new Track(0) };
+    const ob = { ...o, vis: new Track(0), pop: new Track(1) };
     objs.set(o.id, ob);
     if (o.type === "blocks") {
       ob.split = o.split ?? null;
@@ -133,12 +165,50 @@ export function build(stage, board, timing, captions = true) {
       ob.meshes.push(box(scene, 0.8, 1.8, 0.8, c.rack, ob.x, 0.95, 0, 0.1));
       ob.meshes.at(-1).material.transparent = true;
     }
+    if (o.type === "spot") {
+      backX += gapFor("spot");
+      ob.x = backX + 1.9; backX += 3.8 + GAP;
+      const glow = ROLE[o.color ?? "yellow"];
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.85, 0.16, 72), new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.35, roughness: 0.3, transparent: true }));
+      pad.position.set(ob.x, 0.08, 0);
+      pad.receiveShadow = true;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.07, 12, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6, transparent: true }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(ob.x, 0.1, 0);
+      scene.add(pad, ring);
+      ob.meshes = [pad, ring];
+      ob.occupants = [];
+      ob.place = (i, n) => [ob.x + (i - (n - 1) / 2) * 1.85, 0.16, 0];
+    }
+    if (o.type === "line") {
+      backX += gapFor("line");
+      const size = o.size ?? Math.max(4, o.members?.length ?? 0);
+      const len = size * 1.9 + 0.5;
+      ob.x = backX + len / 2; backX += len + GAP;
+      ob.len = len;
+      const lane = new THREE.Mesh(new THREE.BoxGeometry(len, 0.06, 1.9), new THREE.MeshStandardMaterial({ color: ROLE[o.color ?? "teal"], roughness: 0.5, transparent: true, opacity: 0.55 }));
+      lane.position.set(ob.x, 0.03, 0);
+      lane.receiveShadow = true;
+      scene.add(lane);
+      ob.meshes = [lane];
+      // Arrows on the floor point to the front (the right-hand end).
+      for (let i = 0; i < size - 1; i++) {
+        const a = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 3), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+        a.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+        a.position.set(ob.x + len / 2 - 0.25 - 1.9 * (i + 1), 0.08, 0.75);
+        scene.add(a);
+        ob.meshes.push(a);
+      }
+      ob.slotPos = (i) => [ob.x + len / 2 - 1.2 - i * 1.9, 0.06, 0];
+      ob.queue = [];
+    }
+    if (["table", "stack", "spot", "line"].includes(o.type)) lastBack = o.type;
     if (o.type === "token") {
       ob.p = piece(o.text, o.color ?? "orange", BIG, WAIT, { op: 0 });
       ob.vis.v0 = [1];
     }
     if (o.type === "diagram") {
-      const palette = ["dark", "blue", "purple", "green", "orange"];
+      const palette = vivid ? ["purple", "blue", "pink", "green", "orange"] : ["dark", "blue", "purple", "green", "orange"];
       ob.rowY = o.rows.map((_, i) => 1.2 + (o.rows.length - 1 - i) * 1.75);
       ob.steps = o.rows.map((r, i) => r.steps.map((s, j) => {
         const x = RX - 1.2 + j * 4.2;
@@ -148,7 +218,30 @@ export function build(stage, board, timing, captions = true) {
         return { p, link, x };
       }));
     }
+    if (o.type === "character") {
+      ob.ch = makeCharacter(scene, ROLE[o.color ?? "orange"]);
+      ob.moods = [{ t: -1, mood: o.mood ?? "calm" }];
+      ob.jumps = [];
+      ob.tags = [];
+      ob.phase = objs.size * 1.37;
+      ob.where = null; // the line or spot it stands in
+    }
   }
+  // Characters start in their line, or side by side at the front.
+  const chars = [...objs.values()].filter((o) => o.type === "character");
+  for (const ln of [...objs.values()].filter((o) => o.type === "line")) {
+    for (const id of ln.members ?? []) { const ch = objs.get(id); ln.queue.push(ch); ch.where = ln; ch.pos = new Track(ln.slotPos(ln.queue.length - 1)); }
+  }
+  const free = chars.filter((ch) => !ch.pos);
+  free.forEach((ch, i) => (ch.pos = new Track([(i - (free.length - 1) / 2) * 2.4, 0, 4.4])));
+  function setTag(ch, t, text, color) {
+    if (text === null || text === undefined) return void ch.tags.push({ t, tile: null });
+    const tg = tile(scene, text, ROLE.white, 0.95, 0.46, 0.14);
+    tg.ink(c.ink, c.ink, 0);
+    ch.ch.addTag(tg);
+    ch.tags.push({ t, tile: tg, color: color ? ROLE[color] : null });
+  }
+  for (const ch of chars) if (ch.tag) setTag(ch, -1, ch.tag);
 
   // Which piece fills a place at a time (pieces can be replaced or copied in).
   const pick = (list, t) => [...list].reverse().find((e) => e.t <= t)?.p ?? null;
@@ -177,6 +270,7 @@ export function build(stage, board, timing, captions = true) {
     if (r.wait) return WAIT.slice();
     const o = objs.get(r.id), kind = kindOf(r, o);
     if (kind === "token") return o.p.pos.value(t);
+    if (kind === "character") return o.pos.value(t).map((v, i) => v + [0, 1, 0.6][i]);
     if (o.type === "blocks") return o.slot(r.index);
     if (o.type === "strip") return o.cellsP[r.index].pos.value(t);
     if (o.type === "table") {
@@ -186,16 +280,47 @@ export function build(stage, board, timing, captions = true) {
       return [o.x, o.rack.y(r.row), 0.6];
     }
     if (o.type === "stack") return [o.x, 2.5, 0.6];
+    if (o.type === "spot") return [o.x, 0.16, 0];
+    if (o.type === "line") return o.slotPos(0);
     return [0, 1, 0];
   }
 
-  // ---- Overlays: labels, verdict, path, captions ----
-  const labels = [], verdicts = [], paths = [], focuses = [];
+  // ---- Characters walking between places ----
+  function walk(ch, to, t, delay = 0) {
+    const from = ch.pos.value(t + delay);
+    const d = Math.hypot(to[0] - from[0], to[2] - from[2]);
+    if (d < 0.05) return;
+    const dur = Math.min(1.6, Math.max(0.5, d / 4.5));
+    ch.pos.to(t + delay, to, dur, 0.3, (x) => x, Math.max(1, Math.round(d / 1.3)));
+    sound(t + delay, "hop");
+  }
+  function arrange(place, t) {
+    if (place.type === "line") place.queue.forEach((ch, i) => walk(ch, place.slotPos(i), t, 0.12 * i));
+    else place.occupants.forEach((ch, i) => walk(ch, place.place(i, place.occupants.length), t));
+  }
+  function leave(ch, t) {
+    const old = ch.where;
+    if (!old) return;
+    ch.where = null;
+    if (old.type === "line") { old.queue = old.queue.filter((x) => x !== ch); arrange(old, t + 0.15); }
+    else { old.occupants = old.occupants.filter((x) => x !== ch); arrange(old, t + 0.15); }
+  }
+  function goTo(ch, ref, t) {
+    const r = parseRef(ref), target = r.wait ? null : objs.get(r.id);
+    if (target?.type === "spot" && kindOf(r, target) === "object") {
+      target.occupants.push(ch); ch.where = target;
+      arrange(target, t);
+    } else walk(ch, where(ref, t).map((v, i) => (i === 1 ? 0 : v)), t);
+  }
+
+  // ---- Overlays: labels, verdict, path, headline, host, captions ----
+  const labels = [], verdicts = [], paths = [], focuses = [], headlines = [], hostEvents = [], bursts = [];
   const labelOn = new Map();
-  function addLabel(html, cls, at, opacity) {
+  function addLabel(html, cls, at, opacity, style = "") {
     const el = document.createElement("div");
     el.className = `label ${cls}`;
     el.innerHTML = html;
+    if (style) el.style.cssText = style;
     stage.insertBefore(el, stage.querySelector("#fade"));
     labels.push({ el, at, opacity });
   }
@@ -209,6 +334,12 @@ export function build(stage, board, timing, captions = true) {
     }
     if (o.type === "strip" && o.title) addLabel(esc(o.title) + sub, "", () => o.titleAt, visOf(o));
     if (o.type === "stack" && o.title) addLabel(esc(o.title), "", () => [o.x, 3.5, 0], visOf(o));
+    if (o.type === "spot") addLabel(esc(o.title), "place", () => [o.x, 3.35, 0], visOf(o), `--tint:${labelColor(o.color ?? "yellow")}`);
+    if (o.type === "line") {
+      addLabel(esc(o.title), "place", () => [o.x, 3.35, 0], visOf(o), `--tint:${labelColor(o.color ?? "teal")}`);
+      addLabel("front", "small", () => [o.x + o.len / 2 + 0.75, 0.35, 0.6], visOf(o));
+    }
+    if (o.type === "character") addLabel(esc(o.name), "name", (t) => { const p = o.pos.value(t); return [p[0], -0.05, p[2] + 1.0]; }, visOf(o), `--tint:${labelColor(o.color ?? "orange")}`);
     if (o.type === "diagram") o.rows.forEach((row, i) => {
       const first = o.steps[i][0].p;
       addLabel(esc(row.label), "side", () => [RX - 5.2, o.rowY[i], 0], (t) => first.op.value(t)[0]);
@@ -219,11 +350,45 @@ export function build(stage, board, timing, captions = true) {
     return (t) => {
       if (o.type === "table") return [o.x, o.height + 1.5, 0];
       if (o.type === "stack") return [o.x, 4.3, 0];
+      if (o.type === "spot" || o.type === "line") return [o.x, 4.2, 0];
+      if (kind === "character") { const p = o.pos.value(t); return [p[0], p[1] + 2.75, p[2] + 0.3]; }
       const ps = piecesOf(ref, t);
       const avg = [0, 1, 2].map((i) => ps.reduce((s, p) => s + p.pos.value(t)[i], 0) / Math.max(ps.length, 1));
       const up = kind === "token" ? 1.25 : o.type === "strip" ? 0.75 : 1.4;
       return [avg[0], avg[1] + up, avg[2] + 0.25];
     };
+  }
+
+  // ---- Confetti ----
+  const CONFETTI = ["orange", "blue", "green", "purple", "yellow", "pink", "teal"];
+  function burst(at, t) {
+    const n = 56, rand = seeded(bursts.length * 7919 + 17);
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.2, 0.12), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, transparent: true }), n);
+    const bits = Array.from({ length: n }, (_, i) => {
+      mesh.setColorAt(i, ROLE[CONFETTI[i % CONFETTI.length]]);
+      const a = rand() * Math.PI * 2, up = 4 + rand() * 4, out = 1.5 + rand() * 3;
+      return { v: [Math.cos(a) * out, up, Math.sin(a) * out * 0.6 + 1], w: [rand() * 9, rand() * 9, rand() * 9] };
+    });
+    mesh.visible = false;
+    scene.add(mesh);
+    bursts.push({ t, at, mesh, bits });
+    sound(t, "sparkle");
+  }
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3();
+  function drawBursts(t) {
+    for (const b of bursts) {
+      const k = t - b.t;
+      b.mesh.visible = k >= 0 && k < 2.4;
+      if (!b.mesh.visible) continue;
+      const fade = 1 - span(k, 1.5, 2.4);
+      b.bits.forEach((bit, i) => {
+        p4.set(b.at[0] + bit.v[0] * k, b.at[1] + bit.v[1] * k - 4.9 * k * k, b.at[2] + bit.v[2] * k);
+        q4.setFromEuler(e4.set(bit.w[0] * k, bit.w[1] * k, bit.w[2] * k));
+        m4.compose(p4, q4, s4.setScalar(fade));
+        b.mesh.setMatrixAt(i, m4);
+      });
+      b.mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   // ---- Actions ----
@@ -235,39 +400,52 @@ export function build(stage, board, timing, captions = true) {
     });
     slot?.to(t, 0.68, 0.4).to(t + seconds, 0.38, 0.4);
   };
+  // Showing a line or a spot shows whoever stands in it.
+  const appear = (o, t) => {
+    if (o.vis.value(t)[0] < 0.5) { sound(t, "pop"); pop(o.pop, t, o.type === "character" ? 0.2 : 0.7); }
+    o.vis.to(t, 1, 0.4);
+    for (const ch of o.queue ?? o.occupants ?? []) if (ch.vis.value(t)[0] < 0.5) appear(ch, t + 0.15);
+  };
+  const firstEmptyRow = (o, t) => o.cells.findIndex((row) => !pick(row.left, t) && !pick(row.right, t));
   const act = {
     show(a, t) {
       const r = parseRef(a.show), o = objs.get(r.id), kind = kindOf(r, o);
-      if (kind === "object") {
-        o.vis.to(t, 1, 0.4);
+      if (kind === "object" || kind === "character") {
+        appear(o, t);
         if (o.type === "blocks" && !o.shownOnce) {
           o.shownOnce = true;
-          o.members.forEach((m, i) => m[0].p.pos.to(t + i * 0.1, o.slot(i), 0.5));
+          o.members.forEach((m, i) => m[0].p.pos.to(t + i * 0.1, o.slot(i), 0.5, 0, vivid ? backOut : null));
         }
+        if (o.type === "strip" && vivid) o.cellsP.forEach((p, i) => pop(p.scale, t + i * 0.04));
         return;
       }
       if (kind === "token") {
         if (a.at) o.p.pos.to(t, where(a.at, t), 0.001);
         if (a.scale) o.p.scale.to(t, a.scale, 0.001);
         o.p.op.to(t, 1, 0.35);
+        sound(t, "pop");
         return;
       }
       if (kind === "step") {
         const s = o.steps[r.row][r.step];
         s.p.op.to(t - 0.15, 1, 0.5);
-        s.p.pos.to(t - 0.15, [s.x, o.rowY[r.row], 0], 0.5);
+        s.p.pos.to(t - 0.15, [s.x, o.rowY[r.row], 0], 0.5, 0, vivid ? backOut : null);
         s.shownAt = t + 0.1;
+        sound(t, "pop");
         return;
       }
       for (const p of piecesOf(a.show, t)) p.op.to(t, 1, 0.4);
     },
     hide(a, t) {
       const r = parseRef(a.hide), o = objs.get(r.id), kind = kindOf(r, o);
-      if (kind === "object") return void o.vis.to(t, 0, 0.4);
+      if (kind === "object" || kind === "character") return void o.vis.to(t, 0, 0.4);
       for (const p of piecesOf(a.hide, t)) p.op.to(t, 0, 0.4);
     },
     focus(a, t) {
-      for (const id of a.focus) { const o = objs.get(id); if (o.vis.value(t)[0] < 1 && o.type !== "token") o.vis.to(t, 1, 0.4); }
+      for (const id of a.focus) {
+        const o = objs.get(id);
+        if (o.vis.value(t)[0] < 1 && o.type !== "token") appear(o, t);
+      }
       focuses.push({ t, ids: a.focus });
     },
     label(a, t) {
@@ -277,7 +455,7 @@ export function build(stage, board, timing, captions = true) {
       const seg = { t, end: 1e9 }; // a finite "never", so the fade maths can't turn into NaN
       labelOn.set(a.label, seg);
       const at = labelAnchor(a.label), owner = objs.get(parseRef(a.label).id);
-      addLabel(esc(a.text) + (a.sub ? `<small>${esc(a.sub)}</small>` : ""), "", at, (time) => span(time, seg.t, seg.t + 0.3) * (1 - span(time, seg.end - 0.1, seg.end + 0.2)) * owner.vis.value(time)[0]);
+      addLabel(esc(a.text) + (a.sub ? `<small>${esc(a.sub)}</small>` : ""), vivid ? "bubble" : "", at, (time) => span(time, seg.t, seg.t + 0.3) * (1 - span(time, seg.end - 0.1, seg.end + 0.2)) * owner.vis.value(time)[0]);
     },
     paint(a, t) {
       for (const p of piecesOf(a.paint, t)) { p.base.to(t, rgb(a.color), 0.5); p.ink.to(t, inkOf(a.color), 0.5); }
@@ -286,13 +464,17 @@ export function build(stage, board, timing, captions = true) {
       const r = parseRef(a.highlight), o = objs.get(r.id);
       const ps = piecesOf(a.highlight, t);
       highlight(ps, t, a.colors ?? (ps.length > 1 ? ["orange", "green"] : ["orange"]), a.seconds ?? 3.5, o.type === "table" && r.row !== undefined && !r.side ? o.slotZ[r.row] : null);
+      sound(t, "tick");
     },
     move(a, t) {
+      const r = parseRef(a.move), o = objs.get(r.id);
+      if (kindOf(r, o) === "character") { if (o.vis.value(t)[0] < 0.5) appear(o, t); leave(o, t); return goTo(o, a.to, t); }
       const [p] = piecesOf(a.move, t);
       const dur = a.seconds ?? 1;
       if (p.op.value(t)[0] < 0.5) p.op.to(t, 1, 0.3);
       p.pos.to(t, where(a.to, t), dur, a.arc ?? 0.3);
       if (a.scale) p.scale.to(t, a.scale, dur);
+      sound(t, "whoosh");
     },
     put(a, t) {
       const tok = objs.get(a.put), r = parseRef(a.into), o = objs.get(r.id);
@@ -302,6 +484,7 @@ export function build(stage, board, timing, captions = true) {
       tok.p.scale.to(t, 1, 1);
       tok.p.owners.add(o);
       o.members[r.index].push({ t, p: tok.p });
+      sound(t, "whoosh");
     },
     split(a, t) { const o = objs.get(a.split); o.split = a.after; o.members.forEach((m, i) => pick(m, t)?.pos.to(t, o.slot(i), 0.8)); },
     join(a, t) { const o = objs.get(a.join); o.split = null; o.members.forEach((m, i) => pick(m, t)?.pos.to(t, o.slot(i), 0.5)); },
@@ -320,6 +503,8 @@ export function build(stage, board, timing, captions = true) {
           p.op.to(judge + seconds, 0, 0.4);
         } else p.op.to(judge, 0, 0.4);
       });
+      sound(t, "whoosh");
+      sound(judge, a.match === null ? "buzz" : "ding");
     },
     copy(a, t) {
       const s = parseRef(a.copy), d = parseRef(a.to), so = objs.get(s.id), dob = objs.get(d.id);
@@ -335,6 +520,7 @@ export function build(stage, board, timing, captions = true) {
         p.lit.to(t, 1, 0.2).to(t + 1.6, 0, 0.5);
         dob.cells[d.row][ds].push({ t: t + 0.5, p });
       }
+      sound(t, "whoosh");
     },
     change(a, t) {
       const r = parseRef(a.change), o = objs.get(r.id);
@@ -347,17 +533,74 @@ export function build(stage, board, timing, captions = true) {
       if (a.color) { p.litColor.to(t, rgb(a.color), 0.001); p.lit.v0 = [1]; p.lit.to(t + 2.5, 0, 0.5); }
       if (o.type === "table") o.cells[r.row][r.side].push({ t, p });
       else if (o.type === "blocks") o.members[r.index].push({ t, p });
+      sound(t, "tick");
     },
-    verdict(a, t) { verdicts.push({ t, text: a.verdict }); },
+    verdict(a, t) { verdicts.push({ t, text: a.verdict }); if (a.verdict) sound(t, "ding"); },
     path(a, t) { paths.push({ t, steps: a.path, lit: a.lit ?? 0 }); },
+    mood(a, t) {
+      const o = objs.get(a.mood);
+      o.moods.push({ t, mood: a.is });
+      if (LIVELY.includes(a.is)) { o.jumps.push(t); sound(t, "boing"); }
+    },
+    tag(a, t) { const o = objs.get(a.tag); setTag(o, t, a.text, a.color); sound(t, "tick"); },
+    enqueue(a, t) {
+      const o = objs.get(a.enqueue);
+      if (o.type === "line") {
+        const ch = objs.get(a.who);
+        if (ch.vis.value(t)[0] < 0.5) appear(ch, t);
+        leave(ch, t);
+        o.queue.push(ch); ch.where = o;
+        return walk(ch, o.slotPos(o.queue.length - 1), t);
+      }
+      const i = firstEmptyRow(o, t);
+      if (i < 0) return;
+      ["left", "right"].forEach((side, j) => {
+        const to = o.cellPos(i, side);
+        const p = piece(a.row[j] || " ", "grey", SMALL, [to[0] + 4.5, to[1], 1.2], { op: 0, owner: o });
+        p.op.to(t, 1, 0.2);
+        p.pos.to(t + j * 0.08, to, 0.7, 0.4);
+        if (a.color) { p.litColor.to(t, rgb(a.color), 0.001); p.lit.v0 = [1]; p.lit.to(t + 2.2, 0, 0.5); }
+        o.cells[i][side].push({ t, p });
+      });
+      sound(t, "whoosh");
+    },
+    dequeue(a, t) {
+      const o = objs.get(a.dequeue);
+      if (o.type === "line") {
+        const ch = o.queue.shift();
+        if (!ch) return;
+        ch.where = null;
+        arrange(o, t + 0.25);
+        if (a.to) return goTo(ch, a.to, t);
+        const p = ch.pos.value(t);
+        walk(ch, [p[0] + 3, 0, p[2] + 2], t);
+        return void ch.vis.to(t + 0.7, 0, 0.4);
+      }
+      const shift = t + 0.3;
+      for (const side of ["left", "right"]) {
+        const gone = pick(o.cells[0][side], t);
+        if (gone) { gone.op.to(t, 0, 0.35); gone.pos.to(t, gone.pos.value(t).map((v, i) => v + [0, 1.2, 0.6][i]), 0.4); }
+        for (let i = 0; i < o.cells.length; i++) {
+          const next = i + 1 < o.cells.length ? pick(o.cells[i + 1][side], t) : null;
+          o.cells[i][side].push({ t: shift, p: next });
+          if (next) next.pos.to(shift, o.cellPos(i, side), 0.5, 0.15);
+        }
+      }
+      sound(t, "whoosh");
+    },
+    headline(a, t) { headlines.push({ t, text: a.headline, color: a.color ?? "pink", seconds: a.seconds ?? 2.6 }); if (a.headline) sound(t, "hit"); },
+    burst(a, t) {
+      const r = parseRef(a.burst), o = objs.get(r.id), kind = kindOf(r, o);
+      let at;
+      if (kind === "character") at = o.pos.value(t + 0.3).map((v, i) => v + [0, 2.2, 0.4][i]);
+      else if (o.type === "diagram" || kind === "object") { const b = boxOf(o.id, t + 0.3); at = [(b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2 + 0.5]; }
+      else at = where(a.burst, t);
+      burst(at, t);
+    },
+    host(a, t) { hostEvents.push({ t, act: a.host, say: a.say ?? null }); sound(t, a.say ? "blip" : "pop"); },
   };
 
-  const beats = board.beats.map((b, i) => ({ ...b, time: beatTime(b, timing), i })).sort((x, y) => x.time - y.time || x.i - y.i);
-  for (const b of beats) for (const a of b.do) act[Object.keys(a).find((k) => k in act)](a, b.time);
-
-  // ---- Camera: frame what each focus names, after things have moved ----
-  const tanV = Math.tan(THREE.MathUtils.degToRad(15)), tanH = tanV * (W / H);
-  const DIR = new THREE.Vector3(0.03, 0.2, 1).normalize();
+  // ---- Camera helpers: the box an object fills at a time ----
   function boxOf(id, t) {
     const o = objs.get(id), b = new THREE.Box3();
     const add = (p, half) => { b.expandByPoint(new THREE.Vector3(p[0] - half[0], p[1] - half[1], p[2] - half[2])); b.expandByPoint(new THREE.Vector3(p[0] + half[0], p[1] + half[1], p[2] + half[2])); };
@@ -366,35 +609,123 @@ export function build(stage, board, timing, captions = true) {
     if (o.type === "strip") { o.cellsP.forEach((p) => add(p.pos.value(t), [0.5, 0.4, 0.25])); if (o.title) b.min.x -= 3.6; }
     if (o.type === "table") add([o.x, (o.height + 1.2) / 2, 0], [2.75, (o.height + 1.2) / 2, 0.35]); // floor up to the title
     if (o.type === "stack") add([o.x, 1.9, 0], [1.8, 2, 1.8]);
-    if (o.type === "diagram") { o.steps.forEach((row, i) => row.forEach((s) => add([s.x, o.rowY[i], 0], [1.65, 0.7, 0.3]))); b.min.x = Math.min(b.min.x, RX - 6.8); }
+    if (o.type === "spot") add([o.x, 1.8, 0], [2.1, 1.8, 1.2]);
+    if (o.type === "line") add([o.x, 1.8, 0], [o.len / 2 + 0.2, 1.8, 1.2]);
+    if (o.type === "character") { const p = o.pos.value(t); add([p[0], p[1] + 1.15, p[2]], [1.0, 1.75, 0.7]); }
+    if (o.type === "diagram") { o.steps.forEach((row, i) => row.forEach((s) => add([s.x, o.rowY[i], 0], [1.65, 0.7, 0.3]))); b.min.x = Math.min(b.min.x, RX - (vivid ? 10 : 6.8)); }
     return b;
   }
+
+  const beats = board.beats.map((b, i) => ({ ...b, time: beatTime(b, timing), i })).sort((x, y) => x.time - y.time || x.i - y.i);
+  for (const b of beats) for (const a of b.do) act[Object.keys(a).find((k) => k in act)](a, b.time);
+
+  // ---- Camera: frame what each focus names, after things have moved ----
+  const tanV = Math.tan(THREE.MathUtils.degToRad(15)), tanH = tanV * (W / H);
+  const DIR = new THREE.Vector3(0.03, 0.2, 1).normalize();
   const camPos = new Track([0, 3, 15]), camLook = new Track([0, 1, 0]), cuts = [];
   focuses.forEach((f, i) => {
     const b = new THREE.Box3();
     for (const id of f.ids) b.union(boxOf(id, f.t + 1.2));
     const size = b.getSize(new THREE.Vector3()), mid = b.getCenter(new THREE.Vector3());
-    const d = Math.max((size.x / 2) / (tanH * 0.9), (size.y / 2) / (tanV * 0.66), 9) + size.z / 2;
-    const look = [mid.x, mid.y + size.y * 0.02, mid.z];
+    // Vivid frames leave room at the bottom left for Bit and the captions.
+    const d = Math.max((size.x / 2) / (tanH * (vivid ? 0.8 : 0.9)), (size.y / 2) / (tanV * (vivid ? 0.6 : 0.66)), 9) + size.z / 2;
+    const look = [mid.x - (vivid ? d * 0.03 : 0), mid.y + size.y * 0.02 - (vivid ? d * 0.035 : 0), mid.z];
     const pos = [look[0] + DIR.x * d, look[1] + DIR.y * d, look[2] + DIR.z * d];
     if (i === 0) { camPos.v0 = pos; camLook.v0 = look; return; }
     const far = Math.abs(look[0] - camLook.last()[0]) > 30;
-    if (far) cuts.push(f.t);
+    if (far) { cuts.push(f.t); sound(f.t, "whoosh"); }
     camPos.to(f.t, pos, far ? 0.001 : 1.4);
     camLook.to(f.t, look, far ? 0.001 : 1.4);
   });
+  // A small push-in on big moments.
+  const punches = [...headlines, ...verdicts].filter((x) => x.text).map((x) => x.t);
+  const punch = (t) => Math.max(0, ...punches.map((p) => span(t, p, p + 0.25) * (1 - span(t, p + 0.7, p + 1.6))));
 
-  // ---- Drawing ----
+  // ---- Bit, the host, and the moving background (vivid) ----
+  const host = vivid ? makeHost() : null;
+  const bubbleEl = stage.querySelector("#bubble"), headlineEl = stage.querySelector("#headline");
+  const shapes = [];
+  if (vivid) {
+    const bg = document.createElement("div");
+    bg.id = "bg";
+    stage.prepend(bg);
+    const rand = seeded(42), kinds = ["dot", "ring", "plus", "tri", "squiggle"], tints = ["orange", "blue", "green", "purple", "yellow", "pink", "teal"];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement("i");
+      const kind = kinds[i % kinds.length];
+      el.className = kind;
+      el.style.setProperty("--c", CSS[tints[i % tints.length]]);
+      const size = 34 + rand() * 80;
+      el.style.width = el.style.height = `${size}px`;
+      bg.append(el);
+      shapes.push({ el, x: rand() * 100, y: rand() * 100, speed: 0.6 + rand() * 1.4, spin: (rand() - 0.5) * 40, sway: rand() * 6 });
+    }
+  }
+  function drawHost(t) {
+    if (!host) return false;
+    const ev = [...hostEvents].reverse().find((e) => e.t <= t);
+    const first = hostEvents[0];
+    if (!ev) return false;
+    const awayK = ev.act === "away" ? clamp((t - ev.t) / 0.5) : 0;
+    if (awayK >= 1) return false;
+    const k = t - ev.t, enter = clamp((t - first.t) / 0.6);
+    const g = host.group;
+    g.position.set(0, -3.2 * (1 - backOut(enter)) - 3.2 * span(awayK, 0, 1) + Math.sin(t * 2.4) * 0.05, 0);
+    g.rotation.set(0, Math.sin(t * 0.7) * 0.12, 0);
+    g.scale.setScalar(1);
+    const [L, R] = host.hands;
+    L.position.set(-1.02, -0.28 + Math.sin(t * 2.4 + 1) * 0.04, 0.15);
+    R.position.set(1.02, -0.28 + Math.sin(t * 2.4 + 2) * 0.04, 0.15);
+    const live = (dur) => k < dur;
+    if (ev.act === "wave" && live(1.8)) R.position.set(1.05 + Math.sin(k * 12) * 0.16, 0.55, 0.2);
+    if (ev.act === "point") { R.position.set(1.4, 0.15, 0.45); g.rotation.y += 0.35 * span(k, 0, 0.3); }
+    if (ev.act === "think") { L.position.set(-0.45, -0.45, 0.7); g.rotation.z = 0.08; }
+    if (ev.act === "cheer" && live(1.4)) { L.position.set(-0.95, 0.85, 0.2); R.position.set(0.95, 0.85, 0.2); g.position.y += Math.abs(Math.sin(k * 9)) * 0.3; }
+    if (ev.act === "wow") { L.position.set(-1.3, 0.25, 0.3); R.position.set(1.3, 0.25, 0.3); g.scale.setScalar(1 + 0.08 * Math.exp(-k * 4) * Math.sin(k * 20)); }
+    if (ev.act === "nod" && live(1.1)) g.rotation.x = Math.sin(k * 11) * 0.14;
+    const blink = (t % 4.3) < 0.13;
+    host.setFace(hostFace(ev.act, blink));
+    return true;
+  }
+
+  // ---- Captions: whole sentences (classic) or short word-by-word chunks (vivid) ----
   const fadeEl = stage.querySelector("#fade"), captionEl = stage.querySelector("#caption"), verdictEl = stage.querySelector("#verdict"), pathEl = stage.querySelector("#path");
   const lines = timing.scenes.flatMap((s) => s.lines);
-  const keywords = captions.terms?.length ? new RegExp(`\\b(${captions.terms.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "g") : null;
+  const termList = captions.terms ?? [];
+  const keywords = termList.length ? new RegExp(`\\b(${termList.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "g") : null;
+  const chunks = [];
+  if (vivid) for (const l of lines) {
+    const words = [...l.text.matchAll(/\S+/g)].map((m) => ({ text: m[0], at: m.index }));
+    const keyRanges = keywords ? [...l.text.matchAll(new RegExp(keywords.source, "gi"))].map((m) => [m.index, m.index + m[0].length]) : [];
+    const weight = (w) => w.text.length + 2 + (/[,;:]$/.test(w.text) ? 4 : 0);
+    const total = words.reduce((s, w) => s + weight(w), 0);
+    let acc = 0;
+    for (const w of words) {
+      w.start = l.start + (l.end - l.start) * (acc / total);
+      acc += weight(w);
+      w.key = keyRanges.some(([a, b]) => w.at < b && w.at + w.text.length > a);
+    }
+    let cur = [];
+    words.forEach((w, i) => {
+      cur.push(w);
+      const long = cur.length >= 6 || (cur.length >= 3 && /[,;:]$/.test(w.text));
+      if (long || i === words.length - 1) { chunks.push({ words: cur, start: cur[0].start, end: l.end }); cur = []; }
+    });
+  }
+  chunks.forEach((ch, i) => { const next = chunks[i + 1]; if (next && next.start < ch.end) ch.end = next.start; });
   const latest = (list, t) => [...list].reverse().find((x) => x.t <= t);
-  let pathKey = "";
+  let pathKey = "", capKey = "";
   const v = new THREE.Vector3();
 
   function seekTo(t) {
     const look = camLook.value(t);
-    camera.position.fromArray(camPos.value(t));
+    const pos = camPos.value(t);
+    if (vivid) {
+      pos[0] += Math.sin(t * 0.21) * 0.35; pos[1] += Math.sin(t * 0.17 + 1) * 0.18;
+      const k = 1 - 0.045 * punch(t);
+      for (let i = 0; i < 3; i++) pos[i] = look[i] + (pos[i] - look[i]) * k;
+    }
+    camera.position.fromArray(pos);
     camera.lookAt(...look);
     camera.updateMatrixWorld();
     sun.position.set(look[0] - 6, 13, 11);
@@ -409,8 +740,37 @@ export function build(stage, board, timing, captions = true) {
         o.rack.slots.forEach((s, i) => (s.position.z = o.slotZ[i].value(t)[0]));
       }
       if (o.type === "stack") for (const m of o.meshes) { m.visible = vis > 0.01; m.material.opacity = vis; }
+      if (o.type === "spot" || o.type === "line") for (const m of o.meshes) {
+        m.visible = vis > 0.01;
+        m.material.opacity = vis * (m === o.meshes[0] && o.type === "line" ? 0.55 : 1);
+        if (o.type === "spot" && m === o.meshes[0]) m.material.emissiveIntensity = 0.3 + 0.12 * Math.sin(t * 3);
+      }
       if (o.type === "diagram") o.steps.flat().forEach((s) => s.link && (s.link.visible = s.shownAt !== undefined && t >= s.shownAt));
+      if (o.type === "character") {
+        const { v: at, lift } = o.pos.at(t);
+        const jump = Math.max(0, ...o.jumps.map((j) => (t >= j && t < j + 0.5 ? Math.sin(Math.PI * (t - j) / 0.5) : 0)));
+        const g = o.ch.group;
+        g.position.set(at[0], at[1] + lift + jump * 0.55, at[2]);
+        const s = o.pop.value(t)[0];
+        g.scale.setScalar(s);
+        const breathe = Math.sin(t * 2.6 + o.phase);
+        o.ch.inner.scale.set(1 - 0.012 * breathe, 1 + 0.025 * breathe, 1);
+        o.ch.inner.rotation.set(0, Math.sin(t * 0.6 + o.phase) * 0.12, lift ? Math.sin(t * 14) * 0.05 : 0);
+        const mood = latest(o.moods, t).mood;
+        o.ch.setFace(faceTexture(mood, ((t + o.phase) % 3.9) < 0.13));
+        o.ch.fade(vis);
+        const tag = latest(o.tags, t);
+        for (const tg of o.tags) if (tg.tile) {
+          const on = tg === tag;
+          tg.tile.fade(on ? vis : 0);
+          if (on) {
+            tg.tile.scale.setScalar(tg.t > 0 ? 0.6 + 0.4 * backOut(clamp((t - tg.t) / 0.4)) : 1);
+            if (tg.color) tg.tile.paint(ROLE.white, tg.color, 1 - span(t, tg.t + 1.2, tg.t + 2));
+          }
+        }
+      }
     }
+    drawBursts(t);
     for (const l of labels) {
       v.fromArray(l.at(t)).project(camera);
       const off = Math.abs(v.x) > 1.3 || v.z > 1;
@@ -422,7 +782,7 @@ export function build(stage, board, timing, captions = true) {
     const key = path?.steps ? path.steps.join("|") + path.lit : "";
     if (key !== pathKey) {
       pathKey = key;
-      const tint = ["dark", "blue", "purple", "green", "orange"];
+      const tint = vivid ? ["purple", "blue", "pink", "green", "orange"] : ["dark", "blue", "purple", "green", "orange"];
       pathEl.innerHTML = path?.steps ? path.steps.map((s, i) => `${i ? `<i style="background:${i < path.lit ? "#18202e" : ""}"></i>` : ""}<span style="${i < path.lit ? `background:${CSS[tint[i]]};color:#fff` : ""}">${esc(s)}</span>`).join("") : "";
     }
     const pathStart = path?.steps ? [...paths].reverse().find((x) => x.t <= t && (paths.indexOf(x) === 0 || !paths[paths.indexOf(x) - 1].steps)) : null;
@@ -430,14 +790,58 @@ export function build(stage, board, timing, captions = true) {
     const verdict = latest(verdicts, t);
     verdictEl.textContent = verdict?.text ?? "";
     verdictEl.style.opacity = verdict?.text ? clamp((t - verdict.t) / 0.2) : 0;
+    if (vivid) verdictEl.style.transform = `scale(${verdict?.text ? 0.5 + 0.5 * backOut(clamp((t - verdict.t) / 0.4)) : 1})`;
+
+    if (vivid) {
+      const h = latest(headlines, t);
+      const k = h ? t - h.t : 0;
+      const on = h?.text && k < h.seconds;
+      headlineEl.textContent = on ? h.text : "";
+      if (on) {
+        headlineEl.style.setProperty("--c", CSS[h.color]);
+        headlineEl.style.opacity = clamp(k / 0.1) * (1 - span(k, h.seconds - 0.3, h.seconds));
+        headlineEl.style.transform = `scale(${0.3 + 0.7 * backOut(clamp(k / 0.45))}) rotate(${-3 + Math.sin(k * 6) * 1.5 * Math.exp(-k * 1.5)}deg)`;
+      } else headlineEl.style.opacity = 0;
+      for (const s of shapes) {
+        const y = ((s.y - t * s.speed) % 110 + 110) % 110 - 5;
+        s.el.style.transform = `translate(${(s.x + Math.sin(t * 0.3 + s.sway) * 2) * 19.2}px, ${y * 10.8}px) rotate(${t * s.spin}deg)`;
+      }
+      const ev = latest(hostEvents, t);
+      const sayOn = ev?.say && t < ev.t + Math.min(4.5, Math.max(2.4, ev.say.length * 0.08 + 1.6));
+      bubbleEl.textContent = sayOn ? ev.say : "";
+      bubbleEl.style.opacity = sayOn ? clamp((t - ev.t) / 0.15) : 0;
+      bubbleEl.style.transform = `scale(${sayOn ? 0.4 + 0.6 * backOut(clamp((t - ev.t) / 0.35)) : 1})`;
+    }
 
     const cut = Math.max(0, ...cuts.map((ct) => 1 - clamp(Math.abs(t - ct) / 0.35)));
     fadeEl.style.opacity = Math.max(cut, 1 - span(t, 0, 0.3));
-    const line = lines.find((l) => t >= l.start - 0.05 && t < l.end);
-    captionEl.innerHTML = captions.show && line ? (keywords ? esc(line.text).replace(keywords, "<b>$1</b>") : esc(line.text)) : "";
-    renderer.render(scene, camera);
+    if (vivid) {
+      const chunk = captions.show ? chunks.find((ch) => t >= ch.start - 0.05 && t < ch.end) : null;
+      const active = chunk ? chunk.words.findLastIndex((w) => w.start <= t) : -1;
+      const ck = chunk ? `${chunks.indexOf(chunk)}|${active}` : "";
+      if (ck !== capKey) {
+        capKey = ck;
+        captionEl.innerHTML = chunk ? chunk.words.map((w, i) => `<span class="${[w.key ? "key" : "", i === active ? "on" : ""].join(" ").trim()}">${esc(w.text)}</span>`).join(" ") : "";
+      }
+    } else {
+      const line = lines.find((l) => t >= l.start - 0.05 && t < l.end);
+      captionEl.innerHTML = captions.show && line ? (keywords ? esc(line.text).replace(keywords, "<b>$1</b>") : esc(line.text)) : "";
+    }
+
+    if (vivid) {
+      renderer.setViewport(0, 0, W, H);
+      renderer.clear();
+      renderer.render(scene, camera);
+      if (drawHost(t)) {
+        renderer.setViewport(14, 0, 380, 440);
+        renderer.clearDepth();
+        renderer.render(host.scene, host.camera);
+      }
+    } else renderer.render(scene, camera);
   }
 
+  sfx.sort((a, b) => a.t - b.t);
+  const cues = sfx.filter((s, i) => !sfx.slice(Math.max(0, i - 4), i).some((p) => s.t - p.t < (p.kind === s.kind ? 0.15 : 0.06)));
   const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
-  return { seekTo, duration: timing.duration, gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown" };
+  return { seekTo, duration: timing.duration, style: vivid ? "vivid" : "classic", sfx: cues, gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown" };
 }

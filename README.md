@@ -25,6 +25,7 @@ lessons/<id>/storyboard.json ──► checker ──► engine: Three.js scene,
 - **The picture can't disagree with the maths.** For the TLB lesson, `src/memory.mjs` implements address translation (following OSTEP figures 21.2 and 21.3). Tests check that the script and the storyboard show exactly the numbers it computes.
 - **Animation follows the voice.** The voice is recorded first. `scripts/narrate.mjs` measures when each sentence starts, and every movement is cued to those times. Change a line, re-record, and the animation retimes itself.
 - **Deterministic rendering.** The scene is a pure function of time, so each frame is drawn exactly, in a hidden Edge window, then encoded to H.264.
+- **Built to hold attention, without getting in the way of learning.** New lessons use the vivid style: a hook in the first five seconds, characters with names and moods (a process waiting too long looks worried, one that finishes celebrates), Bit the host robot reacting in the corner, word-by-word captions, and sound cues with a soft music bed that ducks under the voice. Every effect marks a teaching moment, because decoration that competes with the content makes people learn less (Mayer's coherence principle). The checker enforces the hook and that something changes on every sentence.
 - **The app is plain SwiftUI.** It has a video player, a caption under the video with keywords in bold, chapters, a tap-to-replay transcript, keywords and a quiz. Everything ships inside the app, so it works offline.
 
 ## Run it (Windows, macOS or Linux)
@@ -82,4 +83,6 @@ To keep the lesson short, it assumes:
 - Voice: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), voice `af_heart`, run with [kokoro-js](https://github.com/hexgrad/kokoro) (Apache 2.0). The narration is synthetic.
 - 3D: [three.js](https://threejs.org) (MIT). Frame capture: [playwright-core](https://playwright.dev) (Apache 2.0). Encoding: [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL 3.0 or later; used as a tool, not shipped in the app).
 - App build: [XcodeGen](https://github.com/yonaskolb/XcodeGen) (MIT). The unsigned-build-on-GitHub approach was learned from [hoangnd107/ios-swiftui-app-template](https://github.com/hoangnd107/ios-swiftui-app-template) (MIT). The workflow here is written fresh.
+- Characters, Bit, sound effects and music are original, made in code for this project: the faces are drawn on a canvas and every sound is synthesised, so there are no samples to license.
+- Generated lessons: script, fact check and storyboard by Google Gemini (free tier), checked by the rules in this repo; each lesson records its generation in `generation-log.json`.
 - **AI assistance:** the lesson script, renderer, scene and app were written with help from Claude (Anthropic). Every fact was checked against the book, and the address rules are covered by tests.

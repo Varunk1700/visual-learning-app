@@ -3,9 +3,13 @@
 // storyboard is ever run as code. See docs/storyboard.md for the format.
 import { sentences } from "./speech.mjs";
 
-export const COLORS = ["white", "orange", "blue", "green", "purple", "dark", "grey"];
-export const TYPES = ["blocks", "strip", "table", "stack", "token", "diagram"];
-export const VERBS = ["show", "hide", "focus", "label", "paint", "highlight", "move", "put", "split", "join", "scan", "copy", "change", "verdict", "path"];
+export const COLORS = ["white", "orange", "blue", "green", "purple", "dark", "grey", "yellow", "pink", "teal"];
+export const TYPES = ["blocks", "strip", "table", "stack", "token", "diagram", "character", "spot", "line"];
+export const VERBS = ["show", "hide", "focus", "label", "paint", "highlight", "move", "put", "split", "join", "scan", "copy", "change", "verdict", "path",
+  "mood", "tag", "enqueue", "dequeue", "headline", "burst", "host"];
+export const MOODS = ["calm", "happy", "proud", "worried", "surprised", "sleepy", "sad", "determined"];
+export const HOST_ACTS = ["wave", "point", "think", "cheer", "wow", "nod", "away"];
+const BACK = ["table", "stack", "spot", "line"];
 const ID = /^[a-z][a-z0-9_]{0,23}$/i;
 
 // "tlb.row[2].left" -> { id: "tlb", row: 2, side: "left" }
@@ -29,7 +33,7 @@ export function kindOf(r, obj) {
   if (r.step !== undefined) return "step";
   if (r.row !== undefined) return r.side ? "cell" : "row";
   if (r.index !== undefined) return r.index === r.to ? "cell" : "cells";
-  return obj?.type === "token" ? "token" : "object";
+  return obj?.type === "token" ? "token" : obj?.type === "character" ? "character" : "object";
 }
 
 export const rowCount = (o) => (o.rows?.length ?? 0) + (o.emptyRows ?? 0);
@@ -50,6 +54,7 @@ export function check(board, lesson) {
   const errors = [];
   const bad = (where, msg) => errors.push(`${where}: ${msg}`);
   if (!board || typeof board !== "object") return ["The storyboard must be a JSON object with objects and beats."];
+  if (board.style !== undefined && !["classic", "vivid"].includes(board.style)) bad("style", 'use "vivid" (or leave it out for the classic look)');
   const objects = Array.isArray(board.objects) ? board.objects : (bad("objects", "must be a list"), []);
   const beats = Array.isArray(board.beats) ? board.beats : (bad("beats", "must be a list"), []);
   if (objects.length > 40) bad("objects", "at most 40 objects");
@@ -81,6 +86,20 @@ export function check(board, lesson) {
     if (["table", "stack", "strip"].includes(o.type) && o.title !== undefined && !text(o.title, 16)) bad(at, "title: up to 16 characters");
     if (o.subtitle !== undefined && !text(o.subtitle, 34)) bad(at, "subtitle: up to 34 characters");
     if (o.type === "token" && !(text(o.text, 4) && o.text)) bad(at, "a token needs text of 1-4 characters");
+    if (o.type === "character") {
+      if (!text(o.name, 10) || !o.name) bad(at, "a character needs a name of 1-10 characters");
+      color(at, o.color);
+      if (o.mood !== undefined && !MOODS.includes(o.mood)) bad(at, `mood: one of ${MOODS.join(", ")}`);
+      if (o.tag !== undefined && !text(o.tag, 5)) bad(at, "tag: up to 5 characters");
+    }
+    if (o.type === "spot" || o.type === "line") {
+      if (!text(o.title, 16) || !o.title) bad(at, `a ${o.type} needs a title of up to 16 characters`);
+      color(at, o.color);
+    }
+    if (o.type === "line") {
+      if (o.members !== undefined && !(Array.isArray(o.members) && o.members.every((m) => typeof m === "string"))) bad(at, "members: a list of character ids, front first");
+      if (o.size !== undefined && !(Number.isInteger(o.size) && o.size >= 2 && o.size <= 6)) bad(at, "size: how many can wait in it, 2-6");
+    }
     if (o.type === "diagram") {
       if (!Array.isArray(o.rows) || o.rows.length < 1 || o.rows.length > 4) bad(at, "a diagram has 1-4 rows");
       o.rows?.forEach((r, j) => {
@@ -91,19 +110,37 @@ export function check(board, lesson) {
   });
   const strips = objects.filter((o) => o.type === "strip").length;
   if (strips > 2) bad("objects", "at most 2 strips");
-  if (objects.filter((o) => o.type === "table" || o.type === "stack").length > 4) bad("objects", "at most 4 tables and stacks together");
+  if (objects.filter((o) => BACK.includes(o.type)).length > 5) bad("objects", "at most 5 tables, stacks, spots and lines together");
+  if (objects.filter((o) => o.type === "character").length > 6) bad("objects", "at most 6 characters");
+  // Lines start with their members in them; each character can stand in one line.
+  const queues = new Map(), inLine = new Map();
+  for (const o of objects) {
+    if (o.type === "line") {
+      const members = (o.members ?? []).filter((m) => {
+        if (byId.get(m)?.type !== "character") return bad(`line "${o.id}"`, `member "${m}" is not a character`), false;
+        if (inLine.has(m)) return bad(`line "${o.id}"`, `"${m}" is already in line "${inLine.get(m)}"`), false;
+        inLine.set(m, o.id);
+        return true;
+      });
+      const size = o.size ?? Math.max(4, members.length);
+      if (members.length > size) bad(`line "${o.id}"`, `has ${members.length} members but size ${size}`);
+      queues.set(o.id, { kind: "line", members, size });
+    }
+    if (o.type === "table") queues.set(o.id, { kind: "table", filled: (o.rows ?? []).filter((r) => r?.[0]).length, size: rowCount(o) });
+  }
 
   // A reference is fine if it names something that exists, of an allowed kind.
   const ref = (where, value, allowed) => {
     const r = parseRef(value);
     if (!r) return bad(where, `"${value}" is not a valid reference`), null;
-    if (r.wait) return allowed.includes("wait") ? r : (bad(where, `"wait" can't be used here`), null);
+    if (r.wait) return allowed.includes("wait") ? { ...r, kind: "wait" } : (bad(where, `"wait" can't be used here`), null);
     const o = byId.get(r.id);
     if (!o) return bad(where, `no object called "${r.id}"`), null;
     const kind = kindOf(r, o);
     const fits = {
       cell: ["blocks", "strip", "table"], cells: ["blocks", "strip"], row: ["table", "diagram"], step: ["diagram"], anchor: ["table", "stack"],
     }[kind];
+    if (kind === "character" && !allowed.includes("character")) return bad(where, `"${value}" is a character; here you need: ${allowed.join(" or ")}`), null;
     if (fits && !fits.includes(o.type)) return bad(where, `"${value}": a ${o.type} has no ${kind === "anchor" ? (r.top ? "top" : "beside") : kind}`), null;
     if (kind === "cell" && o.type === "table" && !r.side) return bad(where, `"${value}": say .left or .right`), null;
     if (kind === "row" && o.type === "diagram") return bad(where, `"${value}": refer to a diagram step, like ${r.id}.row[0].step[0]`), null;
@@ -135,18 +172,18 @@ export function check(board, lesson) {
       const num = (k, lo, hi) => a[k] === undefined || (typeof a[k] === "number" && a[k] >= lo && a[k] <= hi) || bad(w, `${k} must be ${lo} to ${hi}`);
       switch (verb) {
         case "show": case "hide": {
-          const r = ref(w, v, ["object", "token", "cell", "cells", "row", "step"]);
-          if (r && verb === "show") shown.add(r.id);
+          const r = ref(w, v, ["object", "token", "cell", "cells", "row", "step", "character"]);
+          if (r && verb === "show") { shown.add(r.id); queues.get(r.id)?.members?.forEach((m) => shown.add(m)); }
           if (a.at !== undefined) { if (r?.kind !== "token") bad(w, "show ... at only works for tokens"); ref(w, a.at, ["wait", "cell", "row", "anchor", "token"]); }
           num("scale", 0.2, 2.5);
           break;
         }
         case "focus":
           if (!Array.isArray(v) || v.length < 1 || v.length > 4) bad(w, "focus takes a list of 1-4 object ids");
-          else { v.forEach((x) => { const r = ref(w, x, ["object", "token"]); if (r) shown.add(r.id); }); firstFocus = Math.min(firstFocus, i); }
+          else { v.forEach((x) => { const r = ref(w, x, ["object", "token", "character"]); if (r) { shown.add(r.id); queues.get(r.id)?.members?.forEach((m) => shown.add(m)); } }); firstFocus = Math.min(firstFocus, i); }
           break;
         case "label":
-          ref(w, v, ["object", "token", "cell", "cells"]);
+          ref(w, v, ["object", "token", "cell", "cells", "character"]);
           if (!(a.text === null || text(a.text, 24))) bad(w, "label text: up to 24 characters, or null to remove it");
           if (a.sub !== undefined && !text(a.sub, 34)) bad(w, "sub: up to 34 characters");
           break;
@@ -157,10 +194,50 @@ export function check(board, lesson) {
           if (a.colors !== undefined && !(Array.isArray(a.colors) && a.colors.length === 2)) bad(w, "colors: a pair, like [\"orange\", \"green\"]");
           a.colors?.forEach((c) => color(w, c));
           break;
-        case "move":
-          ref(w, v, ["token", "cell"]);
-          ref(w, a.to, ["wait", "cell", "row", "anchor", "token"]);
+        case "move": {
+          const who = ref(w, v, ["token", "cell", "character"]);
+          const to = ref(w, a.to, ["wait", "cell", "row", "anchor", "token", "object"]);
+          if (to?.kind === "object" && to.obj.type !== "spot") bad(w, `move ... to an object only works for a spot; to join a line, use enqueue`);
+          if (who?.kind === "character" && to && !["wait", "anchor", "object"].includes(to.kind)) bad(w, "a character can move to a spot, \"wait\", or a place like table.beside[0]");
+          if (who?.kind === "character" && inLine.has(who.id)) { queues.get(inLine.get(who.id)).members = queues.get(inLine.get(who.id)).members.filter((m) => m !== who.id); inLine.delete(who.id); }
           num("scale", 0.2, 2.5); num("arc", 0, 4); num("seconds", 0.3, 4);
+          break;
+        }
+        case "mood": { ref(w, v, ["character"]); if (!MOODS.includes(a.is)) bad(w, `is: one of ${MOODS.join(", ")}`); break; }
+        case "tag": { ref(w, v, ["character"]); if (!(a.text === null || (text(a.text, 5) && a.text))) bad(w, "tag text: 1-5 characters, or null to remove it"); color(w, a.color); break; }
+        case "enqueue": case "dequeue": {
+          const r = ref(w, v, ["object"]);
+          if (!r) break;
+          const q = queues.get(r.id);
+          if (!q) { bad(w, `${verb} needs a line or a table`); break; }
+          if (q.kind === "line" && verb === "enqueue") {
+            const who = ref(w, a.who, ["character"]);
+            if (!who) break;
+            if (q.members.includes(who.id)) { bad(w, `"${who.id}" is already in line "${r.id}"`); break; }
+            if (q.members.length >= q.size) { bad(w, `line "${r.id}" is full (size ${q.size})`); break; }
+            if (inLine.has(who.id)) { const old = queues.get(inLine.get(who.id)); old.members = old.members.filter((m) => m !== who.id); }
+            q.members.push(who.id); inLine.set(who.id, r.id);
+          } else if (q.kind === "line") {
+            if (!q.members.length) { bad(w, `line "${r.id}" is empty here, so nobody can leave it`); break; }
+            inLine.delete(q.members.shift());
+            if (a.to !== undefined) { const to = ref(w, a.to, ["wait", "anchor", "object"]); if (to?.kind === "object" && to.obj.type !== "spot") bad(w, "dequeue ... to: a spot, \"wait\", or a place like table.beside[0]"); }
+          } else if (verb === "enqueue") {
+            if (!(Array.isArray(a.row) && a.row.length === 2 && a.row.every((x) => text(x, 5)))) bad(w, "row: a pair of short texts, like [\"A\", \"1 ms\"]");
+            if (q.filled >= q.size) bad(w, `table "${r.id}" is full here (${q.size} rows)`); else q.filled++;
+            color(w, a.color);
+          } else {
+            if (q.filled < 1) bad(w, `table "${r.id}" is empty here`); else q.filled--;
+          }
+          break;
+        }
+        case "headline":
+          if (!(v === null || (text(v, 26) && v))) bad(w, "headline: up to 26 characters, or null");
+          color(w, a.color); num("seconds", 1, 6);
+          break;
+        case "burst": ref(w, v, ["object", "token", "character", "cell", "cells", "row", "step"]); break;
+        case "host":
+          if (!HOST_ACTS.includes(v)) bad(w, `host: one of ${HOST_ACTS.join(", ")}`);
+          if (a.say !== undefined && !(text(a.say, 40) && a.say)) bad(w, "say: up to 40 characters");
           break;
         case "put": {
           ref(w, v, ["token"]);
@@ -197,6 +274,15 @@ export function check(board, lesson) {
       }
     });
   });
+  if (board.style === "vivid") {
+    const first = lesson.scenes[0].id;
+    const firstActs = beats.filter((b) => String(b?.line).startsWith(first + ".")).flatMap((b) => (Array.isArray(b.do) ? b.do : []));
+    if (!firstActs.some((a) => a && "headline" in a)) bad("hook", `the first scene ("${first}") must show a headline: the hook`);
+    if (!firstActs.some((a) => a && "host" in a)) bad("hook", `Bit, the host, must appear in the first scene ("${first}")`);
+    const covered = new Set(beats.map((b) => b?.line));
+    const missing = Object.entries(lines).flatMap(([id, ls]) => ls.map((_, i) => `${id}.${i}`)).filter((l) => !covered.has(l));
+    if (missing.length) bad("beats", `every sentence needs at least one beat, so the screen keeps changing. Missing: ${missing.join(", ")}`);
+  }
   if (firstFocus !== 0 && beats.length) bad("beats[0]", "the first beat must include a focus, so the camera knows where to start");
   for (const o of objects) if (!shown.has(o.id) && o.type !== "token") bad(`object "${o.id}"`, "is never shown or focused");
   return errors;

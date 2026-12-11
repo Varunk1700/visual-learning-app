@@ -1,97 +1,106 @@
 {
  "version": 1,
- "title": "How Round-Robin CPU Scheduling Works",
- "objective": "Understand how round-robin scheduling shares processor time using a time quantum and preemption.",
+ "title": "Round-Robin CPU Scheduling",
+ "objective": "Explain how round-robin CPU scheduling shares processor time fairly using a queue and fixed time slices.",
  "level": "University, first operating systems course",
  "prerequisites": [
-  "Basic concept of a CPU and a process",
-  "Familiarity with queues"
+  "Basic idea of a CPU",
+  "Basic idea of a process"
  ],
- "source": "Operating System Concepts, Tenth Edition, chapter 5 (CPU Scheduling)",
+ "source": "Operating System Concepts, Tenth Edition, Chapter 5",
  "simplifications": [
-  "Context switch time is zero",
-  "No new processes arrive while running",
-  "Processes do purely CPU work without input or output waits"
+  "Switching between processes takes zero time without context-switch overhead",
+  "Processes only compute and do not wait for input or output",
+  "Each process arrives at the exact same starting time",
+  "Real operating systems mix time slices with priorities; round-robin is the core idea, not the whole scheduler"
  ],
  "keywords": [
   {
-   "term": "process",
-   "meaning": "A program running in memory on the computer."
+   "term": "CPU",
+   "meaning": "The central processing unit that executes instructions for programs."
   },
   {
-   "term": "round-robin",
-   "meaning": "A scheduling algorithm that gives each process a fixed turn in circular order."
+   "term": "operating system",
+   "meaning": "The core software that manages hardware and decides which program runs."
+  },
+  {
+   "term": "process",
+   "meaning": "A program currently loaded and running in memory."
   },
   {
    "term": "ready queue",
-   "meaning": "A line of processes waiting for their turn on the CPU."
+   "meaning": "A waiting line of processes ready to use the CPU."
   },
   {
-   "term": "time quantum",
-   "meaning": "The small fixed amount of time a process is allowed to run per turn."
+   "term": "round-robin scheduling",
+   "meaning": "A scheduling method where each process runs for a set time slice in turn."
+  },
+  {
+   "term": "time slice",
+   "meaning": "The fixed amount of uninterrupted time a process is allowed to run."
   },
   {
    "term": "preemption",
-   "meaning": "Forcibly stopping a running process so another process can use the CPU."
+   "meaning": "Forcibly pausing a running process to give another process a turn."
   },
   {
-   "term": "context switch",
-   "meaning": "Saving the state of one process and restoring another on the CPU."
+   "term": "starvation",
+   "meaning": "A problem where a process waits forever because others keep cutting ahead."
   }
  ],
  "scenes": [
   {
-   "id": "problem",
-   "title": "Sharing the processor",
-   "narration": "Two programs want to run at the same time. Process A needs 3 milliseconds of work. Process B needs 2 milliseconds. But our computer has only one processor. How can both programs make steady progress without one hogging the machine?",
-   "visual": "Rows of big lettered blocks at the front show Block A with number 3 and Block B with number 2. At the top, a step path is empty."
+   "id": "hook",
+   "title": "The freeze problem",
+   "narration": "One giant program could easily freeze your entire computer. Why does your music keep playing while a heavy game loads?",
+   "visual": "A big lettered block A glows red at the front, blocking block B behind it. Verdict word at the top: FROZEN?"
   },
   {
-   "id": "quantum",
-   "title": "The time quantum",
-   "narration": "A classic answer is round-robin scheduling. The operating system gives each process a short fixed turn, called a time quantum. In our example, the quantum is 2 milliseconds. Both processes wait in an ordered line called the ready queue. Process A stands at the front.",
-   "visual": "A floating strip of small numbered tiles shows quantum 2. A standing two-column table shows the ready queue, with row A highlighted above row B."
+   "id": "setup",
+   "title": "The queue and the time slice",
+   "narration": "Each running program is called a process. The operating system shares the CPU, the central processing unit, using round-robin scheduling. It lines up jobs in a ready queue, a waiting line of tasks. Each task gets a fixed turn called a time slice. Here, our time slice is two milliseconds. Meet Ava and Bo. Ava needs four milliseconds of work. Bo needs only two.",
+   "visual": "Two big lettered blocks, A for Ava and B for Bo, line up in a standing two-column table marked Ready Queue. A floating strip of numbered tiles, 0 1 2, marks the two-millisecond time slice above a single CPU slot."
   },
   {
-   "id": "run_a",
-   "title": "Process A takes a turn",
-   "narration": "Process A moves onto the processor. It computes for 2 milliseconds. Its time quantum expires, so the operating system stops it. This interruption is called preemption. Process A still has 1 millisecond of work remaining. It moves back to the end of the line.",
-   "visual": "Block A moves forward to run. A single tile showing 2 flies from the strip to Block A, decreasing its number to 1. Big verdict word PREEMPTION appears at the top. Block A flies to the bottom row of the queue table."
+   "id": "turn1",
+   "title": "Ava takes her turn",
+   "narration": "Ava sits at the front of the queue, so she runs first. Watch the timer count down two milliseconds! Her time slice expires, but Ava still needs two more milliseconds. Does Bo wait for her to finish? No! Preemption happens when the system forcibly pauses Ava and moves her to the back of the line.",
+   "visual": "Block A flies into the CPU slot. The floating strip of numbered tiles counts down from 2 to 0 and turns orange. Block A flies to the back row of the queue table with two remaining units highlighted."
   },
   {
-   "id": "run_b",
-   "title": "Switching to Process B",
-   "narration": "Next, the processor switches to Process B. Saving one process and loading another is called a context switch. Process B runs for its 2 milliseconds. That is all it needed, so it finishes and leaves the ready queue for good.",
-   "visual": "Big verdict word CONTEXT SWITCH flashes at the top. Row B is highlighted in the table, and Block B moves forward. A single tile showing 2 flies to Block B, reducing its count to 0. Block B turns green and fades out."
+   "id": "turn2",
+   "title": "Bo takes a turn and finishes",
+   "narration": "Now it is Bo's turn. Bo steps up and runs for two milliseconds. That was all the time Bo needed! Bo leaves the queue completely done. This prevents starvation, where a small process waits forever because a big job hogs the CPU.",
+   "visual": "Block B flies into the CPU slot. The floating strip of numbered tiles counts down to 0, turning green. Block B flies away to the side with big verdict word: DONE."
   },
   {
-   "id": "finish_a",
-   "title": "Finishing the work",
-   "narration": "Process A is back at the front of the line. It returns to the processor. It needs only 1 more millisecond, so it finishes before its quantum expires. Both jobs are complete. Neither process starved, because each got regular turns.",
-   "visual": "Row A is highlighted again. Block A flies back to the front, and its final tile of 1 is spent. Big verdict word COMPLETE appears at the top."
+   "id": "turn3",
+   "title": "Ava finishes her job",
+   "narration": "Ava is up again. She gets another two-millisecond slice. That covers her last two milliseconds of work, so Ava finishes as well. Both programs shared the CPU smoothly, and neither user saw a freeze.",
+   "visual": "Block A flies back into the CPU slot. The floating strip counts down the final two units, and block A turns green and flies away. Verdict word at the top: DONE."
   },
   {
    "id": "recap",
    "title": "Recap",
-   "narration": "Round-robin gives every process an equal turn. Each job runs for a small time quantum. If it does not finish, preemption sends it to the back of the ready queue. Then the next job runs.",
-   "visual": "A final summary diagram shows three rows of steps: Block A for 2 milliseconds, Block B for 2 milliseconds, and Block A for 1 millisecond."
+   "narration": "Round-robin scheduling gives every ready process an equal time slice in turn. Long jobs get paused and moved to the back. Short jobs avoid starvation and finish quickly. Everyone gets a fair share.",
+   "visual": "A summary diagram shows a cycle of two rows: block A runs, block B runs, block A finishes. Step path at the top shows: Queue, Time Slice, Rotate."
   }
  ],
  "quiz": {
-  "question": "A system uses round-robin with a time quantum of 4 milliseconds. A process needs only 3 milliseconds of CPU time. What happens?",
+  "question": "A system uses round-robin scheduling with a time slice of 3 milliseconds. Process Cal arrives needing 5 milliseconds of CPU time. What happens after Cal's first turn?",
   "options": [
    {
-    "text": "The process runs for 3 milliseconds, finishes, and releases the CPU early.",
+    "text": "Cal keeps running for 2 more milliseconds until finished.",
+    "feedback": "Incorrect. Cal's time slice expires after 3 milliseconds, so Cal must yield the CPU."
+   },
+   {
+    "text": "Cal is paused and sent to the back of the ready queue with 2 milliseconds remaining.",
     "correct": true,
-    "feedback": "Right. If a process finishes before the quantum is up, it leaves immediately, so the next job can run."
+    "feedback": "Correct! Round-robin preempts Cal after 3 milliseconds and moves Cal to the back of the queue so others can run."
    },
    {
-    "text": "The process must stay on the CPU idle for the full 4 milliseconds.",
-    "feedback": "No. The CPU does not waste time waiting for an expired quantum once the job has finished."
-   },
-   {
-    "text": "The operating system preempts the process and moves it to the back of the queue.",
-    "feedback": "No. Preemption only happens if the job still has remaining work when the time quantum expires."
+    "text": "Cal is terminated because the job exceeded the time slice limit.",
+    "feedback": "No, exceeding a time slice is normal and simply triggers a turn rotation, not termination."
    }
   ]
  },

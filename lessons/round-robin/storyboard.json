@@ -1,143 +1,72 @@
 {
+ "style": "vivid",
  "objects": [
   {
-   "id": "procs",
-   "type": "blocks",
-   "cells": [
-    "A",
-    "3 ms",
-    "B",
-    "2 ms"
-   ],
-   "split": 1,
-   "colors": [
-    "orange",
-    "white",
-    "blue",
-    "white"
-   ]
+   "id": "ava",
+   "type": "character",
+   "name": "Ava",
+   "color": "orange",
+   "mood": "worried",
+   "tag": "4 ms"
   },
   {
-   "id": "cpu_a",
-   "type": "blocks",
-   "cells": [
-    "A",
-    "3 ms"
-   ],
-   "colors": [
-    "orange",
-    "white"
-   ]
-  },
-  {
-   "id": "cpu_b",
-   "type": "blocks",
-   "cells": [
-    "B",
-    "2 ms"
-   ],
-   "colors": [
-    "blue",
-    "white"
-   ]
-  },
-  {
-   "id": "cpu_a2",
-   "type": "blocks",
-   "cells": [
-    "A",
-    "1 ms"
-   ],
-   "colors": [
-    "orange",
-    "white"
-   ]
-  },
-  {
-   "id": "quantum",
-   "type": "strip",
-   "cells": [
-    "1 ms",
-    "2 ms"
-   ],
-   "color": "purple",
-   "title": "Time quantum",
-   "subtitle": "2 ms limit"
+   "id": "bo",
+   "type": "character",
+   "name": "Bo",
+   "color": "teal",
+   "mood": "worried",
+   "tag": "2 ms"
   },
   {
    "id": "queue",
-   "type": "table",
+   "type": "line",
    "title": "Ready queue",
-   "columns": [
-    "Job",
-    "Time"
+   "members": [
+    "ava",
+    "bo"
    ],
-   "rows": [
-    [
-     "A",
-     "3 ms"
-    ],
-    [
-     "B",
-     "2 ms"
-    ],
-    [
-     "",
-     ""
-    ]
+   "size": 3
+  },
+  {
+   "id": "cpu",
+   "type": "spot",
+   "title": "CPU",
+   "color": "yellow"
+  },
+  {
+   "id": "timer",
+   "type": "strip",
+   "title": "Time slice",
+   "cells": [
+    "2 ms",
+    "1 ms",
+    "0 ms"
    ],
-   "emptyRows": 1
-  },
-  {
-   "id": "tok_q",
-   "type": "token",
-   "text": "2 ms",
-   "color": "purple"
-  },
-  {
-   "id": "tok_1ms",
-   "type": "token",
-   "text": "1 ms",
-   "color": "orange"
-  },
-  {
-   "id": "tok_0ms_b",
-   "type": "token",
-   "text": "0 ms",
-   "color": "green"
-  },
-  {
-   "id": "tok_0ms_a",
-   "type": "token",
-   "text": "0 ms",
-   "color": "green"
+   "color": "grey"
   },
   {
    "id": "recap",
    "type": "diagram",
    "rows": [
     {
-     "label": "Turn 1",
+     "label": "Turn 1: Ava",
      "steps": [
-      "Process A",
-      "2 ms",
-      "Preempt"
+      "Runs 2 ms",
+      "Preempted"
      ]
     },
     {
-     "label": "Turn 2",
+     "label": "Turn 2: Bo",
      "steps": [
-      "Process B",
-      "2 ms",
-      "Complete"
+      "Runs 2 ms",
+      "Bo finishes"
      ]
     },
     {
-     "label": "Turn 3",
+     "label": "Turn 3: Ava",
      "steps": [
-      "Process A",
-      "1 ms",
-      "Complete"
+      "Runs 2 ms",
+      "Ava finishes"
      ]
     }
    ]
@@ -145,522 +74,390 @@
  ],
  "beats": [
   {
-   "line": "problem.0",
+   "line": "hook.0",
    "do": [
     {
      "focus": [
-      "procs"
+      "queue",
+      "cpu"
      ]
     },
     {
-     "show": "procs"
+     "headline": "Why no freeze?",
+     "color": "pink"
     },
     {
-     "path": [
-      "Turn 1: A",
-      "Turn 2: B",
-      "Turn 3: A"
-     ],
-     "lit": 0
+     "host": "wave",
+     "say": "Hi! Let's schedule!"
     }
    ]
   },
   {
-   "line": "problem.1",
-   "at": 0.1,
+   "line": "hook.1",
    "do": [
     {
-     "label": "procs[0-1]",
-     "text": "Process A (3 ms)"
+     "label": "ava",
+     "text": "Heavy game"
     },
     {
-     "highlight": "procs[0]",
-     "colors": [
-      "orange",
-      "orange"
-     ],
-     "seconds": 2
+     "label": "bo",
+     "text": "Music app"
     }
    ]
   },
   {
-   "line": "problem.2",
-   "at": 0.1,
+   "line": "setup.0",
    "do": [
     {
-     "label": "procs[2-3]",
-     "text": "Process B (2 ms)"
+     "label": "ava",
+     "text": "Process 1"
     },
     {
-     "highlight": "procs[2]",
-     "colors": [
-      "blue",
-      "blue"
-     ],
-     "seconds": 2
-    }
-   ]
-  },
-  {
-   "line": "problem.3",
-   "at": 0.2,
-   "do": [
-    {
-     "verdict": "Only 1 processor"
-    }
-   ]
-  },
-  {
-   "line": "problem.4",
-   "at": 0.3,
-   "do": [
-    {
-     "verdict": null
-    }
-   ]
-  },
-  {
-   "line": "quantum.0",
-   "do": [
-    {
-     "verdict": "Round-Robin"
-    }
-   ]
-  },
-  {
-   "line": "quantum.1",
-   "at": 0.1,
-   "do": [
-    {
-     "hide": "procs"
+     "label": "bo",
+     "text": "Process 2"
     },
     {
-     "label": "procs[0-1]",
+     "mood": "ava",
+     "is": "calm"
+    },
+    {
+     "mood": "bo",
+     "is": "calm"
+    }
+   ]
+  },
+  {
+   "line": "setup.1",
+   "do": [
+    {
+     "label": "ava",
      "text": null
     },
     {
-     "label": "procs[2-3]",
+     "label": "bo",
      "text": null
     },
     {
-     "show": "quantum"
-    },
-    {
-     "focus": [
-      "quantum"
-     ]
+     "label": "cpu",
+     "text": "Shares time"
     }
    ]
   },
   {
-   "line": "quantum.2",
-   "at": 0.2,
+   "line": "setup.2",
    "do": [
     {
-     "highlight": "quantum[1]",
-     "colors": [
-      "purple",
-      "purple"
-     ],
-     "seconds": 2
-    },
-    {
-     "label": "quantum[1]",
-     "text": "2 ms turn"
-    }
-   ]
-  },
-  {
-   "line": "quantum.3",
-   "at": 0.1,
-   "do": [
-    {
-     "label": "quantum[1]",
+     "label": "cpu",
      "text": null
     },
     {
-     "verdict": null
-    },
-    {
-     "show": "queue"
-    },
-    {
-     "focus": [
-      "quantum",
-      "queue"
-     ]
+     "label": "queue",
+     "text": "Ready queue"
     }
    ]
   },
   {
-   "line": "quantum.4",
-   "at": 0.2,
+   "line": "setup.3",
    "do": [
     {
-     "highlight": "queue.row[0]",
-     "colors": [
-      "orange",
-      "orange"
-     ],
-     "seconds": 2.5
-    }
-   ]
-  },
-  {
-   "line": "run_a.0",
-   "do": [
-    {
-     "path": [
-      "Turn 1: A",
-      "Turn 2: B",
-      "Turn 3: A"
-     ],
-     "lit": 1
+     "label": "queue",
+     "text": null
     },
     {
-     "show": "cpu_a"
-    },
-    {
-     "focus": [
-      "cpu_a",
-      "quantum",
-      "queue"
-     ]
-    },
-    {
-     "label": "cpu_a",
-     "text": "Running on CPU"
-    }
-   ]
-  },
-  {
-   "line": "run_a.1",
-   "at": 0.15,
-   "do": [
-    {
-     "show": "tok_q",
-     "at": "quantum[1]",
-     "scale": 0.5
-    },
-    {
-     "move": "tok_q",
-     "to": "cpu_a[1]",
-     "arc": 1.2,
-     "seconds": 1.2
-    }
-   ]
-  },
-  {
-   "line": "run_a.2",
-   "at": 0.2,
-   "do": [
-    {
-     "hide": "tok_q"
-    },
-    {
-     "highlight": "cpu_a[1]",
-     "colors": [
-      "purple",
-      "purple"
-     ],
-     "seconds": 2
-    }
-   ]
-  },
-  {
-   "line": "run_a.3",
-   "do": [
-    {
-     "verdict": "Preemption"
-    }
-   ]
-  },
-  {
-   "line": "run_a.4",
-   "at": 0.1,
-   "do": [
-    {
-     "show": "tok_1ms",
-     "at": "wait",
-     "scale": 0.8
-    },
-    {
-     "put": "tok_1ms",
-     "into": "cpu_a[1]",
-     "arc": 1.5
-    }
-   ]
-  },
-  {
-   "line": "run_a.5",
-   "at": 0.2,
-   "do": [
-    {
-     "change": "queue.row[0].left",
-     "value": ""
-    },
-    {
-     "change": "queue.row[0].right",
-     "value": ""
-    },
-    {
-     "change": "queue.row[2].left",
-     "value": "A",
-     "color": "orange"
-    },
-    {
-     "change": "queue.row[2].right",
-     "value": "1 ms",
-     "color": "orange"
+     "show": "timer"
     },
     {
      "focus": [
       "queue",
-      "cpu_a"
+      "cpu",
+      "timer"
      ]
     }
    ]
   },
   {
-   "line": "run_b.0",
-   "shift": -0.3,
+   "line": "setup.4",
    "do": [
     {
-     "verdict": null
+     "label": "timer",
+     "text": "2 ms slice"
     }
    ]
   },
   {
-   "line": "run_b.0",
+   "line": "setup.5",
    "do": [
     {
-     "highlight": "queue.row[1]",
-     "colors": [
-      "blue",
-      "blue"
-     ],
-     "seconds": 2.5
-    }
-   ]
-  },
-  {
-   "line": "run_b.1",
-   "do": [
-    {
-     "verdict": "Context switch"
-    }
-   ]
-  },
-  {
-   "line": "run_b.2",
-   "do": [
-    {
-     "hide": "cpu_a"
-    },
-    {
-     "label": "cpu_a",
+     "label": "timer",
      "text": null
     },
     {
-     "path": [
-      "Turn 1: A",
-      "Turn 2: B",
-      "Turn 3: A"
-     ],
-     "lit": 2
+     "mood": "ava",
+     "is": "happy"
     },
     {
-     "show": "cpu_b"
-    },
-    {
-     "focus": [
-      "cpu_b",
-      "queue"
-     ]
-    },
-    {
-     "label": "cpu_b",
-     "text": "Running on CPU"
+     "mood": "bo",
+     "is": "happy"
     }
    ]
   },
   {
-   "line": "run_b.2",
-   "at": 0.45,
+   "line": "setup.6",
    "do": [
     {
-     "highlight": "cpu_b[1]",
-     "colors": [
-      "blue",
-      "blue"
-     ],
-     "seconds": 2
+     "tag": "ava",
+     "text": "4 ms",
+     "color": "orange"
+    },
+    {
+     "label": "ava",
+     "text": "Needs 4 ms"
     }
    ]
   },
   {
-   "line": "run_b.3",
-   "at": 0.2,
+   "line": "setup.7",
    "do": [
     {
-     "show": "tok_0ms_b",
-     "at": "wait",
-     "scale": 0.8
-    },
-    {
-     "put": "tok_0ms_b",
-     "into": "cpu_b[1]",
-     "arc": 1.5
-    },
-    {
-     "paint": "cpu_b[0]",
-     "color": "green"
-    },
-    {
-     "paint": "cpu_b[1]",
-     "color": "green"
-    }
-   ]
-  },
-  {
-   "line": "run_b.3",
-   "at": 0.65,
-   "do": [
-    {
-     "change": "queue.row[1].left",
-     "value": ""
-    },
-    {
-     "change": "queue.row[1].right",
-     "value": ""
-    },
-    {
-     "verdict": "Process B finished"
-    }
-   ]
-  },
-  {
-   "line": "finish_a.0",
-   "shift": -0.3,
-   "do": [
-    {
-     "verdict": null
-    }
-   ]
-  },
-  {
-   "line": "finish_a.0",
-   "do": [
-    {
-     "highlight": "queue.row[2]",
-     "colors": [
-      "orange",
-      "orange"
-     ],
-     "seconds": 2.5
-    }
-   ]
-  },
-  {
-   "line": "finish_a.1",
-   "do": [
-    {
-     "hide": "cpu_b"
-    },
-    {
-     "label": "cpu_b",
+     "label": "ava",
      "text": null
     },
     {
-     "path": [
-      "Turn 1: A",
-      "Turn 2: B",
-      "Turn 3: A"
-     ],
-     "lit": 3
+     "tag": "bo",
+     "text": "2 ms",
+     "color": "teal"
     },
     {
-     "show": "cpu_a2"
-    },
-    {
-     "focus": [
-      "cpu_a2",
-      "queue"
-     ]
-    },
-    {
-     "label": "cpu_a2",
-     "text": "Running on CPU"
-    },
-    {
-     "change": "queue.row[2].left",
-     "value": ""
-    },
-    {
-     "change": "queue.row[2].right",
-     "value": ""
+     "label": "bo",
+     "text": "Needs 2 ms"
     }
    ]
   },
   {
-   "line": "finish_a.2",
-   "at": 0.2,
+   "line": "turn1.0",
    "do": [
     {
-     "show": "tok_0ms_a",
-     "at": "wait",
-     "scale": 0.8
+     "label": "bo",
+     "text": null
     },
     {
-     "put": "tok_0ms_a",
-     "into": "cpu_a2[1]",
-     "arc": 1.5
+     "dequeue": "queue",
+     "to": "cpu"
     },
     {
-     "paint": "cpu_a2[0]",
-     "color": "green"
-    },
-    {
-     "paint": "cpu_a2[1]",
-     "color": "green"
+     "mood": "ava",
+     "is": "determined"
     }
    ]
   },
   {
-   "line": "finish_a.3",
+   "line": "turn1.1",
    "do": [
     {
-     "verdict": "Both jobs complete"
+     "paint": "timer[0]",
+     "color": "orange"
     }
    ]
   },
   {
-   "line": "finish_a.4",
-   "at": 0.25,
+   "line": "turn1.1",
+   "at": 0.5,
    "do": [
     {
-     "highlight": "cpu_a2[0]",
-     "colors": [
-      "green",
-      "green"
-     ],
-     "seconds": 2.5
+     "paint": "timer[1-2]",
+     "color": "orange"
     }
    ]
   },
   {
-   "line": "recap.0",
-   "shift": -0.5,
+   "line": "turn1.2",
+   "do": [
+    {
+     "tag": "ava",
+     "text": "2 ms",
+     "color": "yellow"
+    },
+    {
+     "mood": "ava",
+     "is": "worried"
+    }
+   ]
+  },
+  {
+   "line": "turn1.3",
+   "do": [
+    {
+     "mood": "bo",
+     "is": "worried"
+    },
+    {
+     "label": "bo",
+     "text": "Wait for Ava?"
+    }
+   ]
+  },
+  {
+   "line": "turn1.4",
+   "do": [
+    {
+     "label": "bo",
+     "text": null
+    },
+    {
+     "verdict": "Preemption!"
+    },
+    {
+     "host": "wow",
+     "say": "Time slice up!"
+    }
+   ]
+  },
+  {
+   "line": "turn1.5",
    "do": [
     {
      "verdict": null
     },
     {
-     "path": null
+     "enqueue": "queue",
+     "who": "ava"
     },
     {
-     "label": "cpu_a2",
+     "mood": "ava",
+     "is": "calm"
+    }
+   ]
+  },
+  {
+   "line": "turn2.0",
+   "do": [
+    {
+     "mood": "bo",
+     "is": "determined"
+    }
+   ]
+  },
+  {
+   "line": "turn2.1",
+   "do": [
+    {
+     "dequeue": "queue",
+     "to": "cpu"
+    },
+    {
+     "paint": "timer[0-2]",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "line": "turn2.2",
+   "do": [
+    {
+     "tag": "bo",
+     "text": "0 ms",
+     "color": "green"
+    },
+    {
+     "mood": "bo",
+     "is": "proud"
+    }
+   ]
+  },
+  {
+   "line": "turn2.3",
+   "do": [
+    {
+     "burst": "bo"
+    },
+    {
+     "verdict": "DONE"
+    },
+    {
+     "move": "bo",
+     "to": "wait"
+    },
+    {
+     "host": "cheer",
+     "say": "Bo finishes first!"
+    }
+   ]
+  },
+  {
+   "line": "turn2.4",
+   "do": [
+    {
+     "verdict": null
+    },
+    {
+     "label": "queue",
+     "text": "No starvation!"
+    },
+    {
+     "mood": "ava",
+     "is": "happy"
+    }
+   ]
+  },
+  {
+   "line": "turn3.0",
+   "do": [
+    {
+     "label": "queue",
      "text": null
+    },
+    {
+     "dequeue": "queue",
+     "to": "cpu"
+    },
+    {
+     "mood": "ava",
+     "is": "determined"
+    }
+   ]
+  },
+  {
+   "line": "turn3.1",
+   "do": [
+    {
+     "paint": "timer[0-2]",
+     "color": "orange"
+    }
+   ]
+  },
+  {
+   "line": "turn3.2",
+   "do": [
+    {
+     "tag": "ava",
+     "text": "0 ms",
+     "color": "green"
+    },
+    {
+     "mood": "ava",
+     "is": "proud"
+    },
+    {
+     "burst": "ava"
+    },
+    {
+     "verdict": "DONE"
+    }
+   ]
+  },
+  {
+   "line": "turn3.3",
+   "do": [
+    {
+     "verdict": null
+    },
+    {
+     "move": "ava",
+     "to": "wait"
+    },
+    {
+     "mood": "ava",
+     "is": "happy"
     }
    ]
   },
@@ -679,7 +476,6 @@
   },
   {
    "line": "recap.1",
-   "at": 0.2,
    "do": [
     {
      "show": "recap.row[0].step[1]"
@@ -688,31 +484,17 @@
   },
   {
    "line": "recap.2",
-   "at": 0.2,
-   "do": [
-    {
-     "show": "recap.row[0].step[2]"
-    }
-   ]
-  },
-  {
-   "line": "recap.3",
-   "at": 0.1,
    "do": [
     {
      "show": "recap.row[1].step[0]"
     },
     {
      "show": "recap.row[1].step[1]"
-    },
-    {
-     "show": "recap.row[1].step[2]"
     }
    ]
   },
   {
    "line": "recap.3",
-   "at": 0.55,
    "do": [
     {
      "show": "recap.row[2].step[0]"
@@ -721,7 +503,8 @@
      "show": "recap.row[2].step[1]"
     },
     {
-     "show": "recap.row[2].step[2]"
+     "host": "cheer",
+     "say": "Fair and smooth!"
     }
    ]
   }

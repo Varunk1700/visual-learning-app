@@ -1,191 +1,191 @@
 {
  "voice": "af_heart",
- "duration": 100.069,
+ "duration": 100.863,
  "scenes": [
   {
-   "id": "problem",
+   "id": "hook",
    "start": 0,
-   "end": 17.154,
+   "end": 9.28,
    "lines": [
     {
-     "text": "Two programs want to run at the same time.",
+     "text": "One giant program could easily freeze your entire computer.",
      "start": 0.7,
-     "end": 3.44
+     "end": 5.16
     },
     {
-     "text": "Process A needs 3 milliseconds of work.",
-     "start": 3.44,
-     "end": 6.41
-    },
-    {
-     "text": "Process B needs 2 milliseconds.",
-     "start": 6.41,
-     "end": 8.484
-    },
-    {
-     "text": "But our computer has only one processor.",
-     "start": 8.834,
-     "end": 11.824
-    },
-    {
-     "text": "How can both programs make steady progress without one hogging the machine?",
-     "start": 11.824,
-     "end": 15.954
+     "text": "Why does your music keep playing while a heavy game loads?",
+     "start": 5.16,
+     "end": 8.08
     }
    ]
   },
   {
-   "id": "quantum",
-   "start": 17.154,
-   "end": 35.874,
+   "id": "setup",
+   "start": 9.28,
+   "end": 35.216,
    "lines": [
     {
-     "text": "A classic answer is round-robin scheduling.",
-     "start": 17.154,
-     "end": 20.364
+     "text": "Each running program is called a process.",
+     "start": 9.28,
+     "end": 12.19
     },
     {
-     "text": "The operating system gives each process a short fixed turn, called a time quantum.",
-     "start": 20.364,
-     "end": 25.324
+     "text": "The operating system shares the CPU, the central processing unit, using round-robin scheduling.",
+     "start": 12.19,
+     "end": 18.354
     },
     {
-     "text": "In our example, the quantum is 2 milliseconds.",
-     "start": 25.674,
-     "end": 29.034
+     "text": "It lines up jobs in a ready queue, a waiting line of tasks.",
+     "start": 18.704,
+     "end": 22.924
     },
     {
-     "text": "Both processes wait in an ordered line called the ready queue.",
-     "start": 29.034,
-     "end": 32.824
+     "text": "Each task gets a fixed turn called a time slice.",
+     "start": 22.924,
+     "end": 26.144
     },
     {
-     "text": "Process A stands at the front.",
-     "start": 32.824,
-     "end": 34.674
+     "text": "Here, our time slice is two milliseconds.",
+     "start": 26.144,
+     "end": 28.581
+    },
+    {
+     "text": "Meet Ava and Bo.",
+     "start": 28.931,
+     "end": 30.511
+    },
+    {
+     "text": "Ava needs four milliseconds of work.",
+     "start": 30.511,
+     "end": 32.741
+    },
+    {
+     "text": "Bo needs only two.",
+     "start": 32.741,
+     "end": 34.016
     }
    ]
   },
   {
-   "id": "run_a",
-   "start": 35.874,
-   "end": 53.894,
+   "id": "turn1",
+   "start": 35.216,
+   "end": 54.943,
    "lines": [
     {
-     "text": "Process A moves onto the processor.",
-     "start": 35.874,
-     "end": 38.524
+     "text": "Ava sits at the front of the queue, so she runs first.",
+     "start": 35.216,
+     "end": 38.606
     },
     {
-     "text": "It computes for 2 milliseconds.",
-     "start": 38.524,
-     "end": 40.724
+     "text": "Watch the timer count down two milliseconds!",
+     "start": 38.606,
+     "end": 41.556
     },
     {
-     "text": "Its time quantum expires, so the operating system stops it.",
-     "start": 40.724,
-     "end": 44.352
+     "text": "Her time slice expires, but Ava still needs two more milliseconds.",
+     "start": 41.556,
+     "end": 45.529
     },
     {
-     "text": "This interruption is called preemption.",
-     "start": 44.702,
-     "end": 47.342
+     "text": "Does Bo wait for her to finish?",
+     "start": 45.879,
+     "end": 48.069
     },
     {
-     "text": "Process A still has 1 millisecond of work remaining.",
-     "start": 47.342,
-     "end": 50.922
+     "text": "No!",
+     "start": 48.069,
+     "end": 48.939
     },
     {
-     "text": "It moves back to the end of the line.",
-     "start": 50.922,
-     "end": 52.694
+     "text": "Preemption happens when the system forcibly pauses Ava and moves her to the back of the line.",
+     "start": 48.939,
+     "end": 53.743
     }
    ]
   },
   {
-   "id": "run_b",
-   "start": 53.894,
-   "end": 69.36,
+   "id": "turn2",
+   "start": 54.943,
+   "end": 71.5,
    "lines": [
     {
-     "text": "Next, the processor switches to Process B.",
-     "start": 53.894,
-     "end": 56.884
+     "text": "Now it is Bo's turn.",
+     "start": 54.943,
+     "end": 56.803
     },
     {
-     "text": "Saving one process and loading another is called a context switch.",
-     "start": 56.884,
-     "end": 61.524
+     "text": "Bo steps up and runs for two milliseconds.",
+     "start": 56.803,
+     "end": 59.623
     },
     {
-     "text": "Process B runs for its 2 milliseconds.",
-     "start": 61.524,
-     "end": 63.932
+     "text": "That was all the time Bo needed!",
+     "start": 59.623,
+     "end": 61.683
     },
     {
-     "text": "That is all it needed, so it finishes and leaves the ready queue for good.",
-     "start": 64.282,
-     "end": 68.16
+     "text": "Bo leaves the queue completely done.",
+     "start": 61.683,
+     "end": 63.632
+    },
+    {
+     "text": "This prevents starvation, where a small process waits forever because a big job hogs the CPU.",
+     "start": 63.982,
+     "end": 70.3
     }
    ]
   },
   {
-   "id": "finish_a",
-   "start": 69.36,
-   "end": 85.485,
+   "id": "turn3",
+   "start": 71.5,
+   "end": 85.489,
    "lines": [
     {
-     "text": "Process A is back at the front of the line.",
-     "start": 69.36,
-     "end": 72.18
+     "text": "Ava is up again.",
+     "start": 71.5,
+     "end": 72.98
     },
     {
-     "text": "It returns to the processor.",
-     "start": 72.18,
-     "end": 74.2
+     "text": "She gets another two-millisecond slice.",
+     "start": 72.98,
+     "end": 75.61
     },
     {
-     "text": "It needs only 1 more millisecond, so it finishes before its quantum expires.",
-     "start": 74.2,
-     "end": 78.869
+     "text": "That covers her last two milliseconds of work, so Ava finishes as well.",
+     "start": 75.61,
+     "end": 79.574
     },
     {
-     "text": "Both jobs are complete.",
-     "start": 79.219,
-     "end": 81.059
-    },
-    {
-     "text": "Neither process starved, because each got regular turns.",
-     "start": 81.059,
-     "end": 84.285
+     "text": "Both programs shared the CPU smoothly, and neither user saw a freeze.",
+     "start": 79.924,
+     "end": 84.289
     }
    ]
   },
   {
    "id": "recap",
-   "start": 85.485,
-   "end": 100.069,
+   "start": 85.489,
+   "end": 100.863,
    "lines": [
     {
-     "text": "Round-robin gives every process an equal turn.",
-     "start": 85.485,
-     "end": 88.925
+     "text": "Round-robin scheduling gives every ready process an equal time slice in turn.",
+     "start": 85.489,
+     "end": 90.999
     },
     {
-     "text": "Each job runs for a small time quantum.",
-     "start": 88.925,
-     "end": 91.965
+     "text": "Long jobs get paused and moved to the back.",
+     "start": 90.999,
+     "end": 93.492
     },
     {
-     "text": "If it does not finish, preemption sends it to the back of the ready queue.",
-     "start": 91.965,
-     "end": 95.749
+     "text": "Short jobs avoid starvation and finish quickly.",
+     "start": 93.842,
+     "end": 97.012
     },
     {
-     "text": "Then the next job runs.",
-     "start": 96.099,
-     "end": 97.569
+     "text": "Everyone gets a fair share.",
+     "start": 97.012,
+     "end": 98.363
     }
    ]
   }

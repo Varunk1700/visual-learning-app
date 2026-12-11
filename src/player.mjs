@@ -14,8 +14,8 @@ const [lesson, timing, board] = await Promise.all([load("lesson.json"), load("ti
 const problems = check(board, lesson);
 if (problems.length) throw new Error("The storyboard has problems:\n" + problems.join("\n"));
 
-// Keywords are bold in captions. Plain "page" and "frame" come up too often to stand out.
-const terms = lesson.keywords.map((k) => k.term).filter((k) => !["page", "frame"].includes(k)).concat("pages", "frames").sort((a, b) => b.length - a.length);
+// Keywords stand out in captions (plurals too). Plain "page" and "frame" come up too often to stand out.
+const terms = lesson.keywords.flatMap((k) => [k.term, `${k.term}s`]).filter((k) => !["page", "frame"].includes(k)).sort((a, b) => b.length - a.length);
 const scene = build(document.getElementById("stage"), board, timing, { show: query.get("captions") !== "0", terms });
 window.lesson = { ...scene, id };
 scene.seekTo(0);
