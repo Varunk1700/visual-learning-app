@@ -227,18 +227,21 @@ The full notes are in `reference_library/PILOT_SHOT_BY_SHOT.md`, in the research
 - Done: black background, Okabe-Ito palette, Georgia + Bahnschrift, flat shapes; automatic keyword boxes from `lesson.keywords`; an optional `basics` scene (one PCB card explained); automatic clocks.
 - `scripts/generate.mjs` now defaults to `--style pro`. Call 1 also picks the worked example's numbers; code computes the schedules (`factSheet` in `src/scheduling.mjs`) and gives them to the writer and the judge, so the model never does the arithmetic; the storyboard is built locally; call 5 runs only if there is something to fix. The pro module fixes the story shape (9 scenes), so it only fits CPU-scheduling topics: a new topic needs a new module.
 
+## 8d. 12-13 Dec, night: app MVP building blocks (branch `app-lesson-list`)
+
+- Owner watched both new videos: the generated cpu-scheduling one is "far better" than the hand-written round-robin one.
+- `scripts/app-assets.mjs --lessons a,b` copies lessons into `ios/Lesson/Resources/` as `<id>.json` + `<id>.mp4` + `catalog.json` (flat, because Xcode copies resources flat). Videos are re-encoded with x264 CRF 26 at about a quarter of the size, with no visible change. `npm run app` uses tlb-miss and cpu-scheduling.
+- The app opens on a lesson list (`LessonListView`). "Watched" (reached the last 3 s) and "quiz passed" are saved on the phone in UserDefaults (`ProgressStore`), with a reset button. The narration pauses when you go back.
+- `tests/app-assets.test.mjs` checks every field the Swift code decodes (replaces `tests/app.test.mjs`).
+- Built on GitHub's Mac runner from the branch (`gh workflow run ios.yml --ref app-lesson-list`), because the workflow only builds `main` on its own. Built successfully on 13 Dec (run 48901007995, .ipa 7.4 MB, no Swift warnings). Not merged into main: the owner reviews it first.
+
 ## 9. Next steps (in order)
 
-1. Render the round-robin video, watch it, and commit everything with a clear message.
-2. Have the owner review the studio look and the new hook. Decide whether "studio" is final.
-3. **Build the app MVP** for the 25 Dec deadline:
-   - a lesson list;
-   - a player using the clean MP4 plus native captions;
-   - the quiz after the video;
-   - progress saved on the phone;
-   - built on the GitHub Actions macOS runner and sideloaded.
-4. Make one more lesson (for example the TLB-miss lesson redone in studio) to test the 5-call generator on a second topic.
-5. Optionally: a `--draft` mode, and auto-repair for common storyboard mistakes such as `move` to a line becoming `enqueue`, so call 5 fails less often.
+1. Owner: sideload the branch build (the `VisualLearning-ipa` file on the workflow run), try the list, progress and both lessons, then merge `app-lesson-list` into main.
+2. **Live playback in the app** (the speed plan): play `pro.mjs` in a WKWebView from the lesson's storyboard, timing and audio, so no MP4 render is needed. Needs the owner's go-ahead: it changes how lessons ship.
+3. A second visual module for the next topic family (paging, deadlocks...), so pro generation works beyond CPU scheduling.
+4. Turn the Gemini answer cache on by default in `generate.mjs`, so a rerun after a small local fix costs no calls.
+5. Optionally: a `--draft` mode, and more local auto-repair so call 5 fails less often.
 
 ---
 
