@@ -1,0 +1,193 @@
+{
+ "voice": "af_heart",
+ "duration": 100.069,
+ "scenes": [
+  {
+   "id": "problem",
+   "start": 0,
+   "end": 17.154,
+   "lines": [
+    {
+     "text": "Two programs want to run at the same time.",
+     "start": 0.7,
+     "end": 3.44
+    },
+    {
+     "text": "Process A needs 3 milliseconds of work.",
+     "start": 3.44,
+     "end": 6.41
+    },
+    {
+     "text": "Process B needs 2 milliseconds.",
+     "start": 6.41,
+     "end": 8.484
+    },
+    {
+     "text": "But our computer has only one processor.",
+     "start": 8.834,
+     "end": 11.824
+    },
+    {
+     "text": "How can both programs make steady progress without one hogging the machine?",
+     "start": 11.824,
+     "end": 15.954
+    }
+   ]
+  },
+  {
+   "id": "quantum",
+   "start": 17.154,
+   "end": 35.874,
+   "lines": [
+    {
+     "text": "A classic answer is round-robin scheduling.",
+     "start": 17.154,
+     "end": 20.364
+    },
+    {
+     "text": "The operating system gives each process a short fixed turn, called a time quantum.",
+     "start": 20.364,
+     "end": 25.324
+    },
+    {
+     "text": "In our example, the quantum is 2 milliseconds.",
+     "start": 25.674,
+     "end": 29.034
+    },
+    {
+     "text": "Both processes wait in an ordered line called the ready queue.",
+     "start": 29.034,
+     "end": 32.824
+    },
+    {
+     "text": "Process A stands at the front.",
+     "start": 32.824,
+     "end": 34.674
+    }
+   ]
+  },
+  {
+   "id": "run_a",
+   "start": 35.874,
+   "end": 53.894,
+   "lines": [
+    {
+     "text": "Process A moves onto the processor.",
+     "start": 35.874,
+     "end": 38.524
+    },
+    {
+     "text": "It computes for 2 milliseconds.",
+     "start": 38.524,
+     "end": 40.724
+    },
+    {
+     "text": "Its time quantum expires, so the operating system stops it.",
+     "start": 40.724,
+     "end": 44.352
+    },
+    {
+     "text": "This interruption is called preemption.",
+     "start": 44.702,
+     "end": 47.342
+    },
+    {
+     "text": "Process A still has 1 millisecond of work remaining.",
+     "start": 47.342,
+     "end": 50.922
+    },
+    {
+     "text": "It moves back to the end of the line.",
+     "start": 50.922,
+     "end": 52.694
+    }
+   ]
+  },
+  {
+   "id": "run_b",
+   "start": 53.894,
+   "end": 69.36,
+   "lines": [
+    {
+     "text": "Next, the processor switches to Process B.",
+     "start": 53.894,
+     "end": 56.884
+    },
+    {
+     "text": "Saving one process and loading another is called a context switch.",
+     "start": 56.884,
+     "end": 61.524
+    },
+    {
+     "text": "Process B runs for its 2 milliseconds.",
+     "start": 61.524,
+     "end": 63.932
+    },
+    {
+     "text": "That is all it needed, so it finishes and leaves the ready queue for good.",
+     "start": 64.282,
+     "end": 68.16
+    }
+   ]
+  },
+  {
+   "id": "finish_a",
+   "start": 69.36,
+   "end": 85.485,
+   "lines": [
+    {
+     "text": "Process A is back at the front of the line.",
+     "start": 69.36,
+     "end": 72.18
+    },
+    {
+     "text": "It returns to the processor.",
+     "start": 72.18,
+     "end": 74.2
+    },
+    {
+     "text": "It needs only 1 more millisecond, so it finishes before its quantum expires.",
+     "start": 74.2,
+     "end": 78.869
+    },
+    {
+     "text": "Both jobs are complete.",
+     "start": 79.219,
+     "end": 81.059
+    },
+    {
+     "text": "Neither process starved, because each got regular turns.",
+     "start": 81.059,
+     "end": 84.285
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 85.485,
+   "end": 100.069,
+   "lines": [
+    {
+     "text": "Round-robin gives every process an equal turn.",
+     "start": 85.485,
+     "end": 88.925
+    },
+    {
+     "text": "Each job runs for a small time quantum.",
+     "start": 88.925,
+     "end": 91.965
+    },
+    {
+     "text": "If it does not finish, preemption sends it to the back of the ready queue.",
+     "start": 91.965,
+     "end": 95.749
+    },
+    {
+     "text": "Then the next job runs.",
+     "start": 96.099,
+     "end": 97.569
+    }
+   ]
+  }
+ ]
+}

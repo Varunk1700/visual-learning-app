@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "title": "How Round-Robin CPU Scheduling Works",
+ "objective": "Understand how round-robin scheduling shares processor time using a time quantum and preemption.",
+ "level": "University, first operating systems course",
+ "prerequisites": [
+  "Basic concept of a CPU and a process",
+  "Familiarity with queues"
+ ],
+ "source": "Operating System Concepts, Tenth Edition, chapter 5 (CPU Scheduling)",
+ "simplifications": [
+  "Context switch time is zero",
+  "No new processes arrive while running",
+  "Processes do purely CPU work without input or output waits"
+ ],
+ "keywords": [
+  {
+   "term": "process",
+   "meaning": "A program running in memory on the computer."
+  },
+  {
+   "term": "round-robin",
+   "meaning": "A scheduling algorithm that gives each process a fixed turn in circular order."
+  },
+  {
+   "term": "ready queue",
+   "meaning": "A line of processes waiting for their turn on the CPU."
+  },
+  {
+   "term": "time quantum",
+   "meaning": "The small fixed amount of time a process is allowed to run per turn."
+  },
+  {
+   "term": "preemption",
+   "meaning": "Forcibly stopping a running process so another process can use the CPU."
+  },
+  {
+   "term": "context switch",
+   "meaning": "Saving the state of one process and restoring another on the CPU."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "problem",
+   "title": "Sharing the processor",
+   "narration": "Two programs want to run at the same time. Process A needs 3 milliseconds of work. Process B needs 2 milliseconds. But our computer has only one processor. How can both programs make steady progress without one hogging the machine?",
+   "visual": "Rows of big lettered blocks at the front show Block A with number 3 and Block B with number 2. At the top, a step path is empty."
+  },
+  {
+   "id": "quantum",
+   "title": "The time quantum",
+   "narration": "A classic answer is round-robin scheduling. The operating system gives each process a short fixed turn, called a time quantum. In our example, the quantum is 2 milliseconds. Both processes wait in an ordered line called the ready queue. Process A stands at the front.",
+   "visual": "A floating strip of small numbered tiles shows quantum 2. A standing two-column table shows the ready queue, with row A highlighted above row B."
+  },
+  {
+   "id": "run_a",
+   "title": "Process A takes a turn",
+   "narration": "Process A moves onto the processor. It computes for 2 milliseconds. Its time quantum expires, so the operating system stops it. This interruption is called preemption. Process A still has 1 millisecond of work remaining. It moves back to the end of the line.",
+   "visual": "Block A moves forward to run. A single tile showing 2 flies from the strip to Block A, decreasing its number to 1. Big verdict word PREEMPTION appears at the top. Block A flies to the bottom row of the queue table."
+  },
+  {
+   "id": "run_b",
+   "title": "Switching to Process B",
+   "narration": "Next, the processor switches to Process B. Saving one process and loading another is called a context switch. Process B runs for its 2 milliseconds. That is all it needed, so it finishes and leaves the ready queue for good.",
+   "visual": "Big verdict word CONTEXT SWITCH flashes at the top. Row B is highlighted in the table, and Block B moves forward. A single tile showing 2 flies to Block B, reducing its count to 0. Block B turns green and fades out."
+  },
+  {
+   "id": "finish_a",
+   "title": "Finishing the work",
+   "narration": "Process A is back at the front of the line. It returns to the processor. It needs only 1 more millisecond, so it finishes before its quantum expires. Both jobs are complete. Neither process starved, because each got regular turns.",
+   "visual": "Row A is highlighted again. Block A flies back to the front, and its final tile of 1 is spent. Big verdict word COMPLETE appears at the top."
+  },
+  {
+   "id": "recap",
+   "title": "Recap",
+   "narration": "Round-robin gives every process an equal turn. Each job runs for a small time quantum. If it does not finish, preemption sends it to the back of the ready queue. Then the next job runs.",
+   "visual": "A final summary diagram shows three rows of steps: Block A for 2 milliseconds, Block B for 2 milliseconds, and Block A for 1 millisecond."
+  }
+ ],
+ "quiz": {
+  "question": "A system uses round-robin with a time quantum of 4 milliseconds. A process needs only 3 milliseconds of CPU time. What happens?",
+  "options": [
+   {
+    "text": "The process runs for 3 milliseconds, finishes, and releases the CPU early.",
+    "correct": true,
+    "feedback": "Right. If a process finishes before the quantum is up, it leaves immediately, so the next job can run."
+   },
+   {
+    "text": "The process must stay on the CPU idle for the full 4 milliseconds.",
+    "feedback": "No. The CPU does not waste time waiting for an expired quantum once the job has finished."
+   },
+   {
+    "text": "The operating system preempts the process and moves it to the back of the queue.",
+    "feedback": "No. Preemption only happens if the job still has remaining work when the time quantum expires."
+   }
+  ]
+ },
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini), from the topic \"Round-robin CPU scheduling\"",
+  "date": "2026-12-11",
+  "factCheck": "no problems found by the AI examiner",
+  "humanReview": "not yet"
+ }
+}

@@ -24,3 +24,9 @@ test("joined audio has the right length", () => {
   assert.equal(seconds, 0.25);
   assert.equal(wav.length, 44 + 250 * 2);
 });
+
+test("a lone letter A in mid-sentence is read as the letter, not the word a", async () => {
+  const sounds = async (t) => (await phonemize(spoken(t), "en-us")).join(" ");
+  assert.match(await sounds("Process A moves."), /ˈeɪ mˈuːvz/);
+  assert.match(await sounds("A classic answer."), /^ɐ /);
+});

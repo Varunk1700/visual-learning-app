@@ -1,0 +1,729 @@
+{
+ "objects": [
+  {
+   "id": "procs",
+   "type": "blocks",
+   "cells": [
+    "A",
+    "3 ms",
+    "B",
+    "2 ms"
+   ],
+   "split": 1,
+   "colors": [
+    "orange",
+    "white",
+    "blue",
+    "white"
+   ]
+  },
+  {
+   "id": "cpu_a",
+   "type": "blocks",
+   "cells": [
+    "A",
+    "3 ms"
+   ],
+   "colors": [
+    "orange",
+    "white"
+   ]
+  },
+  {
+   "id": "cpu_b",
+   "type": "blocks",
+   "cells": [
+    "B",
+    "2 ms"
+   ],
+   "colors": [
+    "blue",
+    "white"
+   ]
+  },
+  {
+   "id": "cpu_a2",
+   "type": "blocks",
+   "cells": [
+    "A",
+    "1 ms"
+   ],
+   "colors": [
+    "orange",
+    "white"
+   ]
+  },
+  {
+   "id": "quantum",
+   "type": "strip",
+   "cells": [
+    "1 ms",
+    "2 ms"
+   ],
+   "color": "purple",
+   "title": "Time quantum",
+   "subtitle": "2 ms limit"
+  },
+  {
+   "id": "queue",
+   "type": "table",
+   "title": "Ready queue",
+   "columns": [
+    "Job",
+    "Time"
+   ],
+   "rows": [
+    [
+     "A",
+     "3 ms"
+    ],
+    [
+     "B",
+     "2 ms"
+    ],
+    [
+     "",
+     ""
+    ]
+   ],
+   "emptyRows": 1
+  },
+  {
+   "id": "tok_q",
+   "type": "token",
+   "text": "2 ms",
+   "color": "purple"
+  },
+  {
+   "id": "tok_1ms",
+   "type": "token",
+   "text": "1 ms",
+   "color": "orange"
+  },
+  {
+   "id": "tok_0ms_b",
+   "type": "token",
+   "text": "0 ms",
+   "color": "green"
+  },
+  {
+   "id": "tok_0ms_a",
+   "type": "token",
+   "text": "0 ms",
+   "color": "green"
+  },
+  {
+   "id": "recap",
+   "type": "diagram",
+   "rows": [
+    {
+     "label": "Turn 1",
+     "steps": [
+      "Process A",
+      "2 ms",
+      "Preempt"
+     ]
+    },
+    {
+     "label": "Turn 2",
+     "steps": [
+      "Process B",
+      "2 ms",
+      "Complete"
+     ]
+    },
+    {
+     "label": "Turn 3",
+     "steps": [
+      "Process A",
+      "1 ms",
+      "Complete"
+     ]
+    }
+   ]
+  }
+ ],
+ "beats": [
+  {
+   "line": "problem.0",
+   "do": [
+    {
+     "focus": [
+      "procs"
+     ]
+    },
+    {
+     "show": "procs"
+    },
+    {
+     "path": [
+      "Turn 1: A",
+      "Turn 2: B",
+      "Turn 3: A"
+     ],
+     "lit": 0
+    }
+   ]
+  },
+  {
+   "line": "problem.1",
+   "at": 0.1,
+   "do": [
+    {
+     "label": "procs[0-1]",
+     "text": "Process A (3 ms)"
+    },
+    {
+     "highlight": "procs[0]",
+     "colors": [
+      "orange",
+      "orange"
+     ],
+     "seconds": 2
+    }
+   ]
+  },
+  {
+   "line": "problem.2",
+   "at": 0.1,
+   "do": [
+    {
+     "label": "procs[2-3]",
+     "text": "Process B (2 ms)"
+    },
+    {
+     "highlight": "procs[2]",
+     "colors": [
+      "blue",
+      "blue"
+     ],
+     "seconds": 2
+    }
+   ]
+  },
+  {
+   "line": "problem.3",
+   "at": 0.2,
+   "do": [
+    {
+     "verdict": "Only 1 processor"
+    }
+   ]
+  },
+  {
+   "line": "problem.4",
+   "at": 0.3,
+   "do": [
+    {
+     "verdict": null
+    }
+   ]
+  },
+  {
+   "line": "quantum.0",
+   "do": [
+    {
+     "verdict": "Round-Robin"
+    }
+   ]
+  },
+  {
+   "line": "quantum.1",
+   "at": 0.1,
+   "do": [
+    {
+     "hide": "procs"
+    },
+    {
+     "label": "procs[0-1]",
+     "text": null
+    },
+    {
+     "label": "procs[2-3]",
+     "text": null
+    },
+    {
+     "show": "quantum"
+    },
+    {
+     "focus": [
+      "quantum"
+     ]
+    }
+   ]
+  },
+  {
+   "line": "quantum.2",
+   "at": 0.2,
+   "do": [
+    {
+     "highlight": "quantum[1]",
+     "colors": [
+      "purple",
+      "purple"
+     ],
+     "seconds": 2
+    },
+    {
+     "label": "quantum[1]",
+     "text": "2 ms turn"
+    }
+   ]
+  },
+  {
+   "line": "quantum.3",
+   "at": 0.1,
+   "do": [
+    {
+     "label": "quantum[1]",
+     "text": null
+    },
+    {
+     "verdict": null
+    },
+    {
+     "show": "queue"
+    },
+    {
+     "focus": [
+      "quantum",
+      "queue"
+     ]
+    }
+   ]
+  },
+  {
+   "line": "quantum.4",
+   "at": 0.2,
+   "do": [
+    {
+     "highlight": "queue.row[0]",
+     "colors": [
+      "orange",
+      "orange"
+     ],
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "line": "run_a.0",
+   "do": [
+    {
+     "path": [
+      "Turn 1: A",
+      "Turn 2: B",
+      "Turn 3: A"
+     ],
+     "lit": 1
+    },
+    {
+     "show": "cpu_a"
+    },
+    {
+     "focus": [
+      "cpu_a",
+      "quantum",
+      "queue"
+     ]
+    },
+    {
+     "label": "cpu_a",
+     "text": "Running on CPU"
+    }
+   ]
+  },
+  {
+   "line": "run_a.1",
+   "at": 0.15,
+   "do": [
+    {
+     "show": "tok_q",
+     "at": "quantum[1]",
+     "scale": 0.5
+    },
+    {
+     "move": "tok_q",
+     "to": "cpu_a[1]",
+     "arc": 1.2,
+     "seconds": 1.2
+    }
+   ]
+  },
+  {
+   "line": "run_a.2",
+   "at": 0.2,
+   "do": [
+    {
+     "hide": "tok_q"
+    },
+    {
+     "highlight": "cpu_a[1]",
+     "colors": [
+      "purple",
+      "purple"
+     ],
+     "seconds": 2
+    }
+   ]
+  },
+  {
+   "line": "run_a.3",
+   "do": [
+    {
+     "verdict": "Preemption"
+    }
+   ]
+  },
+  {
+   "line": "run_a.4",
+   "at": 0.1,
+   "do": [
+    {
+     "show": "tok_1ms",
+     "at": "wait",
+     "scale": 0.8
+    },
+    {
+     "put": "tok_1ms",
+     "into": "cpu_a[1]",
+     "arc": 1.5
+    }
+   ]
+  },
+  {
+   "line": "run_a.5",
+   "at": 0.2,
+   "do": [
+    {
+     "change": "queue.row[0].left",
+     "value": ""
+    },
+    {
+     "change": "queue.row[0].right",
+     "value": ""
+    },
+    {
+     "change": "queue.row[2].left",
+     "value": "A",
+     "color": "orange"
+    },
+    {
+     "change": "queue.row[2].right",
+     "value": "1 ms",
+     "color": "orange"
+    },
+    {
+     "focus": [
+      "queue",
+      "cpu_a"
+     ]
+    }
+   ]
+  },
+  {
+   "line": "run_b.0",
+   "shift": -0.3,
+   "do": [
+    {
+     "verdict": null
+    }
+   ]
+  },
+  {
+   "line": "run_b.0",
+   "do": [
+    {
+     "highlight": "queue.row[1]",
+     "colors": [
+      "blue",
+      "blue"
+     ],
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "line": "run_b.1",
+   "do": [
+    {
+     "verdict": "Context switch"
+    }
+   ]
+  },
+  {
+   "line": "run_b.2",
+   "do": [
+    {
+     "hide": "cpu_a"
+    },
+    {
+     "label": "cpu_a",
+     "text": null
+    },
+    {
+     "path": [
+      "Turn 1: A",
+      "Turn 2: B",
+      "Turn 3: A"
+     ],
+     "lit": 2
+    },
+    {
+     "show": "cpu_b"
+    },
+    {
+     "focus": [
+      "cpu_b",
+      "queue"
+     ]
+    },
+    {
+     "label": "cpu_b",
+     "text": "Running on CPU"
+    }
+   ]
+  },
+  {
+   "line": "run_b.2",
+   "at": 0.45,
+   "do": [
+    {
+     "highlight": "cpu_b[1]",
+     "colors": [
+      "blue",
+      "blue"
+     ],
+     "seconds": 2
+    }
+   ]
+  },
+  {
+   "line": "run_b.3",
+   "at": 0.2,
+   "do": [
+    {
+     "show": "tok_0ms_b",
+     "at": "wait",
+     "scale": 0.8
+    },
+    {
+     "put": "tok_0ms_b",
+     "into": "cpu_b[1]",
+     "arc": 1.5
+    },
+    {
+     "paint": "cpu_b[0]",
+     "color": "green"
+    },
+    {
+     "paint": "cpu_b[1]",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "line": "run_b.3",
+   "at": 0.65,
+   "do": [
+    {
+     "change": "queue.row[1].left",
+     "value": ""
+    },
+    {
+     "change": "queue.row[1].right",
+     "value": ""
+    },
+    {
+     "verdict": "Process B finished"
+    }
+   ]
+  },
+  {
+   "line": "finish_a.0",
+   "shift": -0.3,
+   "do": [
+    {
+     "verdict": null
+    }
+   ]
+  },
+  {
+   "line": "finish_a.0",
+   "do": [
+    {
+     "highlight": "queue.row[2]",
+     "colors": [
+      "orange",
+      "orange"
+     ],
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "line": "finish_a.1",
+   "do": [
+    {
+     "hide": "cpu_b"
+    },
+    {
+     "label": "cpu_b",
+     "text": null
+    },
+    {
+     "path": [
+      "Turn 1: A",
+      "Turn 2: B",
+      "Turn 3: A"
+     ],
+     "lit": 3
+    },
+    {
+     "show": "cpu_a2"
+    },
+    {
+     "focus": [
+      "cpu_a2",
+      "queue"
+     ]
+    },
+    {
+     "label": "cpu_a2",
+     "text": "Running on CPU"
+    },
+    {
+     "change": "queue.row[2].left",
+     "value": ""
+    },
+    {
+     "change": "queue.row[2].right",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "line": "finish_a.2",
+   "at": 0.2,
+   "do": [
+    {
+     "show": "tok_0ms_a",
+     "at": "wait",
+     "scale": 0.8
+    },
+    {
+     "put": "tok_0ms_a",
+     "into": "cpu_a2[1]",
+     "arc": 1.5
+    },
+    {
+     "paint": "cpu_a2[0]",
+     "color": "green"
+    },
+    {
+     "paint": "cpu_a2[1]",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "line": "finish_a.3",
+   "do": [
+    {
+     "verdict": "Both jobs complete"
+    }
+   ]
+  },
+  {
+   "line": "finish_a.4",
+   "at": 0.25,
+   "do": [
+    {
+     "highlight": "cpu_a2[0]",
+     "colors": [
+      "green",
+      "green"
+     ],
+     "seconds": 2.5
+    }
+   ]
+  },
+  {
+   "line": "recap.0",
+   "shift": -0.5,
+   "do": [
+    {
+     "verdict": null
+    },
+    {
+     "path": null
+    },
+    {
+     "label": "cpu_a2",
+     "text": null
+    }
+   ]
+  },
+  {
+   "line": "recap.0",
+   "do": [
+    {
+     "focus": [
+      "recap"
+     ]
+    },
+    {
+     "show": "recap.row[0].step[0]"
+    }
+   ]
+  },
+  {
+   "line": "recap.1",
+   "at": 0.2,
+   "do": [
+    {
+     "show": "recap.row[0].step[1]"
+    }
+   ]
+  },
+  {
+   "line": "recap.2",
+   "at": 0.2,
+   "do": [
+    {
+     "show": "recap.row[0].step[2]"
+    }
+   ]
+  },
+  {
+   "line": "recap.3",
+   "at": 0.1,
+   "do": [
+    {
+     "show": "recap.row[1].step[0]"
+    },
+    {
+     "show": "recap.row[1].step[1]"
+    },
+    {
+     "show": "recap.row[1].step[2]"
+    }
+   ]
+  },
+  {
+   "line": "recap.3",
+   "at": 0.55,
+   "do": [
+    {
+     "show": "recap.row[2].step[0]"
+    },
+    {
+     "show": "recap.row[2].step[1]"
+    },
+    {
+     "show": "recap.row[2].step[2]"
+    }
+   ]
+  }
+ ]
+}

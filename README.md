@@ -42,6 +42,22 @@ npm run stills -- 12,40,80   # contact sheet of chosen moments, for checking
 
 Every script takes `--lesson <id>` for a lesson in `lessons/` other than `tlb-miss`. Open `src/index.html?lesson=tlb-miss` through any local web server to scrub a lesson in the browser.
 
+## Writing a new lesson with AI
+
+```
+npm run generate -- --topic "Round-robin CPU scheduling"
+```
+
+This uses Google's Gemini on the free tier, with no billing, so it costs nothing. Get a key at Google AI Studio and store it as the environment variable `GEMINI_API_KEY` on your own machine. Never put it in a file in this repo. Free-tier requests may be used by Google to improve its products, so send topics only, never private notes.
+
+The generator works in three checked steps, and nothing the model writes is ever run as code:
+
+1. **Script.** Gemini writes `lesson.json`. `src/lessoncheck.mjs` enforces the house rules: short sentences, every keyword actually spoken, one correct quiz answer, a recap at the end, and no symbols the voice can't read. Any problems go back to Gemini to fix.
+2. **Fact check.** A second Gemini call reviews the lesson as a strict examiner. Errors go back to fix, and anything it still flags is saved in the lesson for a person to judge.
+3. **Storyboard.** Gemini writes `storyboard.json` from [the format guide](docs/storyboard.md). The storyboard checker rejects anything outside the format, with messages that go straight back to Gemini.
+
+Each run saves `generation-log.json`, recording the model, time and tokens. A generated lesson is marked `humanReview: "not yet"` until a person has read it.
+
 ## The iPhone app without a Mac
 
 1. Pushing to `main` runs `.github/workflows/ios.yml` on GitHub's free macOS machines. XcodeGen makes the Xcode project from `ios/project.yml`, and the app is built unsigned.

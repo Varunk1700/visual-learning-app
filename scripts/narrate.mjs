@@ -15,7 +15,8 @@ if (!/^[a-z0-9-]+$/.test(LESSON)) throw new Error("Bad lesson id");
 const VOICE = "af_heart", SPEED = 0.95;
 const LEAD_IN = 0.7, BETWEEN_CHUNKS = 0.35;
 // Extra quiet after a scene, so the picture can finish and the idea can land.
-const AFTER = { question: 0.8, split: 0.9, hit: 1.6, miss: 2.2, fault: 2.6, recap: 2.5 };
+// Lessons may list their own pauses in lesson.pauses; otherwise 1.2 s, and 2.5 s at the end.
+const AFTER = (scene, i, all) => lesson.pauses?.[scene.id] ?? (i === all.length - 1 ? 2.5 : 1.2);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "lessons", LESSON);
@@ -52,7 +53,7 @@ for (const scene of lesson.scenes) {
     t += length;
     if (n < parts.length - 1) silence(BETWEEN_CHUNKS);
   }
-  silence(AFTER[scene.id]);
+  silence(AFTER(scene, lesson.scenes.indexOf(scene), lesson.scenes));
   scenes.push({ id: scene.id, start, end: t, lines });
 }
 const round = (_, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v);

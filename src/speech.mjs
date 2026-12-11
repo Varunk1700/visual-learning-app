@@ -1,10 +1,13 @@
 // Turns a script into text a voice model reads well, and joins the results.
 
-// The commas matter: without them the letter A is read as the word "a", as in
+// A code spelled out, such as "2 A 7 C", is read one character at a time. The
+// commas matter: without them the letter A is read as the word "a", as in
 // "a dog". TLB is already read letter by letter. Captions keep normal spelling.
+// A capital A in mid-sentence ("Process A runs") is the letter too: the word
+// "a" would be lowercase there. "Eigh" is read as the letter, with no pause.
 export const spoken = (text) => text
-  .replace(/\b2 A 7 C\b/g, "two, A, seven, C")
-  .replace(/\bA 7 C\b/g, "A, seven, C");
+  .replace(/\b[0-9A-Z](?: [0-9A-Z]\b)+/g, (code) => code.split(" ").join(", "))
+  .replace(/(?<=[a-z] )A\b(?!')/g, "Eigh");
 
 // Groups sentences into chunks of about 100 to 200 characters: very short or
 // very long pieces are where the model sounds least natural.
