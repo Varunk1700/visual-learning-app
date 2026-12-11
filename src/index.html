@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>A TLB miss is not a page fault</title>
+<style>
+  html, body { margin: 0; overflow: hidden; background: #dbe2ea; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Bahnschrift, "Segoe UI", sans-serif; color: #18202e; }
+  canvas { position: absolute; inset: 0; }
+  .label { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 36px; font-weight: 600; text-align: center; line-height: 1.15; }
+  .label small { display: block; font-size: 25px; font-weight: 400; }
+  .label.small { font-size: 26px; }
+  .label.light { color: #e9eef5; }
+  .label.side { font-size: 44px; }
+  #path { position: absolute; top: 44px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 30px; font-weight: 600; }
+  #path span { padding: 9px 24px 11px; border-radius: 10px; background: #c9d2dd; color: #566379; }
+  #path i { width: 34px; height: 4px; border-radius: 2px; background: #b3bfcd; }
+  #verdict { position: absolute; top: 118px; left: 0; right: 0; text-align: center; font-size: 48px; font-weight: 700; }
+  #fade { position: absolute; inset: 0; background: #dbe2ea; }
+  #caption { position: absolute; left: 210px; right: 210px; bottom: 46px; text-align: center; font-size: 44px; font-weight: 400; line-height: 1.22; text-wrap: balance; }
+  #caption b { font-weight: 700; }
+</style>
+<div id="stage">
+  <div id="path"><span>TLB</span><i></i><span>Page table</span><i></i><span>Disk</span></div>
+  <div id="verdict"></div>
+  <div id="fade"></div>
+  <div id="caption"></div>
+</div>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module" src="/src/scene.mjs"></script>
+</html>

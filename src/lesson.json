@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "A TLB miss is not a page fault",
+  "objective": "Tell a TLB hit, a TLB miss and a page fault apart, and say what happens in each.",
+  "level": "University, first operating systems course",
+  "prerequisites": ["Hexadecimal digits", "Programs use memory addresses"],
+  "source": "Operating Systems: Three Easy Pieces, chapters 18, 19 and 21",
+  "simplifications": [
+    "16-bit addresses and 4 KB pages",
+    "The processor, not the operating system, handles TLB misses",
+    "There is always a free memory frame and a free TLB slot",
+    "Every address is one the program is allowed to use"
+  ],
+  "keywords": [
+    { "term": "virtual address", "meaning": "The address a program uses. It is not the real place in memory." },
+    { "term": "physical address", "meaning": "The real place in memory." },
+    { "term": "page", "meaning": "A fixed-size block of a program's memory." },
+    { "term": "frame", "meaning": "A block of real memory, the same size as a page." },
+    { "term": "page number", "meaning": "The part of the address that says which page." },
+    { "term": "offset", "meaning": "How far into the page to look. It never changes." },
+    { "term": "TLB", "meaning": "Translation lookaside buffer: a small, fast list of known page-to-frame answers." },
+    { "term": "TLB hit", "meaning": "The answer is in the TLB." },
+    { "term": "TLB miss", "meaning": "The answer is not in the TLB, so check the page table." },
+    { "term": "page table", "meaning": "The full list of where each page is." },
+    { "term": "page fault", "meaning": "The page is not in memory, so the operating system gets it from the disk." },
+    { "term": "operating system", "meaning": "The software that manages memory and handles page faults." },
+    { "term": "disk", "meaning": "Large, slow storage for pages that are not in memory." }
+  ],
+  "scenes": [
+    { "id": "question", "title": "The question", "start": 0, "end": 13,
+      "narration": "A program wants the data at address 2 A 7 C. But this is a virtual address, not the real place in memory. So how does the computer find the real one?",
+      "visual": "Four white blocks, 2 A 7 C, land on the floor. Label: Virtual address." },
+    { "id": "split", "title": "Page and offset", "start": 13, "end": 31,
+      "narration": "A program's memory is cut into equal blocks, called pages. Real memory is cut into blocks of the same size, called frames. Here, 2 is the page number. A 7 C is the offset: how far into the page to look.",
+      "visual": "A row of orange pages and a row of green frames appear briefly behind the address. Then the 2 slides left and turns orange. A 7 C turns blue and stays in place from now on." },
+    { "id": "hit", "title": "TLB hit", "start": 31, "end": 56,
+      "narration": "So, which frame holds page 2? First, the computer checks the TLB. Think of it as a short list of answers it already knows. Page 2 is in frame 5. So the 2 becomes a 5, and the offset stays the same. Now we have the physical address: the real place in memory. This is a TLB hit.",
+      "visual": "As in the test clip: the TLB rack slides in with its full name, translation lookaside buffer. All rows are checked at once, row 2 lights up, and the green 5 takes the place of the 2. Path marker: TLB." },
+    { "id": "miss", "title": "TLB miss", "start": 56, "end": 78,
+      "narration": "Next, page 8. It's not in the TLB. This is a TLB miss, but it's not an error. The computer just checks the full list, called the page table. It says page 8 is in frame 6. That answer is saved in the TLB, the computer tries again, and now it's a hit.",
+      "visual": "No row lights up. The camera moves right to a wider page table standing in a Memory area. Row 8 lights up, a copy fills an empty TLB slot, and the second check hits. Result: 6 A 7 C. Path marker: TLB, page table." },
+    { "id": "fault", "title": "Page fault", "start": 78, "end": 105,
+      "narration": "Now, page E. It's not in the TLB, so we check the page table. But this time, the page isn't in memory at all. It's still on the disk. This is a page fault. The operating system copies the page from the disk into an empty frame, and updates the page table. Then the program tries again, and this time it works.",
+      "visual": "Row E of the page table shows 'on disk' instead of a frame. The camera moves on to the Disk. The page block travels slowly from Disk into free frame D in Memory, row E changes to D, then the access runs again and ends at D A 7 C. Path marker: TLB, page table, disk." },
+    { "id": "recap", "title": "Recap", "start": 105, "end": 114,
+      "narration": "So remember. TLB miss? Check the page table. Page fault? Get the page from the disk.",
+      "visual": "All three paths side by side, short to long: TLB, then TLB and page table, then TLB, page table and disk." }
+  ],
+  "quiz": {
+    "question": "Page 5 is not in the TLB. The page table says it is in frame 9. What happens?",
+    "options": [
+      { "text": "A page fault: the page is loaded from disk", "feedback": "Not this time. The page table says the page is already in memory." },
+      { "text": "A TLB miss: the processor uses the page table", "correct": true, "feedback": "Right. The page is in memory, so the disk isn't needed." },
+      { "text": "The program crashes", "feedback": "No. A TLB miss is normal and the program carries on." }
+    ]
+  }
+}

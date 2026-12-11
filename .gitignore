@@ -1,0 +1,9 @@
+node_modules/
+out/
+.env
+models/
+audio/
+ios/build/
+ios/Payload/
+ios/*.xcodeproj/
+*.ipa

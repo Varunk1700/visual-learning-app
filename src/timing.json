@@ -1,0 +1,208 @@
+{
+ "voice": "af_heart",
+ "duration": 99.887,
+ "scenes": [
+  {
+   "id": "question",
+   "start": 0,
+   "end": 12.053,
+   "lines": [
+    {
+     "text": "A program wants the data at address 2 A 7 C.",
+     "start": 0.7,
+     "end": 4.96
+    },
+    {
+     "text": "But this is a virtual address, not the real place in memory.",
+     "start": 4.96,
+     "end": 8.91
+    },
+    {
+     "text": "So how does the computer find the real one?",
+     "start": 8.91,
+     "end": 11.253
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "start": 12.053,
+   "end": 27.33,
+   "lines": [
+    {
+     "text": "A program's memory is cut into equal blocks, called pages.",
+     "start": 12.053,
+     "end": 16.453
+    },
+    {
+     "text": "Real memory is cut into blocks of the same size, called frames.",
+     "start": 16.453,
+     "end": 20.332
+    },
+    {
+     "text": "Here, 2 is the page number.",
+     "start": 20.682,
+     "end": 22.752
+    },
+    {
+     "text": "A 7 C is the offset: how far into the page to look.",
+     "start": 22.752,
+     "end": 26.43
+    }
+   ]
+  },
+  {
+   "id": "hit",
+   "start": 27.33,
+   "end": 48.877,
+   "lines": [
+    {
+     "text": "So, which frame holds page 2?",
+     "start": 27.33,
+     "end": 29.69
+    },
+    {
+     "text": "First, the computer checks the TLB.",
+     "start": 29.69,
+     "end": 32.71
+    },
+    {
+     "text": "Think of it as a short list of answers it already knows.",
+     "start": 32.71,
+     "end": 35.628
+    },
+    {
+     "text": "Page 2 is in frame 5.",
+     "start": 35.978,
+     "end": 38.248
+    },
+    {
+     "text": "So the 2 becomes a 5, and the offset stays the same.",
+     "start": 38.248,
+     "end": 42.138
+    },
+    {
+     "text": "Now we have the physical address: the real place in memory.",
+     "start": 42.138,
+     "end": 45.394
+    },
+    {
+     "text": "This is a TLB hit.",
+     "start": 45.744,
+     "end": 47.277
+    }
+   ]
+  },
+  {
+   "id": "miss",
+   "start": 48.877,
+   "end": 68.779,
+   "lines": [
+    {
+     "text": "Next, page 8.",
+     "start": 48.877,
+     "end": 50.357
+    },
+    {
+     "text": "It's not in the TLB.",
+     "start": 50.357,
+     "end": 52.117
+    },
+    {
+     "text": "This is a TLB miss, but it's not an error.",
+     "start": 52.117,
+     "end": 55.257
+    },
+    {
+     "text": "The computer just checks the full list, called the page table.",
+     "start": 55.257,
+     "end": 58.423
+    },
+    {
+     "text": "It says page 8 is in frame 6.",
+     "start": 58.773,
+     "end": 61.503
+    },
+    {
+     "text": "That answer is saved in the TLB, the computer tries again, and now it's a hit.",
+     "start": 61.503,
+     "end": 66.579
+    }
+   ]
+  },
+  {
+   "id": "fault",
+   "start": 68.779,
+   "end": 91.54,
+   "lines": [
+    {
+     "text": "Now, page E.",
+     "start": 68.779,
+     "end": 70.299
+    },
+    {
+     "text": "It's not in the TLB, so we check the page table.",
+     "start": 70.299,
+     "end": 73.479
+    },
+    {
+     "text": "But this time, the page isn't in memory at all.",
+     "start": 73.479,
+     "end": 76.489
+    },
+    {
+     "text": "It's still on the disk.",
+     "start": 76.489,
+     "end": 77.649
+    },
+    {
+     "text": "This is a page fault.",
+     "start": 77.999,
+     "end": 79.809
+    },
+    {
+     "text": "The operating system copies the page from the disk into an empty frame, and updates the page table.",
+     "start": 79.809,
+     "end": 85.659
+    },
+    {
+     "text": "Then the program tries again, and this time it works.",
+     "start": 86.009,
+     "end": 88.94
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 91.54,
+   "end": 99.887,
+   "lines": [
+    {
+     "text": "So remember.",
+     "start": 91.54,
+     "end": 92.61
+    },
+    {
+     "text": "TLB miss?",
+     "start": 92.61,
+     "end": 93.59
+    },
+    {
+     "text": "Check the page table.",
+     "start": 93.59,
+     "end": 94.95
+    },
+    {
+     "text": "Page fault?",
+     "start": 94.95,
+     "end": 96.05
+    },
+    {
+     "text": "Get the page from the disk.",
+     "start": 96.05,
+     "end": 97.387
+    }
+   ]
+  }
+ ]
+}

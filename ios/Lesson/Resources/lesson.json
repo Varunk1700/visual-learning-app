@@ -1,0 +1,297 @@
+{
+ "title": "A TLB miss is not a page fault",
+ "objective": "Tell a TLB hit, a TLB miss and a page fault apart, and say what happens in each.",
+ "source": "Operating Systems: Three Easy Pieces, chapters 18, 19 and 21",
+ "voice": "Kokoro-82M, voice af_heart",
+ "duration": 99.887,
+ "simplifications": [
+  "16-bit addresses and 4 KB pages",
+  "The processor, not the operating system, handles TLB misses",
+  "There is always a free memory frame and a free TLB slot",
+  "Every address is one the program is allowed to use"
+ ],
+ "keywords": [
+  {
+   "term": "virtual address",
+   "meaning": "The address a program uses. It is not the real place in memory."
+  },
+  {
+   "term": "physical address",
+   "meaning": "The real place in memory."
+  },
+  {
+   "term": "page",
+   "meaning": "A fixed-size block of a program's memory."
+  },
+  {
+   "term": "frame",
+   "meaning": "A block of real memory, the same size as a page."
+  },
+  {
+   "term": "page number",
+   "meaning": "The part of the address that says which page."
+  },
+  {
+   "term": "offset",
+   "meaning": "How far into the page to look. It never changes."
+  },
+  {
+   "term": "TLB",
+   "meaning": "Translation lookaside buffer: a small, fast list of known page-to-frame answers."
+  },
+  {
+   "term": "TLB hit",
+   "meaning": "The answer is in the TLB."
+  },
+  {
+   "term": "TLB miss",
+   "meaning": "The answer is not in the TLB, so check the page table."
+  },
+  {
+   "term": "page table",
+   "meaning": "The full list of where each page is."
+  },
+  {
+   "term": "page fault",
+   "meaning": "The page is not in memory, so the operating system gets it from the disk."
+  },
+  {
+   "term": "operating system",
+   "meaning": "The software that manages memory and handles page faults."
+  },
+  {
+   "term": "disk",
+   "meaning": "Large, slow storage for pages that are not in memory."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "question",
+   "title": "The question",
+   "start": 0,
+   "end": 12.053,
+   "lines": [
+    {
+     "text": "A program wants the data at address 2 A 7 C.",
+     "start": 0.7,
+     "end": 4.96
+    },
+    {
+     "text": "But this is a virtual address, not the real place in memory.",
+     "start": 4.96,
+     "end": 8.91
+    },
+    {
+     "text": "So how does the computer find the real one?",
+     "start": 8.91,
+     "end": 11.253
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "title": "Page and offset",
+   "start": 12.053,
+   "end": 27.33,
+   "lines": [
+    {
+     "text": "A program's memory is cut into equal blocks, called pages.",
+     "start": 12.053,
+     "end": 16.453
+    },
+    {
+     "text": "Real memory is cut into blocks of the same size, called frames.",
+     "start": 16.453,
+     "end": 20.332
+    },
+    {
+     "text": "Here, 2 is the page number.",
+     "start": 20.682,
+     "end": 22.752
+    },
+    {
+     "text": "A 7 C is the offset: how far into the page to look.",
+     "start": 22.752,
+     "end": 26.43
+    }
+   ]
+  },
+  {
+   "id": "hit",
+   "title": "TLB hit",
+   "start": 27.33,
+   "end": 48.877,
+   "lines": [
+    {
+     "text": "So, which frame holds page 2?",
+     "start": 27.33,
+     "end": 29.69
+    },
+    {
+     "text": "First, the computer checks the TLB.",
+     "start": 29.69,
+     "end": 32.71
+    },
+    {
+     "text": "Think of it as a short list of answers it already knows.",
+     "start": 32.71,
+     "end": 35.628
+    },
+    {
+     "text": "Page 2 is in frame 5.",
+     "start": 35.978,
+     "end": 38.248
+    },
+    {
+     "text": "So the 2 becomes a 5, and the offset stays the same.",
+     "start": 38.248,
+     "end": 42.138
+    },
+    {
+     "text": "Now we have the physical address: the real place in memory.",
+     "start": 42.138,
+     "end": 45.394
+    },
+    {
+     "text": "This is a TLB hit.",
+     "start": 45.744,
+     "end": 47.277
+    }
+   ]
+  },
+  {
+   "id": "miss",
+   "title": "TLB miss",
+   "start": 48.877,
+   "end": 68.779,
+   "lines": [
+    {
+     "text": "Next, page 8.",
+     "start": 48.877,
+     "end": 50.357
+    },
+    {
+     "text": "It's not in the TLB.",
+     "start": 50.357,
+     "end": 52.117
+    },
+    {
+     "text": "This is a TLB miss, but it's not an error.",
+     "start": 52.117,
+     "end": 55.257
+    },
+    {
+     "text": "The computer just checks the full list, called the page table.",
+     "start": 55.257,
+     "end": 58.423
+    },
+    {
+     "text": "It says page 8 is in frame 6.",
+     "start": 58.773,
+     "end": 61.503
+    },
+    {
+     "text": "That answer is saved in the TLB, the computer tries again, and now it's a hit.",
+     "start": 61.503,
+     "end": 66.579
+    }
+   ]
+  },
+  {
+   "id": "fault",
+   "title": "Page fault",
+   "start": 68.779,
+   "end": 91.54,
+   "lines": [
+    {
+     "text": "Now, page E.",
+     "start": 68.779,
+     "end": 70.299
+    },
+    {
+     "text": "It's not in the TLB, so we check the page table.",
+     "start": 70.299,
+     "end": 73.479
+    },
+    {
+     "text": "But this time, the page isn't in memory at all.",
+     "start": 73.479,
+     "end": 76.489
+    },
+    {
+     "text": "It's still on the disk.",
+     "start": 76.489,
+     "end": 77.649
+    },
+    {
+     "text": "This is a page fault.",
+     "start": 77.999,
+     "end": 79.809
+    },
+    {
+     "text": "The operating system copies the page from the disk into an empty frame, and updates the page table.",
+     "start": 79.809,
+     "end": 85.659
+    },
+    {
+     "text": "Then the program tries again, and this time it works.",
+     "start": 86.009,
+     "end": 88.94
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "title": "Recap",
+   "start": 91.54,
+   "end": 99.887,
+   "lines": [
+    {
+     "text": "So remember.",
+     "start": 91.54,
+     "end": 92.61
+    },
+    {
+     "text": "TLB miss?",
+     "start": 92.61,
+     "end": 93.59
+    },
+    {
+     "text": "Check the page table.",
+     "start": 93.59,
+     "end": 94.95
+    },
+    {
+     "text": "Page fault?",
+     "start": 94.95,
+     "end": 96.05
+    },
+    {
+     "text": "Get the page from the disk.",
+     "start": 96.05,
+     "end": 97.387
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "question": "Page 5 is not in the TLB. The page table says it is in frame 9. What happens?",
+  "options": [
+   {
+    "text": "A page fault: the page is loaded from disk",
+    "correct": false,
+    "feedback": "Not this time. The page table says the page is already in memory."
+   },
+   {
+    "text": "A TLB miss: the processor uses the page table",
+    "correct": true,
+    "feedback": "Right. The page is in memory, so the disk isn't needed."
+   },
+   {
+    "text": "The program crashes",
+    "correct": false,
+    "feedback": "No. A TLB miss is normal and the program carries on."
+   }
+  ]
+ }
+}

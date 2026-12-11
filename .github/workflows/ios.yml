@@ -1,0 +1,52 @@
+# Builds the iPhone app on GitHub's free Mac machines (free for public repos),
+# because this project is made on Windows. The result is an unsigned .ipa,
+# which Sideloadly signs with your own free Apple ID when it installs it.
+name: Build iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show the Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Make the Xcode project from project.yml
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build without signing
+        working-directory: ios
+        run: |
+          xcodebuild -project VisualLearning.xcodeproj -scheme VisualLearning \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package as .ipa
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VisualLearning.app Payload/
+          zip -qry VisualLearning.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VisualLearning-ipa
+          path: ios/VisualLearning.ipa
+          retention-days: 14
