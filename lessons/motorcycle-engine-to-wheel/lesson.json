@@ -1,0 +1,147 @@
+{
+ "title": "How a Motorcycle Engine Drives the Wheel",
+ "objective": "Explain how a motorcycle engine converts combustion push into rotation and uses gears and sprockets to trade speed for rear-wheel torque.",
+ "level": "Class 11",
+ "source": "NCERT Class 11 Physics, Part 1, Chapter 7: Systems of Particles and Rotational Motion (torque, angular velocity, and power in rotation).",
+ "simplifications": [
+  "Frictional energy losses in the gearbox bearings and drive chain are ignored.",
+  "Most motorcycles also have a primary reduction gear between crankshaft and clutch.",
+  "Multiple gearbox speed ratios are simplified to a single first-gear example.",
+  "Clutch slip during smooth take-offs is omitted for simplicity."
+ ],
+ "keywords": [
+  {
+   "term": "piston",
+   "meaning": "A cylindrical part that slides up and down inside the engine cylinder."
+  },
+  {
+   "term": "connecting rod",
+   "meaning": "A rigid metal arm linking the piston to the spinning crankshaft."
+  },
+  {
+   "term": "crankshaft",
+   "meaning": "The main engine shaft that turns back-and-forth pushes into rotation."
+  },
+  {
+   "term": "torque",
+   "meaning": "A twisting force that causes an object to rotate around an axis."
+  },
+  {
+   "term": "gearbox",
+   "meaning": "A set of toothed wheels that changes speed and torque between shafts."
+  },
+  {
+   "term": "gear ratio",
+   "meaning": "The number of driven gear teeth divided by the driving gear teeth."
+  },
+  {
+   "term": "angular velocity",
+   "meaning": "How fast an object spins, measured by the angle turned per second."
+  },
+  {
+   "term": "clutch",
+   "meaning": "A mechanism that connects or disconnects the engine from the gearbox."
+  },
+  {
+   "term": "sprocket",
+   "meaning": "A toothed wheel whose teeth fit into the links of a drive chain."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The Engine Speed Paradox",
+   "narration": "A motorcycle engine spins at six thousand revolutions per minute, yet the wheel turns far slower. Bolted straight together, every red light would stall the engine. How does fast spin become usable wheel power?",
+   "visual": "Bold title screen contrasting 6,000 RPM at the engine with 500 RPM at the rear wheel, asking why they cannot bolt directly together."
+  },
+  {
+   "id": "basics",
+   "title": "From Push to Spin",
+   "narration": "Everything starts inside the engine cylinder during the power stroke. Burning fuel pushes a sliding metal cylinder called a piston straight down. A stiff arm called the connecting rod transfers that push downward. Because it attaches to one side, it turns the main shaft, the crankshaft.",
+   "visual": "Cut-away four-stroke engine running on the power stroke, highlighting the cylinder, downward-moving piston, connecting rod, and spinning crankshaft."
+  },
+  {
+   "id": "torque_problem",
+   "title": "Speed Versus Twisting Force",
+   "narration": "The crankshaft spins fast, but speed alone cannot launch a heavy bike. Starting from rest demands strong torque, the twisting force that starts rotation. Power equals twisting force times spin speed, so a fast engine delivers modest torque. Stopping the wheel would also choke the engine without a disconnect.",
+   "visual": "Side-by-side comparison of the engine crankshaft (high speed, modest torque, stalls if stopped) versus the rear wheel at start (low speed, huge torque needed, must stop independently)."
+  },
+  {
+   "id": "gearbox",
+   "title": "Gearbox Reduction",
+   "narration": "To build torque, the engine drives a gearbox of interlocking toothed wheels. Inside, a small gear with fifteen teeth drives a larger gear with forty-five teeth. The larger gear turns at one third the angular velocity, the rate of spin. With a wider radius, the larger gear delivers three times the torque.",
+   "visual": "Two meshed gears turning: a 15-tooth input gear spinning at 6,000 RPM driving a 45-tooth output gear turning three times slower."
+  },
+  {
+   "id": "ratio_math",
+   "title": "Calculating Torque Gain",
+   "narration": "We measure this trade-off with the gear ratio, driven teeth divided by driving teeth. Dividing forty-five teeth by fifteen teeth gives a gear ratio of three. Multiplying input torque by this gear ratio produces a larger output torque. Forty newton meters of input torque triples to one hundred twenty.",
+   "visual": "Formula showing output torque equals input torque times driven teeth over driving teeth, followed by a worked calculation turning 40 N·m into 120 N·m."
+  },
+  {
+   "id": "final_drive",
+   "title": "From Gearbox to Rear Wheel",
+   "narration": "A clutch sits between the engine and gearbox to disconnect power at stops. From the gearbox, rotation turns a small toothed wheel called the front sprocket. A steel chain pulls a larger rear sprocket bolted to the rear wheel. This second reduction drops wheel speed to five hundred revolutions per minute with huge force.",
+   "visual": "Side-view motorcycle running with parts highlighted in sequence: engine, clutch, gearbox, front sprocket, steel chain, rear sprocket, and rear wheel."
+  },
+  {
+   "id": "recap",
+   "title": "The Power Trade-Off",
+   "narration": "Riding a motorcycle means reshaping fast motion into strong twisting force. The engine produces rapid spin, and the clutch lets you engage it smoothly. Then the gearbox and chain sprockets step speed down so torque steps up.",
+   "visual": "Three concise summary points appearing one by one, tying together combustion spin, clutch control, and speed-for-torque gear reduction."
+  }
+ ],
+ "quiz": {
+  "question": "A motorcycle engine delivers 30 N·m of torque into a gear ratio of 4 (driven teeth / driving teeth). Neglecting friction, what is the output torque?",
+  "options": [
+   {
+    "text": "120 N·m, because reducing spin speed by 4 multiplies torque by 4",
+    "correct": true,
+    "feedback": "Correct! Since power equals torque times angular velocity, cutting speed to a fourth multiplies torque by four."
+   },
+   {
+    "text": "7.5 N·m, because the larger gear shares the torque across more teeth",
+    "correct": false,
+    "feedback": "Incorrect. The larger gear radius provides greater leverage, so torque multiplies by the gear ratio instead of dividing."
+   },
+   {
+    "text": "30 N·m, because gears only change speed while torque stays constant",
+    "correct": false,
+    "feedback": "Incorrect. Gears trade angular velocity for torque; when speed drops, twisting force must rise to conserve power."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"How a motorcycle engine drives the rear wheel\" at level Class 11, examined by gemini-4-hydrogen, in 3 call(s)",
+  "date": "2026-12-12",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "scenes[4] (ratio_math), cue 3",
+     "problem": "Cue 3 focuses on the symbol tau_out (Output torque) while the narration says 'This cuts angular velocity, the rate of spin, down to one third.' Since angular velocity is absent from the equation, highlighting tau_out falsely links the output torque symbol to angular velocity.",
+     "fix": "Either include the speed relation (omega_out = omega_in * N_in / N_out) in the equation scene and focus on omega_out in cue 3, or keep the angular velocity drop in the gearbox scene and use cue 3 in ratio_math to focus on tau_out while explaining how the gear ratio multiplies input torque."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "scenes[4] (ratio_math), cue 2",
+     "problem": "Cue 2 narrates the numerical division ('Dividing forty-five teeth by fifteen teeth gives a gear ratio of three'), but the example values (45 and 15) are not shown until cue 4.",
+     "fix": "Reveal the example values for N_out (45) and N_in (15) in cue 2 when the narration states those numbers, and reveal/focus the final calculation (40 * 45 / 15 = 120 N·m) in cue 4."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "scenes[5] (final_drive), labels and narration",
+     "problem": "The storyboard labels the gearbox with 'Cuts speed to 2000 rpm' and the rear sprocket as 'Rear sprocket (4:1)', but the narration never mentions 2000 rpm or 4:1, and 4:1 is the ratio of the front-to-rear sprocket pair rather than the rear sprocket alone.",
+     "fix": "Label the chain-sprocket reduction as 'Chain drive (4:1)' (or show front/rear tooth counts like 15T to 60T) and mention in the narration that the sprockets provide a 4:1 reduction from 2,000 RPM down to 500 RPM."
+    }
+   ],
+   "levelFit": 8,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

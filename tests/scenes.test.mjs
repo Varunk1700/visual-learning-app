@@ -71,3 +71,22 @@ test("kinds keep their limits", () => {
   sceneOf(b, "hook").kind = "hologram";
   assert.match(problems(b).join("\n"), /kind must be one of/);
 });
+
+test("machine kinds: the engine and motorcycle demo passes, and wrong part names are sent back", () => {
+  const mr = (f) => JSON.parse(readFileSync(`lessons/machines-demo/${f}`, "utf8"));
+  const ml = mr("lesson.json"), mb = mr("storyboard.json");
+  assert.deepEqual(mb.scenes.map((s) => s.kind), ["gears", "engine", "motorcycle"]);
+  assert.deepEqual(checkScenes(mb, ml, linesOf(ml)), []);
+  const bad = structuredClone(mb);
+  bad.scenes[1].data.parts[0].id = "carburettor";
+  bad.scenes[2].data.parts[0].id = "sidecar";
+  bad.scenes[2].data.gear = 9;
+  const p = checkScenes(bad, ml, linesOf(ml)).join("\n");
+  assert.match(p, /parts\[0\]: id is one of spark_plug/);
+  assert.match(p, /parts\[0\]: id is one of engine/);
+  assert.match(p, /gear is a whole number/);
+  const empty = structuredClone(mb);
+  empty.scenes[1].data = { parts: [], strokes: [] };
+  empty.scenes[1].cues = empty.scenes[1].cues.map(() => ({ show: [], focus: "" }));
+  assert.match(checkScenes(empty, ml, linesOf(ml)).join("\n"), /at least one part or stroke/);
+});

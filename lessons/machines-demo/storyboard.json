@@ -1,0 +1,180 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "teeth",
+   "kind": "gears",
+   "data": {
+    "gears": [
+     {
+      "id": "drive",
+      "label": "Drive gear",
+      "teeth": 15
+     },
+     {
+      "id": "driven",
+      "label": "Driven gear",
+      "teeth": 45
+     }
+    ],
+    "inputRpm": 3000
+   },
+   "cues": [
+    {
+     "show": [
+      "drive"
+     ],
+     "focus": "drive"
+    },
+    {
+     "show": [
+      "driven"
+     ],
+     "focus": "driven"
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "engine",
+   "kind": "engine",
+   "data": {
+    "parts": [
+     {
+      "id": "spark_plug"
+     },
+     {
+      "id": "intake_valve"
+     },
+     {
+      "id": "exhaust_valve"
+     },
+     {
+      "id": "piston"
+     },
+     {
+      "id": "connecting_rod"
+     },
+     {
+      "id": "crankshaft"
+     }
+    ],
+    "strokes": [
+     {
+      "id": "intake"
+     },
+     {
+      "id": "compression"
+     },
+     {
+      "id": "power"
+     },
+     {
+      "id": "exhaust"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "piston"
+     ],
+     "focus": "piston"
+    },
+    {
+     "show": [
+      "intake_valve",
+      "intake"
+     ],
+     "focus": "intake"
+    },
+    {
+     "show": [
+      "compression"
+     ],
+     "focus": "compression"
+    },
+    {
+     "show": [
+      "spark_plug",
+      "power"
+     ],
+     "focus": "power"
+    },
+    {
+     "show": [
+      "exhaust_valve",
+      "exhaust"
+     ],
+     "focus": "exhaust"
+    },
+    {
+     "show": [
+      "connecting_rod",
+      "crankshaft"
+     ],
+     "focus": "crankshaft"
+    }
+   ]
+  },
+  {
+   "id": "bike",
+   "kind": "motorcycle",
+   "data": {
+    "parts": [
+     {
+      "id": "engine"
+     },
+     {
+      "id": "clutch"
+     },
+     {
+      "id": "gearbox",
+      "note": "five or six ratios"
+     },
+     {
+      "id": "front_sprocket"
+     },
+     {
+      "id": "chain"
+     },
+     {
+      "id": "rear_wheel"
+     }
+    ],
+    "gear": 2
+   },
+   "cues": [
+    {
+     "show": [
+      "engine"
+     ],
+     "focus": "engine"
+    },
+    {
+     "show": [
+      "clutch"
+     ],
+     "focus": "clutch"
+    },
+    {
+     "show": [
+      "gearbox"
+     ],
+     "focus": "gearbox"
+    },
+    {
+     "show": [
+      "front_sprocket",
+      "chain",
+      "rear_wheel"
+     ],
+     "focus": "chain"
+    }
+   ]
+  }
+ ]
+}

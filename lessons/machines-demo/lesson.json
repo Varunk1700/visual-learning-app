@@ -1,0 +1,43 @@
+{
+ "title": "Machines demo",
+ "objective": "Realistic gears, engine and motorcycle, for checking the drawing.",
+ "level": "test",
+ "source": "test fixture",
+ "simplifications": [],
+ "keywords": [],
+ "scenes": [
+  {
+   "id": "teeth",
+   "title": "Counting teeth",
+   "narration": "The small drive gear has fifteen teeth. It turns the big driven gear with forty-five teeth. The driven gear turns three times slower, with three times the force.",
+   "visual": "test"
+  },
+  {
+   "id": "engine",
+   "title": "Inside the engine",
+   "narration": "The piston slides inside the cylinder. In the intake stroke, fuel and air rush in. The compression stroke squeezes the mixture. In the power stroke, the spark plug fires and the gas pushes down. The exhaust stroke pushes the burnt gas out. The connecting rod turns the crankshaft.",
+   "visual": "test"
+  },
+  {
+   "id": "bike",
+   "title": "From engine to wheel",
+   "narration": "The engine turns the crankshaft. The clutch connects the engine to the gearbox. The gearbox picks a gear ratio. The chain carries the turning force to the rear wheel.",
+   "visual": "test"
+  }
+ ],
+ "quiz": {
+  "question": "Test?",
+  "options": [
+   {
+    "text": "Yes",
+    "correct": true,
+    "feedback": "Yes."
+   },
+   {
+    "text": "No",
+    "correct": false,
+    "feedback": "No."
+   }
+  ]
+ }
+}

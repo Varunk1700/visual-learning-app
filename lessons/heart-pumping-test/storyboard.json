@@ -1,0 +1,426 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "5 Liters Per Minute — Without Mixing or Backflow",
+    "sub": "How does one pump drive two loops in one direction?"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "septum",
+     "label": "Septum (Dividing Wall)"
+    },
+    "nodes": [
+     {
+      "id": "ra",
+      "label": "Right Atrium",
+      "note": "Receives body blood"
+     },
+     {
+      "id": "rv",
+      "label": "Right Ventricle",
+      "note": "Pumps to lungs"
+     },
+     {
+      "id": "lungs",
+      "label": "Lungs",
+      "note": "Blood picks up oxygen"
+     },
+     {
+      "id": "la",
+      "label": "Left Atrium",
+      "note": "Receives lung blood"
+     },
+     {
+      "id": "lv",
+      "label": "Left Ventricle",
+      "note": "Pumps to body"
+     },
+     {
+      "id": "body",
+      "label": "Body Tissues",
+      "note": "Use oxygen"
+     },
+     {
+      "id": "valves",
+      "label": "One-Way Valves",
+      "note": "Snap shut against backflow"
+     }
+    ],
+    "links": [
+     {
+      "from": "body",
+      "to": "ra",
+      "label": "O2-poor"
+     },
+     {
+      "from": "ra",
+      "to": "rv",
+      "label": "via valve"
+     },
+     {
+      "from": "rv",
+      "to": "lungs",
+      "label": "to lungs"
+     },
+     {
+      "from": "lungs",
+      "to": "la",
+      "label": "O2-rich"
+     },
+     {
+      "from": "la",
+      "to": "lv",
+      "label": "via valve"
+     },
+     {
+      "from": "lv",
+      "to": "body",
+      "label": "to body"
+     },
+     {
+      "from": "valves",
+      "to": "rv",
+      "label": "one-way"
+     },
+     {
+      "from": "valves",
+      "to": "lv",
+      "label": "one-way"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "septum"
+     ],
+     "focus": "septum"
+    },
+    {
+     "show": [
+      "ra",
+      "rv",
+      "la",
+      "lv"
+     ],
+     "focus": "ra"
+    },
+    {
+     "show": [
+      "lungs",
+      "body"
+     ],
+     "focus": "lungs"
+    },
+    {
+     "show": [
+      "valves"
+     ],
+     "focus": "valves"
+    }
+   ]
+  },
+  {
+   "id": "conduction",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "timing",
+      "label": "Top Before Bottom",
+      "note": "Atria squeeze before ventricles"
+     },
+     {
+      "id": "sa_node",
+      "label": "Sinoatrial Node",
+      "note": "Pacemaker in right atrium fires"
+     },
+     {
+      "id": "av_pause",
+      "label": "Atrial Wave & Pause",
+      "note": "Atria empty; ventricles fill"
+     },
+     {
+      "id": "fibers",
+      "label": "Conducting Fibers",
+      "note": "Squeeze rises from bottom tip"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "timing"
+     ],
+     "focus": "timing"
+    },
+    {
+     "show": [
+      "sa_node"
+     ],
+     "focus": "sa_node"
+    },
+    {
+     "show": [
+      "av_pause"
+     ],
+     "focus": "av_pause"
+    },
+    {
+     "show": [
+      "fibers"
+     ],
+     "focus": "fibers"
+    }
+   ]
+  },
+  {
+   "id": "cycle",
+   "kind": "cycle",
+   "data": {
+    "center": "0.8s Cardiac Cycle",
+    "steps": [
+     {
+      "id": "diastole",
+      "label": "Joint Diastole",
+      "note": "Exit valves shut (Dub); chambers relax and fill"
+     },
+     {
+      "id": "atrial_systole",
+      "label": "Atrial Systole",
+      "note": "Top chambers top up ventricles"
+     },
+     {
+      "id": "vent_systole",
+      "label": "Ventricular Systole",
+      "note": "Entry valves shut (Lub); blood pumped out"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "diastole",
+      "atrial_systole",
+      "vent_systole"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "diastole"
+    },
+    {
+     "show": [],
+     "focus": "atrial_systole"
+    },
+    {
+     "show": [],
+     "focus": "vent_systole"
+    },
+    {
+     "show": [],
+     "focus": "diastole"
+    }
+   ]
+  },
+  {
+   "id": "pressure",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Right Ventricle",
+     "items": [
+      {
+       "id": "rv_vol",
+       "text": "Pumps 70 mL per beat"
+      },
+      {
+       "id": "rv_path",
+       "text": "Short trip to delicate lungs"
+      },
+      {
+       "id": "rv_wall",
+       "text": "Thin wall, low pressure"
+      }
+     ]
+    },
+    "right": {
+     "title": "Left Ventricle",
+     "items": [
+      {
+       "id": "lv_vol",
+       "text": "Pumps 70 mL per beat"
+      },
+      {
+       "id": "lv_path",
+       "text": "Long trip to entire body"
+      },
+      {
+       "id": "lv_wall",
+       "text": "3x thicker wall, high pressure"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "rv_vol",
+      "lv_vol"
+     ],
+     "focus": "rv_vol"
+    },
+    {
+     "show": [
+      "rv_path",
+      "rv_wall"
+     ],
+     "focus": "rv_wall"
+    },
+    {
+     "show": [
+      "lv_path",
+      "lv_wall"
+     ],
+     "focus": "lv_wall"
+    }
+   ]
+  },
+  {
+   "id": "output",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "co",
+      "text": "CO",
+      "meaning": "Cardiac output (mL/min)"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "sv",
+      "text": "SV",
+      "meaning": "Stroke volume per beat"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "hr",
+      "text": "HR",
+      "meaning": "Heart rate (beats/min)"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "SV",
+       "value": 70,
+       "unit": "mL"
+      },
+      {
+       "symbol": "HR",
+       "value": 72,
+       "unit": "beats/min"
+      }
+     ],
+     "expression": "SV * HR",
+     "result": {
+      "symbol": "CO",
+      "unit": "mL/min"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "sv"
+     ],
+     "focus": "sv"
+    },
+    {
+     "show": [
+      "hr",
+      "co"
+     ],
+     "focus": "co"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    },
+    {
+     "show": [],
+     "focus": "co"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "r1",
+      "text": "Septum divides one organ into two separate pumps"
+     },
+     {
+      "id": "r2",
+      "text": "Pacemaker waves and valves enforce one-way flow"
+     },
+     {
+      "id": "r3",
+      "text": "Rate and stroke volume scale output to demand"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "r1"
+     ],
+     "focus": "r1"
+    },
+    {
+     "show": [
+      "r2"
+     ],
+     "focus": "r2"
+    },
+    {
+     "show": [
+      "r3"
+     ],
+     "focus": "r3"
+    }
+   ]
+  }
+ ]
+}

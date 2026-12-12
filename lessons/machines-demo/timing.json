@@ -1,0 +1,91 @@
+{
+ "duration": 58.45,
+ "scenes": [
+  {
+   "id": "teeth",
+   "start": 0.5,
+   "end": 15.19,
+   "lines": [
+    {
+     "text": "The small drive gear has fifteen teeth.",
+     "start": 0.5,
+     "end": 4.16
+    },
+    {
+     "text": "It turns the big driven gear with forty-five teeth.",
+     "start": 4.51,
+     "end": 8.93
+    },
+    {
+     "text": "The driven gear turns three times slower, with three times the force.",
+     "start": 9.28,
+     "end": 14.84
+    }
+   ]
+  },
+  {
+   "id": "engine",
+   "start": 15.19,
+   "end": 41.53,
+   "lines": [
+    {
+     "text": "The piston slides inside the cylinder.",
+     "start": 15.19,
+     "end": 18.47
+    },
+    {
+     "text": "In the intake stroke, fuel and air rush in.",
+     "start": 18.82,
+     "end": 23.240000000000002
+    },
+    {
+     "text": "The compression stroke squeezes the mixture.",
+     "start": 23.59,
+     "end": 26.87
+    },
+    {
+     "text": "In the power stroke, the spark plug fires and the gas pushes down.",
+     "start": 27.22,
+     "end": 33.16
+    },
+    {
+     "text": "The exhaust stroke pushes the burnt gas out.",
+     "start": 33.51,
+     "end": 37.55
+    },
+    {
+     "text": "The connecting rod turns the crankshaft.",
+     "start": 37.9,
+     "end": 41.18
+    }
+   ]
+  },
+  {
+   "id": "bike",
+   "start": 41.53,
+   "end": 57.95,
+   "lines": [
+    {
+     "text": "The engine turns the crankshaft.",
+     "start": 41.53,
+     "end": 44.43
+    },
+    {
+     "text": "The clutch connects the engine to the gearbox.",
+     "start": 44.78,
+     "end": 48.82
+    },
+    {
+     "text": "The gearbox picks a gear ratio.",
+     "start": 49.17,
+     "end": 52.45
+    },
+    {
+     "text": "The chain carries the turning force to the rear wheel.",
+     "start": 52.800000000000004,
+     "end": 57.6
+    }
+   ]
+  }
+ ]
+}

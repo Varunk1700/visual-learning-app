@@ -1,0 +1,386 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "6,000 RPM Engine → 500 RPM Wheel",
+    "sub": "Why can't the engine just bolt straight to the wheel?"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "engine",
+   "data": {
+    "parts": [
+     {
+      "id": "cylinder",
+      "label": "Cylinder"
+     },
+     {
+      "id": "piston",
+      "label": "Piston"
+     },
+     {
+      "id": "connecting_rod",
+      "label": "Connecting rod"
+     },
+     {
+      "id": "crankshaft",
+      "label": "Crankshaft"
+     }
+    ],
+    "strokes": [
+     {
+      "id": "power",
+      "note": "Fuel burns and drives piston down"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "cylinder",
+      "power"
+     ],
+     "focus": "power"
+    },
+    {
+     "show": [
+      "piston"
+     ],
+     "focus": "piston"
+    },
+    {
+     "show": [
+      "connecting_rod"
+     ],
+     "focus": "connecting_rod"
+    },
+    {
+     "show": [
+      "crankshaft"
+     ],
+     "focus": "crankshaft"
+    }
+   ]
+  },
+  {
+   "id": "torque_problem",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Engine Crankshaft",
+     "items": [
+      {
+       "id": "eng_fast",
+       "text": "Very high spin speed"
+      },
+      {
+       "id": "eng_low_t",
+       "text": "Modest twisting force (torque)"
+      },
+      {
+       "id": "eng_stall",
+       "text": "Stalls if forced to stop"
+      }
+     ]
+    },
+    "right": {
+     "title": "Rear Wheel at Start",
+     "items": [
+      {
+       "id": "whl_slow",
+       "text": "Low spin speed"
+      },
+      {
+       "id": "whl_high_t",
+       "text": "Needs huge torque to move bike"
+      },
+      {
+       "id": "whl_stop",
+       "text": "Must stop while engine idles"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "eng_fast",
+      "whl_slow"
+     ],
+     "focus": "eng_fast"
+    },
+    {
+     "show": [
+      "whl_high_t"
+     ],
+     "focus": "whl_high_t"
+    },
+    {
+     "show": [
+      "eng_low_t"
+     ],
+     "focus": "eng_low_t"
+    },
+    {
+     "show": [
+      "eng_stall",
+      "whl_stop"
+     ],
+     "focus": "whl_stop"
+    }
+   ]
+  },
+  {
+   "id": "gearbox",
+   "kind": "gears",
+   "data": {
+    "gears": [
+     {
+      "id": "g_in",
+      "label": "Driving gear",
+      "teeth": 15
+     },
+     {
+      "id": "g_out",
+      "label": "Driven gear",
+      "teeth": 45
+     }
+    ],
+    "inputRpm": 6000
+   },
+   "cues": [
+    {
+     "show": [
+      "g_in"
+     ],
+     "focus": "g_in"
+    },
+    {
+     "show": [
+      "g_out"
+     ],
+     "focus": "g_out"
+    },
+    {
+     "show": [],
+     "focus": "g_out"
+    },
+    {
+     "show": [],
+     "focus": "g_out"
+    }
+   ]
+  },
+  {
+   "id": "ratio_math",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "tau_out",
+      "text": "τ_out",
+      "meaning": "Output torque (N·m)"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "tau_in",
+      "text": "τ_in",
+      "meaning": "Input torque (N·m)"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "n_out",
+      "text": "N_out",
+      "meaning": "Driven gear teeth"
+     },
+     {
+      "text": "/"
+     },
+     {
+      "id": "n_in",
+      "text": "N_in",
+      "meaning": "Driving gear teeth"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "τ_in",
+       "value": 40,
+       "unit": "N·m"
+      },
+      {
+       "symbol": "N_out",
+       "value": 45,
+       "unit": "teeth"
+      },
+      {
+       "symbol": "N_in",
+       "value": 15,
+       "unit": "teeth"
+      }
+     ],
+     "expression": "τ_in * N_out / N_in",
+     "result": {
+      "symbol": "τ_out",
+      "unit": "N·m"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "tau_out",
+      "tau_in",
+      "n_out",
+      "n_in"
+     ],
+     "focus": "n_out"
+    },
+    {
+     "show": [],
+     "focus": "n_in"
+    },
+    {
+     "show": [],
+     "focus": "tau_out"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "final_drive",
+   "kind": "motorcycle",
+   "data": {
+    "parts": [
+     {
+      "id": "engine",
+      "label": "Engine (6000 rpm)"
+     },
+     {
+      "id": "clutch",
+      "label": "Clutch",
+      "note": "Disconnects at stops"
+     },
+     {
+      "id": "gearbox",
+      "label": "Gearbox (3:1)",
+      "note": "Cuts speed to 2000 rpm"
+     },
+     {
+      "id": "front_sprocket",
+      "label": "Front sprocket"
+     },
+     {
+      "id": "chain",
+      "label": "Drive chain"
+     },
+     {
+      "id": "rear_sprocket",
+      "label": "Rear sprocket (4:1)"
+     },
+     {
+      "id": "rear_wheel",
+      "label": "Rear wheel (500 rpm)"
+     }
+    ],
+    "gear": 1
+   },
+   "cues": [
+    {
+     "show": [
+      "engine",
+      "clutch",
+      "gearbox"
+     ],
+     "focus": "clutch"
+    },
+    {
+     "show": [
+      "front_sprocket"
+     ],
+     "focus": "front_sprocket"
+    },
+    {
+     "show": [
+      "chain",
+      "rear_sprocket",
+      "rear_wheel"
+     ],
+     "focus": "chain"
+    },
+    {
+     "show": [],
+     "focus": "rear_wheel"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "r1",
+      "text": "Piston and crankshaft turn fuel energy into fast spin"
+     },
+     {
+      "id": "r2",
+      "text": "Clutch safely disconnects engine when stopping"
+     },
+     {
+      "id": "r3",
+      "text": "Gearbox and sprockets trade spin speed for high torque"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "r1"
+     ],
+     "focus": "r1"
+    },
+    {
+     "show": [
+      "r2"
+     ],
+     "focus": "r2"
+    },
+    {
+     "show": [
+      "r3"
+     ],
+     "focus": "r3"
+    }
+   ]
+  }
+ ]
+}

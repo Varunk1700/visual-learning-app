@@ -1,0 +1,152 @@
+{
+ "title": "How the Human Heart Pumps Blood",
+ "objective": "Explain how the human heart separates two blood circuits, coordinates contractions, and regulates cardiac output.",
+ "level": "Class 11",
+ "source": "NCERT Class 11 Biology, Chapter 18: Body Fluids and Circulation",
+ "simplifications": [
+  "Coronary arteries that supply oxygen to the heart muscle itself are omitted.",
+  "Exact valve names like tricuspid and bicuspid are grouped as entry valves.",
+  "The bundle of His and Purkinje fibers are grouped as conducting fibers.",
+  "Hormonal and neural controls that adjust heart rate are only briefly noted.",
+  "Exact pressure values and ECG waveforms are left for deeper study."
+ ],
+ "keywords": [
+  {
+   "term": "septum",
+   "meaning": "Muscular dividing wall that separates the right and left sides of the heart."
+  },
+  {
+   "term": "atrium",
+   "meaning": "Thin-walled upper chamber of the heart that receives incoming blood."
+  },
+  {
+   "term": "ventricle",
+   "meaning": "Thick-walled lower chamber that pumps blood out of the heart."
+  },
+  {
+   "term": "valve",
+   "meaning": "One-way flap that opens forward and snaps shut to prevent blood backflow."
+  },
+  {
+   "term": "sinoatrial node",
+   "meaning": "Natural pacemaker patch in the right atrium that triggers each heartbeat."
+  },
+  {
+   "term": "cardiac cycle",
+   "meaning": "Complete sequence of relaxation and contraction during a single heartbeat."
+  },
+  {
+   "term": "diastole",
+   "meaning": "Relaxation phase when heart chambers expand and fill with blood."
+  },
+  {
+   "term": "systole",
+   "meaning": "Active contraction phase when heart chambers squeeze blood forward."
+  },
+  {
+   "term": "stroke volume",
+   "meaning": "Volume of blood pumped out by each ventricle in a single beat."
+  },
+  {
+   "term": "cardiac output",
+   "meaning": "Total volume of blood pumped by each ventricle in one minute."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "One Pump, Two Loops",
+   "visual": "Bold opening question showing the paradox of five liters per minute flowing through two separate loops without mixing.",
+   "narration": "Every minute, a fist-sized muscle pushes five liters of blood without resting. It handles stale and fresh blood simultaneously without letting them mix. How does one pump drive two loops in one direction?"
+  },
+  {
+   "id": "basics",
+   "title": "Two Sides, Four Chambers",
+   "visual": "Diagram of the heart split by a central septum into right and left atria and ventricles, linked to lungs, body, and one-way valves.",
+   "narration": "A central wall called the septum splits the heart into two pumps. Each side pairs an upper receiving atrium with a thick lower ventricle. The right side sends oxygen-poor blood to the lungs, while the left supplies the body. Between chambers and exits, each one-way valve snaps shut to stop backflow."
+  },
+  {
+   "id": "conduction",
+   "title": "The Built-In Wiring",
+   "visual": "Four-step flow showing top-before-bottom timing, the sinoatrial node firing, a brief relay pause, and fibers triggering a bottom-up squeeze.",
+   "narration": "To empty properly, the upper chambers must squeeze before the lower ones. A pacemaker patch in the right atrium, the sinoatrial node, fires first. Its electrical wave squeezes the atria, then pauses briefly while ventricles finish filling. Fast conducting fibers then trigger a strong squeeze from the bottom tip upward."
+  },
+  {
+   "id": "cycle",
+   "title": "Inside One Heartbeat",
+   "visual": "Three-stage repeating loop of the 0.8s cardiac cycle: diastole with exit-valve closure and filling, atrial systole, and ventricular systole.",
+   "narration": "At seventy-two beats per minute, each cardiac cycle takes zero point eight seconds. During diastole, all four chambers relax and blood flows gently downward. Next, atrial systole squeezes the upper chambers to top up the ventricles. Ventricular systole then snaps entry valves shut, creating the first heart sound. As ventricles relax into diastole, exit valves snap shut for the second sound."
+  },
+  {
+   "id": "pressure",
+   "title": "Why Thickness Differs",
+   "visual": "Side-by-side comparison of the right and left ventricles showing equal 70 mL volume but thin vs. three-times-thicker muscular walls.",
+   "narration": "Both ventricles pump equal blood per beat, yet their walls differ sharply. The right ventricle pushes blood a short path to delicate lungs at low pressure. The left ventricle needs a much thicker wall to reach the entire body."
+  },
+  {
+   "id": "output",
+   "title": "Calculating Blood Flow",
+   "visual": "Formula CO = SV x HR with symbol definitions and a worked calculation multiplying 70 mL by 72 beats/min to yield 5040 mL/min.",
+   "narration": "Each beat ejects a stroke volume of about seventy milliliters per ventricle. Multiply that by heart rate to calculate cardiac output per minute. At seventy-two beats per minute, flow reaches five thousand forty milliliters per minute. During exercise, cardiac output climbs through faster beats and stronger squeezes."
+  },
+  {
+   "id": "recap",
+   "title": "How It Never Fails",
+   "visual": "Three takeaway points appearing one by one summarizing the septum, electrical timing with valves, and adjustable output.",
+   "narration": "A central septum lets one organ run two separate blood loops cleanly. Timed electrical waves and one-way valves keep blood moving strictly forward. Adjustable beat speed and squeeze force match supply to your body's demand."
+  }
+ ],
+ "quiz": {
+  "question": "Why is the wall of the left ventricle much thicker than the wall of the right ventricle?",
+  "options": [
+   {
+    "text": "It pumps a larger volume of blood on every single heartbeat.",
+    "correct": false,
+    "feedback": "Both ventricles eject the same stroke volume per beat so blood does not pool in the lungs or body."
+   },
+   {
+    "text": "It must generate higher pressure to push blood throughout the entire body.",
+    "correct": true,
+    "feedback": "Correct! Systemic circulation has much higher resistance than the short loop to the lungs."
+   },
+   {
+    "text": "It receives electrical signals directly from the sinoatrial node first.",
+    "correct": false,
+    "feedback": "The sinoatrial node sits in the right atrium, and wall thickness depends on required pumping pressure."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"How the human heart pumps blood\" at level Class 11, examined by gemini-4-hydrogen, in 3 call(s)",
+  "date": "2026-12-12",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "scene 'cycle', narration and storyboard vent_systole note",
+     "problem": "The storyboard puts 'Lub: entry shut; Dub: exit shut' inside Ventricular Systole, and the narration describes the second sound right after ventricular systole without stating that exit (semilunar) valves snap shut when the ventricles relax. The second heart sound (dub) occurs at the start of ventricular diastole, not during ventricular systole.",
+     "fix": "Change the vent_systole note to 'Entry valves shut (Lub); blood pumped out', move 'Exit valves shut (Dub)' to the start of the diastole step, and revise the narration so that ventricular systole shuts entry valves (first sound) and ventricular relaxation into diastole snaps exit valves shut (second sound)."
+    },
+    {
+     "severity": "warning",
+     "area": "omission",
+     "where": "scene 'conduction', narration and storyboard step 'av_pause'",
+     "problem": "The narration says the electrical wave 'pauses briefly' without naming the atrioventricular (AV) node that causes this delay, even though the storyboard step is named 'av_pause' and the AV node is a core Class 11 concept not listed in simplifications.",
+     "fix": "Mention the atrioventricular (AV) node in the narration ('pauses briefly at the AV node while ventricles finish filling') and update the av_pause label or note to name the AV node."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "scene 'basics', storyboard links",
+     "problem": "The narration states valves sit 'between chambers and exits', but the storyboard connects the 'valves' node only to 'rv' and 'lv' and omits exit valves on the links going to the lungs and body.",
+     "fix": "Add 'via exit valve' to the 'rv -> lungs' and 'lv -> body' links (matching 'via valve' on 'ra -> rv' and 'la -> lv') or clarify the valves links to cover both chamber entry and exit pathways."
+    }
+   ],
+   "levelFit": 9,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

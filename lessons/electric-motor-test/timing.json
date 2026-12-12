@@ -1,0 +1,195 @@
+{
+ "voice": "af_heart",
+ "duration": 141.048,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 15.605,
+   "lines": [
+    {
+     "text": "Place a current loop between two magnets and it snaps upright, then freezes dead.",
+     "start": 0.7,
+     "end": 6.02
+    },
+    {
+     "text": "Why does steady current stall instead of spinning continuously?",
+     "start": 6.02,
+     "end": 9.273
+    },
+    {
+     "text": "A clever half turn trick turns that single twitch into unstoppable rotation.",
+     "start": 9.623,
+     "end": 14.405
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 15.605,
+   "end": 31.976,
+   "lines": [
+    {
+     "text": "First, consider a straight wire carrying electric current across a magnetic field.",
+     "start": 15.605,
+     "end": 21.525
+    },
+    {
+     "text": "The field exerts a steady magnetic force sideways on moving charges.",
+     "start": 21.525,
+     "end": 25.837
+    },
+    {
+     "text": "Fleming's left-hand rule predicts this push, perpendicular to current and field.",
+     "start": 26.187,
+     "end": 30.776
+    }
+   ]
+  },
+  {
+   "id": "couple",
+   "start": 31.976,
+   "end": 49.623,
+   "lines": [
+    {
+     "text": "Bend that wire into a rectangular armature between opposite magnet poles.",
+     "start": 31.976,
+     "end": 37.346
+    },
+    {
+     "text": "Current travels up one arm and down the other.",
+     "start": 37.346,
+     "end": 39.779
+    },
+    {
+     "text": "Opposite currents feel equal opposite forces that create a twisting couple.",
+     "start": 40.129,
+     "end": 45.379
+    },
+    {
+     "text": "This couple turns the armature around its central axle.",
+     "start": 45.379,
+     "end": 48.423
+    }
+   ]
+  },
+  {
+   "id": "torque",
+   "start": 49.623,
+   "end": 81.956,
+   "lines": [
+    {
+     "text": "This turning effect is torque, equaling turns times current times area times field times sine theta.",
+     "start": 49.623,
+     "end": 57.033
+    },
+    {
+     "text": "Theta is the angle between the coil normal and the magnetic field.",
+     "start": 57.033,
+     "end": 60.856
+    },
+    {
+     "text": "At zero degrees vertical, sine theta is zero; at ninety degrees horizontal, sine theta is one.",
+     "start": 61.206,
+     "end": 68.396
+    },
+    {
+     "text": "Take one hundred turns, two amperes, zero point zero five square metres, and zero point four teslas.",
+     "start": 68.396,
+     "end": 75.425
+    },
+    {
+     "text": "Setting sine of ninety degrees to one gives four newton metres of maximum torque.",
+     "start": 75.775,
+     "end": 80.756
+    }
+   ]
+  },
+  {
+   "id": "stall",
+   "start": 81.956,
+   "end": 97.552,
+   "lines": [
+    {
+     "text": "Why did the bare loop freeze upright earlier?",
+     "start": 81.956,
+     "end": 84.576
+    },
+    {
+     "text": "With fixed wires, passing vertical reverses the twist and pulls it back.",
+     "start": 84.576,
+     "end": 88.872
+    },
+    {
+     "text": "Adding a split-ring commutator breaks that stall.",
+     "start": 89.222,
+     "end": 92.372
+    },
+    {
+     "text": "Fixed carbon brushes slide on the spinning ring, ready to flip current.",
+     "start": 92.372,
+     "end": 96.352
+    }
+   ]
+  },
+  {
+   "id": "commutator",
+   "start": 97.552,
+   "end": 120.131,
+   "lines": [
+    {
+     "text": "Watch the cycle repeat once the coil passes vertical.",
+     "start": 97.552,
+     "end": 101.142
+    },
+    {
+     "text": "When horizontal, torque peaks and accelerates the coil.",
+     "start": 101.142,
+     "end": 104.972
+    },
+    {
+     "text": "In the vertical gap, torque vanishes, yet inertia carries the coil across.",
+     "start": 104.972,
+     "end": 109.445
+    },
+    {
+     "text": "Each ring half swaps brushes, reversing coil current every half turn.",
+     "start": 109.795,
+     "end": 114.795
+    },
+    {
+     "text": "Reversed current keeps the magnetic force pushing in the same spin direction.",
+     "start": 114.795,
+     "end": 118.931
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 120.131,
+   "end": 141.048,
+   "lines": [
+    {
+     "text": "A bare loop stalls because steady current reverses twist past vertical.",
+     "start": 120.131,
+     "end": 125.081
+    },
+    {
+     "text": "The split-ring commutator flips coil current at every half turn.",
+     "start": 125.081,
+     "end": 128.659
+    },
+    {
+     "text": "Inertia carries the armature smoothly across the brief zero-torque gap.",
+     "start": 129.009,
+     "end": 133.849
+    },
+    {
+     "text": "Reversed current turns one magnetic snap into continuous motor rotation.",
+     "start": 133.849,
+     "end": 138.548
+    }
+   ]
+  }
+ ]
+}

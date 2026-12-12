@@ -1,0 +1,185 @@
+{
+ "voice": "af_heart",
+ "duration": 135.833,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 15.244,
+   "lines": [
+    {
+     "text": "A motorcycle engine spins at six thousand revolutions per minute, yet the wheel turns far slower.",
+     "start": 0.7,
+     "end": 7.54
+    },
+    {
+     "text": "Bolted straight together, every red light would stall the engine.",
+     "start": 7.54,
+     "end": 11.081
+    },
+    {
+     "text": "How does fast spin become usable wheel power?",
+     "start": 11.431,
+     "end": 14.044
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 15.244,
+   "end": 33.887,
+   "lines": [
+    {
+     "text": "Everything starts inside the engine cylinder during the power stroke.",
+     "start": 15.244,
+     "end": 19.404
+    },
+    {
+     "text": "Burning fuel pushes a sliding metal cylinder called a piston straight down.",
+     "start": 19.404,
+     "end": 23.817
+    },
+    {
+     "text": "A stiff arm called the connecting rod transfers that push downward.",
+     "start": 24.167,
+     "end": 28.307
+    },
+    {
+     "text": "Because it attaches to one side, it turns the main shaft, the crankshaft.",
+     "start": 28.307,
+     "end": 32.687
+    }
+   ]
+  },
+  {
+   "id": "torque_problem",
+   "start": 33.887,
+   "end": 55.019,
+   "lines": [
+    {
+     "text": "The crankshaft spins fast, but speed alone cannot launch a heavy bike.",
+     "start": 33.887,
+     "end": 38.677
+    },
+    {
+     "text": "Starting from rest demands strong torque, the twisting force that starts rotation.",
+     "start": 38.677,
+     "end": 43.605
+    },
+    {
+     "text": "Power equals twisting force times spin speed, so a fast engine delivers modest torque.",
+     "start": 43.955,
+     "end": 50.395
+    },
+    {
+     "text": "Stopping the wheel would also choke the engine without a disconnect.",
+     "start": 50.395,
+     "end": 53.819
+    }
+   ]
+  },
+  {
+   "id": "gearbox",
+   "start": 55.019,
+   "end": 76.156,
+   "lines": [
+    {
+     "text": "To build torque, the engine drives a gearbox of interlocking toothed wheels.",
+     "start": 55.019,
+     "end": 60.089
+    },
+    {
+     "text": "Inside, a small gear with fifteen teeth drives a larger gear with forty-five teeth.",
+     "start": 60.089,
+     "end": 65.593
+    },
+    {
+     "text": "The larger gear turns at one third the angular velocity, the rate of spin.",
+     "start": 65.943,
+     "end": 70.973
+    },
+    {
+     "text": "With a wider radius, the larger gear delivers three times the torque.",
+     "start": 70.973,
+     "end": 74.956
+    }
+   ]
+  },
+  {
+   "id": "ratio_math",
+   "start": 76.156,
+   "end": 97.22,
+   "lines": [
+    {
+     "text": "We measure this trade-off with the gear ratio, driven teeth divided by driving teeth.",
+     "start": 76.156,
+     "end": 81.826
+    },
+    {
+     "text": "Dividing forty-five teeth by fifteen teeth gives a gear ratio of three.",
+     "start": 81.826,
+     "end": 86.496
+    },
+    {
+     "text": "Multiplying input torque by this gear ratio produces a larger output torque.",
+     "start": 86.846,
+     "end": 92.496
+    },
+    {
+     "text": "Forty newton meters of input torque triples to one hundred twenty.",
+     "start": 92.496,
+     "end": 96.02
+    }
+   ]
+  },
+  {
+   "id": "final_drive",
+   "start": 97.22,
+   "end": 118.73,
+   "lines": [
+    {
+     "text": "A clutch sits between the engine and gearbox to disconnect power at stops.",
+     "start": 97.22,
+     "end": 102.02
+    },
+    {
+     "text": "From the gearbox, rotation turns a small toothed wheel called the front sprocket.",
+     "start": 102.02,
+     "end": 106.766
+    },
+    {
+     "text": "A steel chain pulls a larger rear sprocket bolted to the rear wheel.",
+     "start": 107.116,
+     "end": 111.746
+    },
+    {
+     "text": "This second reduction drops wheel speed to five hundred revolutions per minute with huge force.",
+     "start": 111.746,
+     "end": 117.53
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 118.73,
+   "end": 135.833,
+   "lines": [
+    {
+     "text": "Riding a motorcycle means reshaping fast motion into strong twisting force.",
+     "start": 118.73,
+     "end": 124.33
+    },
+    {
+     "text": "The engine produces rapid spin, and the clutch lets you engage it smoothly.",
+     "start": 124.33,
+     "end": 128.815
+    },
+    {
+     "text": "Then the gearbox and chain sprockets step speed down so torque steps up.",
+     "start": 129.165,
+     "end": 133.333
+    }
+   ]
+  }
+ ]
+}

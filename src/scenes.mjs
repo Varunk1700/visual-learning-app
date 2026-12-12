@@ -5,6 +5,7 @@
 // items appear on the sentence that names them, and the focused item is lit while
 // its sentence is spoken (timing.json says when each sentence is heard).
 import { computed, formatNumber } from "./scenecheck.mjs";
+import { machineKinds } from "./machines.mjs";
 
 const W = 1920, H = 1080;
 const INK = "#f2f2f2", MUTE = "#9b9b9b", DIM = "#5e5e5e", LINE = "#2e2e2e", ACCENT = "#F0E442";
@@ -368,53 +369,11 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     });
   };
 
-  KIND.gears = (p, t) => {
-    const d = p.sc.data, G = d.gears, T = G.map((g) => g.teeth);
-    const k = Math.min(1380 / (2 * T.reduce((a, b) => a + b, 0)), 215 / Math.max(...T));
-    const r = T.map((n) => n * k), pitch = 2 * Math.PI * k;
-    let x = 960 - r.reduce((a, b) => a + 2 * b, 0) / 2;
-    const cx = r.map((ri, i) => { const c = x + ri; x += 2 * ri; return c; }), cy = 545;
-    // Teeth mesh: where a tooth of one gear meets the next, the next has a gap.
-    const phase = [0];
-    for (let i = 0; i < G.length - 1; i++) {
-      const s = (2 * Math.PI) / T[i], u = (((-phase[i]) / s) % 1 + 1) % 1, s2 = (2 * Math.PI) / T[i + 1];
-      phase.push(Math.PI - (u + 0.5) * s2);
-    }
-    const start = p.tm.start, spin = 2 * Math.PI * 0.16; // the first gear's turn on screen, not its real speed
-    G.forEach((g, i) => {
-      const a = up(t, p.appear(g.id), 0.6), f = p.focus(g.id, t), col = PAL[i % PAL.length];
-      const w = (spin * T[0]) / T[i] * (i % 2 ? -1 : 1), th = phase[i] + w * Math.max(0, t - start);
-      const outer = r[i] + 0.3 * pitch, inner = r[i] - 0.36 * pitch, s = (2 * Math.PI) / T[i];
-      layer(a, () => {
-        ctx.beginPath();
-        for (let j = 0; j < T[i]; j++) {
-          const c = th + j * s;
-          for (const [rad, da] of [[inner, -0.5], [inner, -0.27], [outer, -0.15], [outer, 0.15], [inner, 0.27]]) {
-            const px = cx[i] + rad * Math.cos(c + da * s), py = cy + rad * Math.sin(c + da * s);
-            j === 0 && da === -0.5 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-          }
-        }
-        ctx.closePath();
-        ctx.fillStyle = hexA(col, 0.16); ctx.fill();
-        ctx.strokeStyle = mixHex(col, ACCENT, f); ctx.lineWidth = 2.5 + f; ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx[i], cy, Math.max(10, r[i] * 0.18), 0, 2 * Math.PI); ctx.fillStyle = "#000"; ctx.fill(); ctx.stroke();
-        for (let sp = 0; sp < 4; sp++) {
-          const c = th + (sp * Math.PI) / 2;
-          line(cx[i] + r[i] * 0.2 * Math.cos(c), cy + r[i] * 0.2 * Math.sin(c), cx[i] + r[i] * 0.62 * Math.cos(c), cy + r[i] * 0.62 * Math.sin(c), hexA(col, 0.8), 3);
-        }
-        const by = cy + 215 + 0.3 * pitch + 56;
-        if (g.label) text(g.label, cx[i], by - 4, { size: 26, color: mixHex(INK, ACCENT, f) });
-        text(`${T[i]} teeth`, cx[i], by + 30, { size: 22, weight: 400, color: MUTE });
-        text(`${formatNumber(p.facts.rpm[i])} rpm`, cx[i], by + 64, { size: 28, color: mixHex(col, ACCENT, f) });
-      });
-    });
-    const all = Math.max(...G.map((g) => p.appear(g.id)));
-    layer(up(t, all + 0.8, 0.6), () => {
-      const ratio = p.facts.ratio;
-      text(`Ratio ${T.at(-1)} : ${T[0]} = ${formatNumber(ratio)} : 1   ·   the last gear turns ${formatNumber(ratio >= 1 ? ratio : 1 / ratio)}× ${ratio >= 1 ? "slower, with more turning force" : "faster, with less turning force"}`,
-        960, 250, { size: 28, weight: 400, color: MUTE });
-    });
-  };
+  // Gears, the engine and the motorcycle are drawn as real machines (src/machines.mjs).
+  const MACHINE = machineKinds(ctx, { INK, MUTE, DIM, ACCENT, PAL, SANS, SERIF, text, layer, up, lerp, clamp, hexA, mixHex, line, head, arrow, wrap, measure, rr, formatNumber });
+  KIND.gears = MACHINE.gears;
+  KIND.engine = MACHINE.engine;
+  KIND.motorcycle = MACHINE.motorcycle;
 
   KIND.forces = (p, t) => {
     const d = p.sc.data, F = d.forces, maxF = Math.max(...F.map((f) => f.size));

@@ -10,6 +10,9 @@
 // listed are there from the start of the scene. "focus" highlights one item while
 // its sentence is spoken.
 
+export const ENGINE_PARTS = ["spark_plug", "intake_valve", "exhaust_valve", "piston", "connecting_rod", "crankshaft", "cylinder"];
+export const BIKE_PARTS = ["engine", "clutch", "gearbox", "front_sprocket", "chain", "rear_sprocket", "rear_wheel", "front_wheel", "exhaust", "fuel_tank", "frame", "front_fork", "brake"];
+const STROKE_IDS = ["intake", "compression", "power", "exhaust"];
 export const KINDS_GUIDE = `Scene kinds (pick the one whose picture best shows what that scene's narration explains; ids: lowercase letters, digits, _):
 - title: a big question or statement on screen. data {"text": up to 110 chars, "sub": optional, up to 80}. Good for the hook.
 - list: points that appear one by one. data {"items": [{"id","text" up to 70}] 2-6}. Good for the recap.
@@ -32,14 +35,20 @@ export const KINDS_GUIDE = `Scene kinds (pick the one whose picture best shows w
 - forces: an object with force arrows; the code adds them up and moves it if they don't balance. data {"object": {"label" up to 20,"mass" optional kg},
   "forces": [{"id","label" up to 20,"direction": "left" "right" "up" or "down","size" number in newtons}] 1-6}.
 - network: layers of connected nodes with signals passing through. data {"layers": [{"id","label" up to 18,"size" 1-6}] 2-5}.
+- engine: a realistic cut-away four-stroke engine that runs: piston, connecting rod and crank move, valves open, the spark fires. A cue that focuses
+  a stroke id shows that stroke. data {"parts": [{"id": ${ENGINE_PARTS.join(", ")},"label" optional up to 22}] 0-7,
+  "strokes": [{"id": intake, compression, power or exhaust,"note" optional up to 60}] 0-4}; at least one part or stroke.
+- motorcycle: a realistic motorcycle seen from the side, wheels turning, chain moving, power flowing from the engine to the rear wheel.
+  data {"parts": [{"id": ${BIKE_PARTS.join(", ")},"label" optional up to 22,"note" optional up to 50}] 1-8, "gear" optional 1-6}.
+Use gears, engine and motorcycle whenever the topic has those machines: they look real, unlike boxes.
 Every scene also has "cues": one per sentence of its narration, in order: {"show": [ids that appear as this sentence starts], "focus": an id to highlight, or ""}.
 Make the picture follow the words: show or focus the thing each sentence talks about.`;
 
-export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network"];
+export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network", "engine", "motorcycle"];
 const ID = /^[a-z0-9_]{1,24}$/;
 const DIRS = ["left", "right", "up", "down"];
 // The word a sentence may use for any item of a kind ("the big gear", "this layer").
-const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage" };
+const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage", engine: "engine stroke part", motorcycle: "motorcycle bike part" };
 
 // ---- Arithmetic for worked examples: a small parser, never eval ----
 /** Evaluates `expr` (numbers, symbols, + - * / ^, brackets) with `values` { symbol: number }. Throws on anything else. */
@@ -240,6 +249,23 @@ export function checkScenes(board, lesson, lines) {
           if (!DIRS.includes(x?.direction)) bad(at, `forces[${i}]: direction is left, right, up or down`);
           if (!num(x?.size, 0.001, 1e9)) bad(at, `forces[${i}]: size is a positive number of newtons`);
         });
+        break;
+      case "engine": {
+        const parts = Array.isArray(d.parts) ? d.parts : [], strokes = Array.isArray(d.strokes) ? d.strokes : [];
+        if (parts.length > 7) bad(at, "parts: at most 7");
+        if (strokes.length > 4) bad(at, "strokes: at most 4");
+        if (!parts.length && !strokes.length) bad(at, "give at least one part or stroke");
+        parts.forEach((x, i) => { if (!ENGINE_PARTS.includes(x?.id)) bad(at, `parts[${i}]: id is one of ${ENGINE_PARTS.join(", ")}`); else item(`parts[${i}]`, x, 22, "label", true); });
+        strokes.forEach((x, i) => { if (!STROKE_IDS.includes(x?.id)) bad(at, `strokes[${i}]: id is one of ${STROKE_IDS.join(", ")}`); else item(`strokes[${i}]`, x, 22, "label", true); });
+        break;
+      }
+      case "motorcycle":
+        list(d.parts, 1, 8, "parts").forEach((x, i) => {
+          if (!BIKE_PARTS.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${BIKE_PARTS.join(", ")}`);
+          item(`parts[${i}]`, x, 22, "label", true);
+          if (x.note !== undefined && !str(x.note, 50)) bad(at, `parts[${i}]: note up to 50 characters`);
+        });
+        if (d.gear !== undefined && !(Number.isInteger(d.gear) && d.gear >= 1 && d.gear <= 6)) bad(at, "gear is a whole number from 1 to 6");
         break;
       case "network":
         list(d.layers, 2, 5, "layers").forEach((x, i) => {

@@ -1,0 +1,81 @@
+{
+ "request": {
+  "topic": "How a motorcycle engine drives the rear wheel",
+  "level": "class11",
+  "notes": null
+ },
+ "id": "motorcycle-engine-to-wheel",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T11:48:04.909Z",
+ "calls": 3,
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "seconds": 59.195,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 20390
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "seconds": 23.718,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 10582
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "seconds": 20.353,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 13695
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "scenes[4] (ratio_math), cue 3",
+    "problem": "Cue 3 focuses on the symbol tau_out (Output torque) while the narration says 'This cuts angular velocity, the rate of spin, down to one third.' Since angular velocity is absent from the equation, highlighting tau_out falsely links the output torque symbol to angular velocity.",
+    "fix": "Either include the speed relation (omega_out = omega_in * N_in / N_out) in the equation scene and focus on omega_out in cue 3, or keep the angular velocity drop in the gearbox scene and use cue 3 in ratio_math to focus on tau_out while explaining how the gear ratio multiplies input torque."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "scenes[4] (ratio_math), cue 2",
+    "problem": "Cue 2 narrates the numerical division ('Dividing forty-five teeth by fifteen teeth gives a gear ratio of three'), but the example values (45 and 15) are not shown until cue 4.",
+    "fix": "Reveal the example values for N_out (45) and N_in (15) in cue 2 when the narration states those numbers, and reveal/focus the final calculation (40 * 45 / 15 = 120 N·m) in cue 4."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "scenes[5] (final_drive), labels and narration",
+    "problem": "The storyboard labels the gearbox with 'Cuts speed to 2000 rpm' and the rear sprocket as 'Rear sprocket (4:1)', but the narration never mentions 2000 rpm or 4:1, and 4:1 is the ratio of the front-to-rear sprocket pair rather than the rear sprocket alone.",
+    "fix": "Label the chain-sprocket reduction as 'Chain drive (4:1)' (or show front/rear tooth counts like 15T to 60T) and mention in the narration that the sprockets provide a 4:1 reduction from 2,000 RPM down to 500 RPM."
+   }
+  ],
+  "levelFit": 8,
+  "summary": "The physics, calculations, and definitions are accurate and well suited to Class 11 rotational motion. There is one visual-narration mismatch in ratio_math where output torque is highlighted while angular velocity is discussed, plus two minor label/cue timing improvements."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: storyboard ratio_math (equation): tokens[4]: id is lowercase letters, digits or _",
+    "rule: storyboard ratio_math (equation): tokens[6]: id is lowercase letters, digits or _",
+    "rule: storyboard ratio_math (equation): cues[0].show: \"N_out\" is not an id in this scene",
+    "rule: storyboard ratio_math (equation): cues[0].show: \"N_in\" is not an id in this scene",
+    "rule: storyboard ratio_math (equation): cues[0].focus: \"N_out\" is not an id in this scene",
+    "rule: storyboard ratio_math (equation): cues[1].focus: \"N_in\" is not an id in this scene",
+    "picture (scenes[4] (ratio_math), cue 3): Cue 3 focuses on the symbol tau_out (Output torque) while the narration says 'This cuts angular velocity, the rate of spin, down to one third.' Since angular velocity is absent from the equation, highlighting tau_out falsely links the output torque symbol to angular velocity. Fix: Either include the speed relation (omega_out = omega_in * N_in / N_out) in the equation scene and focus on omega_out in cue 3, or keep the angular velocity drop in the gearbox scene and use cue 3 in ratio_math to focus on tau_out while explaining how the gear ratio multiplies input torque."
+   ]
+  }
+ ],
+ "finished": "2026-12-12T11:49:49.747Z",
+ "tokens": 44667,
+ "cost": "0 (Gemini free tier, no billing)"
+}

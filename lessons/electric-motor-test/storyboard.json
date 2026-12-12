@@ -1,0 +1,421 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "Why does a current loop stall in a magnet?",
+    "sub": "And how does a half-turn trick keep it spinning?"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "forces",
+   "data": {
+    "object": {
+     "label": "Current Wire",
+     "mass": 0.1
+    },
+    "forces": [
+     {
+      "id": "mag_force",
+      "label": "Magnetic Force",
+      "direction": "right",
+      "size": 4
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "mag_force"
+     ],
+     "focus": "mag_force"
+    },
+    {
+     "show": [],
+     "focus": "mag_force"
+    }
+   ]
+  },
+  {
+   "id": "couple",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "armature",
+     "label": "Armature Coil"
+    },
+    "nodes": [
+     {
+      "id": "poles",
+      "label": "Magnet Poles",
+      "note": "North and South create field"
+     },
+     {
+      "id": "left_arm",
+      "label": "Left Arm",
+      "note": "Current up, pushed inward"
+     },
+     {
+      "id": "right_arm",
+      "label": "Right Arm",
+      "note": "Current down, pushed outward"
+     },
+     {
+      "id": "axle",
+      "label": "Central Axle",
+      "note": "Axis of rotation"
+     }
+    ],
+    "links": [
+     {
+      "from": "poles",
+      "to": "armature",
+      "label": "Magnetic field"
+     },
+     {
+      "from": "armature",
+      "to": "left_arm",
+      "label": "Force inward"
+     },
+     {
+      "from": "armature",
+      "to": "right_arm",
+      "label": "Force outward"
+     },
+     {
+      "from": "armature",
+      "to": "axle",
+      "label": "Twisting couple"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "armature",
+      "poles"
+     ],
+     "focus": "armature"
+    },
+    {
+     "show": [
+      "left_arm",
+      "right_arm"
+     ],
+     "focus": "left_arm"
+    },
+    {
+     "show": [],
+     "focus": "right_arm"
+    },
+    {
+     "show": [
+      "axle"
+     ],
+     "focus": "axle"
+    }
+   ]
+  },
+  {
+   "id": "torque",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "tau",
+      "text": "τ",
+      "meaning": "Torque on the coil in N·m"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "n",
+      "text": "N",
+      "meaning": "Number of coil turns"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "i",
+      "text": "I",
+      "meaning": "Current in amperes"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "a",
+      "text": "A",
+      "meaning": "Coil area in m²"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "b",
+      "text": "B",
+      "meaning": "Magnetic field in teslas"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "sin_theta",
+      "text": "sin(θ)",
+      "meaning": "Sine of angle θ (normal to B)"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "N",
+       "value": 100
+      },
+      {
+       "symbol": "I",
+       "value": 2,
+       "unit": "A"
+      },
+      {
+       "symbol": "A",
+       "value": 0.05,
+       "unit": "m²"
+      },
+      {
+       "symbol": "B",
+       "value": 0.4,
+       "unit": "T"
+      },
+      {
+       "symbol": "sin90",
+       "value": 1
+      }
+     ],
+     "expression": "N * I * A * B * sin90",
+     "result": {
+      "symbol": "τ",
+      "unit": "N·m"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "tau",
+      "n",
+      "i",
+      "a",
+      "b",
+      "sin_theta"
+     ],
+     "focus": "tau"
+    },
+    {
+     "show": [],
+     "focus": "sin_theta"
+    },
+    {
+     "show": [],
+     "focus": "sin_theta"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    },
+    {
+     "show": [],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "stall",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Fixed Wires",
+     "items": [
+      {
+       "id": "fixed_flip",
+       "text": "Twist reverses past vertical"
+      },
+      {
+       "id": "fixed_stall",
+       "text": "Coil pulls back and stalls"
+      }
+     ]
+    },
+    "right": {
+     "title": "Split-Ring Commutator",
+     "items": [
+      {
+       "id": "comm_ring",
+       "text": "Split metal ring spins with coil"
+      },
+      {
+       "id": "comm_brushes",
+       "text": "Carbon brushes feed and flip current"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "fixed_flip"
+     ],
+     "focus": "fixed_flip"
+    },
+    {
+     "show": [
+      "fixed_stall"
+     ],
+     "focus": "fixed_stall"
+    },
+    {
+     "show": [
+      "comm_ring"
+     ],
+     "focus": "comm_ring"
+    },
+    {
+     "show": [
+      "comm_brushes"
+     ],
+     "focus": "comm_brushes"
+    }
+   ]
+  },
+  {
+   "id": "commutator",
+   "kind": "cycle",
+   "data": {
+    "center": "Half-Turn Flip",
+    "steps": [
+     {
+      "id": "horiz",
+      "label": "Horizontal Push",
+      "note": "Max torque accelerates the coil"
+     },
+     {
+      "id": "gap",
+      "label": "Vertical Gap",
+      "note": "Zero torque; inertia carries coil"
+     },
+     {
+      "id": "swap",
+      "label": "Halves Swap Brushes",
+      "note": "Coil current reverses direction"
+     },
+     {
+      "id": "same_spin",
+      "label": "Forward Torque",
+      "note": "Forces push in same spin sense"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "horiz",
+      "gap",
+      "swap",
+      "same_spin"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "horiz"
+    },
+    {
+     "show": [],
+     "focus": "gap"
+    },
+    {
+     "show": [],
+     "focus": "swap"
+    },
+    {
+     "show": [],
+     "focus": "same_spin"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "r1",
+      "text": "Steady current reverses twist past vertical and stalls"
+     },
+     {
+      "id": "r2",
+      "text": "Split-ring commutator flips current every half turn"
+     },
+     {
+      "id": "r3",
+      "text": "Inertia carries the coil over the brief zero-torque gap"
+     },
+     {
+      "id": "r4",
+      "text": "Current reversal turns one snap into continuous spin"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "r1"
+     ],
+     "focus": "r1"
+    },
+    {
+     "show": [
+      "r2"
+     ],
+     "focus": "r2"
+    },
+    {
+     "show": [
+      "r3"
+     ],
+     "focus": "r3"
+    },
+    {
+     "show": [
+      "r4"
+     ],
+     "focus": "r4"
+    }
+   ]
+  }
+ ]
+}

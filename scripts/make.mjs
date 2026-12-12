@@ -13,6 +13,7 @@
 // Nothing Gemini writes is run as code: the storyboard is data, drawn by src/scenes.mjs.
 // Answers are saved in out/cache, so rerunning the same requests is free.
 import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +46,7 @@ const log = {
 };
 const show = (x) => JSON.stringify(x, null, 1);
 const drafts = {};
+let warm = null; // the draft's voice, recorded in the background
 
 async function step(name, request) {
   process.stdout.write(`${name}... `);
@@ -52,13 +54,14 @@ async function step(name, request) {
   const r = await askJson({ fallback: request.model === JUDGE ? MODEL : JUDGE, ...request });
   if (!r.cached) log.calls++;
   console.log(r.cached ? "saved answer" : `${r.seconds.toFixed(0)} s (call ${log.calls}/${MAX_CALLS})`);
-  log.steps.push({ name, seconds: r.seconds, cached: !!r.cached, version: r.version, tokens: r.usage?.totalTokenCount });
+  log.steps.push({ name, seconds: r.seconds, cached: !!r.cached, version: r.version, tokens: r.usage?.totalTokenCount, thinkingTokens: r.usage?.thoughtsTokenCount, thinking: request.thinking ?? "default" });
   return r.data;
 }
 async function stop(message, problems = []) {
   await mkdir(path.join(ROOT, "out", "drafts"), { recursive: true });
   for (const [k, v] of Object.entries({ ...drafts, log })) await writeFile(path.join(ROOT, "out", "drafts", `${id}-${k}.json`), show(v));
   console.log(`\nStopped: ${message}${problems.length ? `\n  - ${problems.slice(0, 6).join("\n  - ")}` : ""}\nDrafts are in out/drafts/${id}-*.json (${log.calls} call(s) used).`);
+  warm?.kill();
   process.exit(1);
 }
 
@@ -107,18 +110,29 @@ const GOAL = `Topic: ${topic}\nLevel: ${levelName}${NOTES}`;
 
 // ---- Call 1: write ----
 const written = await step("1. Writing the explanation and planning the scenes", {
-  system: SYSTEM_WRITER, temperature: 0.6,
+  system: SYSTEM_WRITER, temperature: 0.6, thinking: "low",
   prompt: `${GOAL}\n\nReturn {"lesson": ..., "storyboard": ...}.`,
 });
 let lesson = written.lesson, board = written.storyboard;
 drafts.lesson = lesson; drafts.storyboard = board;
+// While Gemini checks and fixes the draft, record its voice into the cache (the processor is idle meanwhile);
+// narrate.mjs then records only the sentences the fix changed. Nothing here is run from the model's output: it is read as text.
+if (Array.isArray(lesson?.scenes)) {
+  const draftFile = path.join(ROOT, "out", "drafts", `${id}-voice.json`);
+  await mkdir(path.dirname(draftFile), { recursive: true });
+  await writeFile(draftFile, show({ scenes: lesson.scenes.map((sc) => ({ narration: typeof sc?.narration === "string" ? sc.narration : "" })) }));
+  warm = spawn(process.execPath, [path.join(ROOT, "scripts", "narrate.mjs"), "--warm", draftFile, "--parent", String(process.pid)], { cwd: ROOT, stdio: "ignore" });
+  warm.on("error", () => (warm = null));
+}
 // Topics with a kind made for them must use it: those kinds animate and calculate, which a diagram can't.
 const MADE_FOR = [
   [/\bgears?\b|gearbox|transmission|sprocket/i, "gears", "the topic is about gears: show at least one scene with kind \"gears\" (the code turns them and calculates the speeds)"],
   [/newton'?s|\bforces?\b|friction|inertia|accelerat/i, "forces", "the topic is about forces: show at least one scene with kind \"forces\" (the code adds the forces and moves the object)"],
   [/neural|neuron|perceptron|deep learning/i, "network", "the topic is about neural networks: show at least one scene with kind \"network\""],
   [/schedul|round[- ]robin|gantt/i, "timeline", "the topic is about scheduling: show the schedule in at least one scene with kind \"timeline\""],
-  [/\bcycles?\b|krebs|calvin/i, "cycle", "the topic is a cycle: show it in at least one scene with kind \"cycle\""],
+  [/^(?!.*\b(search|game|jet|rocket|steam|web|template|physics|rendering)\s+engines?\b).*(combustion|piston|\b(four|two|4|2)[- ]stroke|spark plug|otto cycle|(car|petrol|gasoline|diesel|motorcycle|bike|vehicle)('s)? engines?|\bengines?\s+(work|run|works|runs)\b|how (an? )?engines?\b)/i, "engine", "the topic is about an engine: show at least one scene with kind \"engine\" (the code runs a real cut-away engine through its strokes)"],
+  [/motor ?cycles?|motorbikes?/i, "motorcycle", "the topic is about motorcycles: show at least one scene with kind \"motorcycle\" (the code draws a real motorcycle and moves its drivetrain)"],
+  [/^(?!.*\b(engines?|stroke|otto|diesel|combustion)\b).*(\bcycles?\b|krebs|calvin)/i, "cycle", "the topic is a cycle: show it in at least one scene with kind \"cycle\""],
 ];
 const rules = (l, b) => {
   if (!l || typeof l !== "object" || !Array.isArray(l.scenes)) return ["lesson: must be an object with a scenes list"];
@@ -183,7 +197,7 @@ function merge(patch) {
 async function fix(name, problems) {
   log.fixes = [...(log.fixes ?? []), { step: name, problems }];
   const patch = await step(name, {
-    system: SYSTEM_WRITER, temperature: 0.4,
+    system: SYSTEM_WRITER, temperature: 0.4, thinking: "low",
     prompt: `${GOAL}\n\nThe lesson:\n${show(lesson)}\n\nThe storyboard:\n${show(board)}\n\nFix every one of these problems and change nothing else:
 - ${problems.join("\n- ")}\n\n${budget(lesson)}\n\n${PATCH}`,
   });
@@ -204,6 +218,8 @@ if (left.length && log.calls < MAX_CALLS) {
 if (left.length) await stop("the lesson still breaks the rules", left);
 
 // ---- Save ----
+// Let the draft's voice finish first: what it recorded is reused, and two voices at once would only slow each other.
+if (warm && warm.exitCode === null) { const t = Date.now(); await new Promise((r) => warm.once("close", r)); console.log(`  Draft voice finished (waited ${((Date.now() - t) / 1000).toFixed(0)} s).`); }
 lesson.version = 1;
 lesson.level = levelName;
 lesson.generated = {

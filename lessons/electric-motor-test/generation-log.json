@@ -1,0 +1,98 @@
+{
+ "request": {
+  "topic": "How an electric motor works",
+  "level": "class12",
+  "notes": null
+ },
+ "id": "electric-motor-test",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T12:51:41.434Z",
+ "calls": 3,
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "seconds": 169.937,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 18341
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "seconds": 57.427,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 8900
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "seconds": 24.176,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 14187
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "omission",
+    "where": "torque scene and storyboard",
+    "problem": "The general Class 12 formula tau = N I A B sin(theta) (where theta is the angle between the normal to the coil plane and the magnetic field) is missing. Although simplifications state that sin(theta) is set to 1, neither the narration nor the torque equation storyboard introduces sin(theta) or explains mathematically why torque drops to zero at the vertical position (theta = 0 deg) and peaks when horizontal (theta = 90 deg).",
+    "fix": "Present the full equation tau = N * I * A * B * sin(theta) in the torque scene and storyboard, define theta as the angle between the coil normal and B, and explicitly substitute sin(90 deg) = 1 in the worked example."
+   },
+   {
+    "severity": "warning",
+    "area": "level",
+    "where": "basics, couple, and keywords",
+    "problem": "The depth is closer to Class 10 than Class 12 board-exam level. NCERT Class 12 Chapter 4 examines F = I l B sin(theta), magnetic dipole moment m = N I A, and the vector torque relation tau = m x B, whereas the lesson relies almost entirely on Fleming's left-hand rule and qualitative motor mechanics.",
+    "fix": "Include F = I l B sin(theta) in the basics scene and introduce the magnetic dipole moment m = N I A alongside tau = N I A B sin(theta) so the lesson matches Class 12 textbook expectations."
+   },
+   {
+    "severity": "warning",
+    "area": "terms",
+    "where": "keywords (torque, inertia) and couple/stall narration",
+    "problem": "Torque is defined as 'A twisting force', which blurs the Class 12 distinction between force (N) and moment of force/torque (N*m). Also, the keywords and narration say 'inertia' while the objective specifies 'rotational inertia' (moment of inertia).",
+    "fix": "Define torque precisely as the turning effect or moment of a force (or couple) about an axis, and consistently use 'rotational inertia' (or moment of inertia) in keywords and narration."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "basics scene and storyboard",
+    "problem": "The narration explains Fleming's left-hand rule and states that magnetic force is perpendicular to both current and field, but the storyboard only displays a wire block and a 4 N force arrow pointing right without showing current or magnetic field directions, and the 4 N magnitude is never mentioned in the narration.",
+    "fix": "Either align the visual/storyboard with the narration by illustrating the perpendicular current and magnetic field directions alongside the force, or state the 4 N value and its parameters in the narration."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "hook and stall scenes vs simplifications",
+    "problem": "Simplifications state that axle friction and resistance are ignored, yet the hook and stall scenes claim a bare current loop 'freezes dead' upright. Without friction or damping, a loop overshoots vertical and oscillates continuously about the equilibrium position rather than stopping dead.",
+    "fix": "Clarify that the restoring torque pulls the coil back past vertical so it oscillates about the vertical equilibrium position and settles upright only once friction/damping removes energy."
+   }
+  ],
+  "levelFit": 5,
+  "summary": "The motor mechanism, split-ring commutator cycle, and 4 N*m numerical calculation are accurate and well-sequenced, but the lesson omits the core Class 12 formula tau = N I A B sin(theta) and related textbook definitions, making it feel closer to Class 10 level."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: storyboard torque (equation): tokens[2]: id is lowercase letters, digits or _",
+    "rule: storyboard torque (equation): tokens[4]: id is lowercase letters, digits or _",
+    "rule: storyboard torque (equation): tokens[6]: id is lowercase letters, digits or _",
+    "rule: storyboard torque (equation): tokens[8]: id is lowercase letters, digits or _",
+    "rule: storyboard torque (equation): cues[1].show: \"N\" is not an id in this scene",
+    "rule: storyboard torque (equation): cues[1].show: \"I\" is not an id in this scene",
+    "rule: storyboard torque (equation): cues[1].show: \"A\" is not an id in this scene",
+    "rule: storyboard torque (equation): cues[1].show: \"B\" is not an id in this scene",
+    "rule: storyboard torque (equation): cues[1].focus: \"N\" is not an id in this scene",
+    "omission (torque scene and storyboard): The general Class 12 formula tau = N I A B sin(theta) (where theta is the angle between the normal to the coil plane and the magnetic field) is missing. Although simplifications state that sin(theta) is set to 1, neither the narration nor the torque equation storyboard introduces sin(theta) or explains mathematically why torque drops to zero at the vertical position (theta = 0 deg) and peaks when horizontal (theta = 90 deg). Fix: Present the full equation tau = N * I * A * B * sin(theta) in the torque scene and storyboard, define theta as the angle between the coil normal and B, and explicitly substitute sin(90 deg) = 1 in the worked example."
+   ]
+  }
+ ],
+ "finished": "2026-12-12T12:58:19.100Z",
+ "tokens": 41428,
+ "cost": "0 (Gemini free tier, no billing)"
+}

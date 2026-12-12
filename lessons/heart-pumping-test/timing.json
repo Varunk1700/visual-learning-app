@@ -1,0 +1,185 @@
+{
+ "voice": "af_heart",
+ "duration": 137.963,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 14.611,
+   "lines": [
+    {
+     "text": "Every minute, a fist-sized muscle pushes five liters of blood without resting.",
+     "start": 0.7,
+     "end": 5.85
+    },
+    {
+     "text": "It handles stale and fresh blood simultaneously without letting them mix.",
+     "start": 5.85,
+     "end": 10.468
+    },
+    {
+     "text": "How does one pump drive two loops in one direction?",
+     "start": 10.818,
+     "end": 13.411
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 14.611,
+   "end": 34.969,
+   "lines": [
+    {
+     "text": "A central wall called the septum splits the heart into two pumps.",
+     "start": 14.611,
+     "end": 18.791
+    },
+    {
+     "text": "Each side pairs an upper receiving atrium with a thick lower ventricle.",
+     "start": 18.791,
+     "end": 22.95
+    },
+    {
+     "text": "The right side sends oxygen-poor blood to the lungs, while the left supplies the body.",
+     "start": 23.3,
+     "end": 28.86
+    },
+    {
+     "text": "Between chambers and exits, each one-way valve snaps shut to stop backflow.",
+     "start": 28.86,
+     "end": 33.769
+    }
+   ]
+  },
+  {
+   "id": "conduction",
+   "start": 34.969,
+   "end": 57.038,
+   "lines": [
+    {
+     "text": "To empty properly, the upper chambers must squeeze before the lower ones.",
+     "start": 34.969,
+     "end": 39.579
+    },
+    {
+     "text": "A pacemaker patch in the right atrium, the sinoatrial node, fires first.",
+     "start": 39.579,
+     "end": 44.234
+    },
+    {
+     "text": "Its electrical wave squeezes the atria, then pauses briefly while ventricles finish filling.",
+     "start": 44.584,
+     "end": 51.114
+    },
+    {
+     "text": "Fast conducting fibers then trigger a strong squeeze from the bottom tip upward.",
+     "start": 51.114,
+     "end": 55.838
+    }
+   ]
+  },
+  {
+   "id": "cycle",
+   "start": 57.038,
+   "end": 84.755,
+   "lines": [
+    {
+     "text": "At seventy-two beats per minute, each cardiac cycle takes zero point eight seconds.",
+     "start": 57.038,
+     "end": 62.878
+    },
+    {
+     "text": "During diastole, all four chambers relax and blood flows gently downward.",
+     "start": 62.878,
+     "end": 67.613
+    },
+    {
+     "text": "Next, atrial systole squeezes the upper chambers to top up the ventricles.",
+     "start": 67.963,
+     "end": 72.983
+    },
+    {
+     "text": "Ventricular systole then snaps entry valves shut, creating the first heart sound.",
+     "start": 72.983,
+     "end": 78.134
+    },
+    {
+     "text": "As ventricles relax into diastole, exit valves snap shut for the second sound.",
+     "start": 78.484,
+     "end": 83.555
+    }
+   ]
+  },
+  {
+   "id": "pressure",
+   "start": 84.755,
+   "end": 100.096,
+   "lines": [
+    {
+     "text": "Both ventricles pump equal blood per beat, yet their walls differ sharply.",
+     "start": 84.755,
+     "end": 90.005
+    },
+    {
+     "text": "The right ventricle pushes blood a short path to delicate lungs at low pressure.",
+     "start": 90.005,
+     "end": 94.395
+    },
+    {
+     "text": "The left ventricle needs a much thicker wall to reach the entire body.",
+     "start": 94.745,
+     "end": 98.896
+    }
+   ]
+  },
+  {
+   "id": "output",
+   "start": 100.096,
+   "end": 121.022,
+   "lines": [
+    {
+     "text": "Each beat ejects a stroke volume of about seventy milliliters per ventricle.",
+     "start": 100.096,
+     "end": 104.966
+    },
+    {
+     "text": "Multiply that by heart rate to calculate cardiac output per minute.",
+     "start": 104.966,
+     "end": 108.858
+    },
+    {
+     "text": "At seventy-two beats per minute, flow reaches five thousand forty milliliters per minute.",
+     "start": 109.208,
+     "end": 114.728
+    },
+    {
+     "text": "During exercise, cardiac output climbs through faster beats and stronger squeezes.",
+     "start": 114.728,
+     "end": 119.822
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 121.022,
+   "end": 137.963,
+   "lines": [
+    {
+     "text": "A central septum lets one organ run two separate blood loops cleanly.",
+     "start": 121.022,
+     "end": 125.922
+    },
+    {
+     "text": "Timed electrical waves and one-way valves keep blood moving strictly forward.",
+     "start": 125.922,
+     "end": 130.702
+    },
+    {
+     "text": "Adjustable beat speed and squeeze force match supply to your body's demand.",
+     "start": 131.052,
+     "end": 135.463
+    }
+   ]
+  }
+ ]
+}
