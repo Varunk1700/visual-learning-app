@@ -64,13 +64,13 @@ struct LessonScreen: View {
 
     var body: some View {
         let lesson = Result { try Lesson.load(id: id) }
-        switch (lesson, Lesson.videoURL(id: id)) {
-        case (.success(let lesson), .some(let video)):
-            LessonView(lesson: lesson, videoURL: video)
+        switch (lesson, Lesson.source(id: id)) {
+        case (.success(let lesson), .some(let source)):
+            LessonView(lesson: lesson, source: source)
         case (.failure(let error), _):
             problem(error.localizedDescription)
         case (.success, .none):
-            problem("\(id).mp4 is missing from the app.")
+            problem("Neither \(id).mp4 nor \(id).html is in the app.")
         }
     }
 }

@@ -42,7 +42,10 @@ test("every lesson in the app's catalog has its JSON and video, and decodes", ()
   assert.ok(lessons.length >= 1);
   for (const e of lessons) {
     assert.ok(str(e.id) && str(e.title) && str(e.objective) && str(e.level) && num(e.duration), `catalog entry ${e.id}`);
-    assert.ok(existsSync(path.join(DIR, `${e.id}.mp4`)), `${e.id}.mp4 is in the app`);
+    const video = existsSync(path.join(DIR, `${e.id}.mp4`));
+    const live = existsSync(path.join(DIR, `${e.id}.html`)) && existsSync(path.join(DIR, `${e.id}.m4a`));
+    assert.ok(video !== live, `${e.id}: the app needs either ${e.id}.mp4 or ${e.id}.html with ${e.id}.m4a, not both`);
+    if (live) assert.match(readFileSync(path.join(DIR, `${e.id}.html`), "utf8"), new RegExp(`src="${e.id}\\.m4a"`), `${e.id}.html plays ${e.id}.m4a`);
     const l = json(`${e.id}.json`);
     assertDecodable(l, e.id);
     assert.deepEqual(catalogEntry(l), e, `${e.id}: the catalog row matches the lesson`);

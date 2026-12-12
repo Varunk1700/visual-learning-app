@@ -7,9 +7,9 @@ struct LessonView: View {
     @State private var model: PlayerModel
     @Environment(ProgressStore.self) private var progress
 
-    init(lesson: Lesson, videoURL: URL) {
+    init(lesson: Lesson, source: PlayerModel.Source) {
         self.lesson = lesson
-        _model = State(initialValue: PlayerModel(url: videoURL))
+        _model = State(initialValue: PlayerModel(source: source))
     }
 
     var body: some View {
@@ -21,9 +21,12 @@ struct LessonView: View {
                 }
 
                 VStack(spacing: 12) {
-                    VideoPlayer(player: model.player)
+                    screen
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                    if model.webView != nil {
+                        LiveControls(model: model, duration: lesson.duration)
+                    }
                     caption
                 }
 
@@ -43,7 +46,16 @@ struct LessonView: View {
             if now >= lesson.duration - 3 { progress.markWatched(lesson.id) }
         }
         // Stop the narration when going back to the list.
-        .onDisappear { model.player.pause() }
+        .onDisappear { model.pause() }
+    }
+
+    @ViewBuilder
+    private var screen: some View {
+        if let player = model.player {
+            VideoPlayer(player: player)
+        } else if let webView = model.webView {
+            LiveScreen(webView: webView)
+        }
     }
 
     // Caption under the video, with keywords in bold. Fixed height so the page doesn't jump.

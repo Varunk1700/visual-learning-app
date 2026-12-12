@@ -74,9 +74,11 @@ struct Lesson: Decodable {
         return try JSONDecoder().decode(Lesson.self, from: Data(contentsOf: url))
     }
 
-    /// The lesson's video, <id>.mp4, if it is in the app.
-    static func videoURL(id: String, in bundle: Bundle = .main) -> URL? {
-        bundle.url(forResource: id, withExtension: "mp4")
+    /// How the lesson plays: its video <id>.mp4, or live from <id>.html, whichever is in the app.
+    static func source(id: String, in bundle: Bundle = .main) -> PlayerModel.Source? {
+        if let video = bundle.url(forResource: id, withExtension: "mp4") { return .video(video) }
+        if let page = bundle.url(forResource: id, withExtension: "html") { return .live(page: page) }
+        return nil
     }
 
     enum LoadError: LocalizedError {
