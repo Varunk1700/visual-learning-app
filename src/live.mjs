@@ -5,7 +5,7 @@
 // (where browsers refuse to load module files).
 //
 // The page is driven from outside through window.live:
-//   live.play(), live.pause(), live.seek(seconds)
+//   live.play(), live.pause(), live.seek(seconds), live.rate = 1.25
 // and reports { t, playing, ended } about ten times a second to
 // window.webkit.messageHandlers.live (the iPhone app), or to the parent page
 // when it is shown in an iframe (the web app).
@@ -72,6 +72,8 @@ window.live = {
   pause: () => voice.pause(),
   seek: (t) => { voice.currentTime = Math.max(0, Math.min(t, scene.duration)); },
   get time() { return voice.currentTime; },
+  get rate() { return voice.playbackRate; },
+  set rate(r) { voice.playbackRate = Math.max(0.5, Math.min(2, Number(r) || 1)); },
 };
 document.addEventListener("click", () => (voice.paused ? voice.play() : voice.pause()));
 </script>

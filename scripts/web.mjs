@@ -53,7 +53,9 @@ async function listLessons() {
     const lesson = await readJson(path.join(ROOT, "lessons", id, "lesson.json"));
     const timing = await readJson(path.join(ROOT, "lessons", id, "timing.json"));
     const made = (await stat(path.join(ROOT, "lessons", id, "lesson.json"))).mtimeMs;
-    out.push({ id, title: lesson.title, objective: lesson.objective, level: lesson.level, duration: timing.duration, media, made, generated: Boolean(lesson.generated) });
+    const times = await readJson(path.join(ROOT, "lessons", id, "made.json")).catch(() => null);
+    out.push({ id, title: lesson.title, objective: lesson.objective, level: lesson.level, duration: timing.duration, media, made, generated: Boolean(lesson.generated),
+      mp4: Boolean(await videoFile(id)), madeIn: times && { total: times.total, watchableAfter: times.watchableAfter } });
   }
   return out.sort((a, b) => b.made - a.made);
 }
