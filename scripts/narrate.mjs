@@ -9,7 +9,7 @@ import { chunks, joinWav, sentences, sentenceStarts } from "../src/speech.mjs";
 import { readFile } from "node:fs/promises";
 
 const arg = process.argv.indexOf("--lesson");
-const LESSON = arg > 0 ? process.argv[arg + 1] : "tlb-miss";
+const LESSON = arg > 0 ? process.argv[arg + 1] : "cpu-scheduling";
 if (!/^[a-z0-9-]+$/.test(LESSON)) throw new Error("Bad lesson id");
 
 const VOICE = "af_heart", SPEED = 0.95;

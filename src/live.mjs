@@ -7,7 +7,8 @@
 // The page is driven from outside through window.live:
 //   live.play(), live.pause(), live.seek(seconds)
 // and reports { t, playing, ended } about ten times a second to
-// window.webkit.messageHandlers.live (the iPhone app) when it exists.
+// window.webkit.messageHandlers.live (the iPhone app), or to the parent page
+// when it is shown in an iframe (the web app).
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,7 +49,8 @@ ${code}
 const lesson = ${embed(lesson)}, timing = ${embed(timing)}, board = ${embed(board)};
 const scene = build(document.getElementById("stage"), board, timing, lesson, { show: false });
 const voice = document.getElementById("voice");
-const report = window.webkit?.messageHandlers?.live;
+const report = window.webkit?.messageHandlers?.live
+  ?? (window.parent !== window ? { postMessage: (m) => window.parent.postMessage({ live: m }, location.origin === "null" ? "*" : location.origin) } : null);
 let shown = -1, lastReport = 0;
 
 // Draw only when the time has moved, so a paused lesson costs nothing.

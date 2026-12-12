@@ -37,6 +37,14 @@ npm run render -- --lesson <id>           # optional: out/<id>.mp4, and --clean 
 npm run app                               # copies the lessons into ios/Lesson/Resources
 ```
 
+## The web app (on your own computer)
+
+```
+npm run web        # then open http://127.0.0.1:4321
+```
+
+Type a topic, watch each step tick off, then watch the lesson: the animation plays live with captions, chapters, keywords, a transcript and the quiz. Progress is saved in your browser only. The server listens on this computer only and keeps the Gemini key to itself; one lesson is made at a time, and a topic no visual module can teach yet is refused before any Gemini call.
+
 ## The generator
 
 `scripts/generate.mjs` uses Google's Gemini on the free tier, with no billing. Store your key as the environment variable `GEMINI_API_KEY` on your own machine; never put it in a file in this repo. Free-tier requests may be used by Google to improve its products, so send topics only.

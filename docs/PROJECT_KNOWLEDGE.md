@@ -53,24 +53,18 @@ The owner originally asked for characters, colour and reels-style hooks, and the
 ## 3. Commands
 
 ```
-npm test                                                          # 39 tests; all pass
-node scripts/generate.mjs --topic "..." --id my-id [--style studio|vivid] [--calls 5]
+npm test                                                          # 44 tests; all pass
+npm run web                                                       # the local web app: http://127.0.0.1:4321
+node scripts/generate.mjs --topic "..." --id my-id [--calls 5]    # refuses topics no visual module can teach
 node scripts/narrate.mjs --lesson my-id                           # Kokoro voice + timing.json (local, free)
 node scripts/render.mjs --lesson my-id --at 2.5,10,40             # PNG stills in out/ for checking
-node scripts/render.mjs --lesson my-id                            # full MP4 with captions -> out/my-id.mp4
-node scripts/render.mjs --lesson my-id --clean                    # no captions (for the app)
-node scripts/app-assets.mjs                                       # copy lessons into the iOS app
+node scripts/render.mjs --lesson my-id [--clean]                  # MP4 (WebCodecs in Edge); --clean has no captions
+npm run app                                                       # copy lessons into the iOS app
 ```
 
-Contact sheet of stills (`sheet.sh` does **not** pass `--lesson`, so do it directly):
-```
-F=$(node -p "require('ffmpeg-static')"); rm -f out/at-*.png
-node scripts/render.mjs --lesson round-robin --at 2.5,5.5,9.5,...
-cat out/at-*.png | "$F" -y -f image2pipe -c:v png -i - -vf "scale=640:-1,tile=3x6" -frames:v 1 out/sheet.png
-```
-**Always look at a contact sheet before a full render.** That is how framing bugs get caught.
+**Always look at stills before a full render.** That is how framing bugs get caught.
 
-**Render speed (measured 12 Dec, Intel Iris Xe).** Pro lessons are encoded to H.264 inside Edge with WebCodecs on the GPU; ffmpeg only adds the sound. The 2:19 round-robin video takes **57 s** this way. The old screenshot path, still used for the 3D styles, took 41 s per 20 s of video, so about 4.8 minutes for this lesson. Use `--until 20` for timing tests and `--screenshots` to force the old path. The WebCodecs stream is full-range, so it is tagged full-range; tagging it limited-range crushed the blacks.
+**Render speed (measured 12 Dec, Intel Iris Xe).** Pro lessons are encoded to H.264 inside Edge with WebCodecs on the GPU; ffmpeg only adds the sound. The 2:19 round-robin video takes **57 s** this way. The old screenshot path (removed with the 3D looks) took about 4.8 minutes for this lesson. Use `--until 20` for timing tests. The WebCodecs stream is full-range, so it is tagged full-range; tagging it limited-range crushed the blacks.
 
 **Speed plan for the product (owner: a student must get a lesson in a few minutes).** The biggest win is not rendering an MP4 at all: the iPhone app plays `pro.mjs` live in a web view from `lesson.json` + `storyboard.json` + the voice file, so generation is only Gemini plus Kokoro (about 2-4 minutes). MP4s stay for sharing and the portfolio.
 
@@ -138,33 +132,9 @@ The owner's main complaint about the first round-robin video (1:40, 9.3 s hook) 
 
 ---
 
-## 6. Storyboard gotchas (learned by rendering)
+## 6. Removed on 13 Dec: the 3D looks
 
-**Camera and layout**
-- Back objects (`table`, `stack`, `spot`, `line`, `counter`, `timeline`) stand in **one row, in the order listed**, with **at most 6 in all**.
-- A `focus` frames everything from its leftmost to its rightmost object. If the focused objects are far apart in the row, the shot goes wide and everything becomes tiny.
-  - **Order the objects so that each focus group stands side by side**, and keep focus groups to 2–3 neighbours.
-  - Example: `fcfs, ready, cpu, rr, quantum, tiny`. Then "ready, cpu, rr", "fcfs, ready, cpu" and "quantum, tiny" are each contiguous.
-- List a `line` just before the `spot` it feeds.
-
-**Characters and queues**
-- Characters join a line with **`enqueue`**, never `move ... to: line` (`move` only goes to a spot, `wait` or `beside`).
-- `dequeue` takes the front of the line. You can't dequeue from an empty line or enqueue someone who is already in it, and the checker follows the queue state beat by beat.
-- Before the next `dequeue ... to: cpu`, take the current occupant off the spot (`enqueue` it, `move` it to `wait`, or `hide` it).
-- To reset a queue to a fixed order, empty it and re-`enqueue` everyone in order. Enqueueing a hidden character brings it back.
-
-**Timelines**
-- A timeline's `span` is 2–24 whole units, and segment `length` is a whole number.
-- Segments never reset, so **use one timeline per comparison** (for example first-come-first-served vs round-robin).
-- For half-milliseconds, set the unit to `"½ ms"` and double the lengths.
-
-**Labels, diagrams, counters, beats**
-- Label text is up to 24 characters; a timeline title is up to 16.
-- Diagram steps are up to 12 characters and row labels up to 14. Steps appear with **`show: "diagram.row[i].step[j]"`**, not `highlight` (`highlight` is for table rows and cells).
-- A counter switches to one decimal place for good once it counts to a non-integer (so 3 shows as "3.0").
-- Use `at` (0–1 through the sentence) to sequence several moves inside one long sentence, and `shift` to clear the stage just before a sentence.
-- At most 8 actions per beat, and every sentence needs at least one beat.
-- `timing.json` comes from `narrate.mjs`. **Re-narrate after any narration edit**, or a test fails with `Cannot read properties of undefined (reading 'start')`.
+The classic, vivid and studio 3D looks (`engine.mjs`, `kit.mjs`, `characters.mjs`, `sfx.mjs`, the beat-by-beat storyboard and its checker, three.js) were removed when the owner asked to cut over-built parts. Only the pro look is drawn now. The last version with them is the git tag `before-cleanup`. The TLB lesson keeps its finished video in the app; `app-assets.mjs` reuses `ios/Lesson/Resources/tlb-miss.mp4` because the lesson can no longer be rendered.
 
 ---
 
@@ -244,12 +214,21 @@ The full notes are in `reference_library/PILOT_SHOT_BY_SHOT.md`, in the research
 - Tested in Edge from file:// at 844x390: no errors, 61 frames a second, frames match the video. Audio took about 0.9 s to start in headless Edge. Not yet tried on an iPhone: fonts fall back from Bahnschrift to the system font there, and whether a web view's audio ignores the silent switch is unverified.
 - The Gemini answer cache was already on by default (`out/cache/gemini`, set in `generate.mjs`); a rerun of the same topic replays saved answers for free until a prompt changes.
 
+## 8f. 13 Dec: cleanup, then the local web app
+
+- Owner asked to delete merged branches and over-built parts, then start a local web app first (the iPhone app later). Branches `app-lesson-list` and `live-playback` deleted after merging; 3D looks removed (section 6).
+- `npm run web` (`scripts/web.mjs`, page in `web/`): type a topic, watch the six steps, then watch the lesson live in the browser with captions, chapters, keywords, transcript and quiz; progress in localStorage. Old video lessons (tlb-miss) play as video.
+- Safety: listens on 127.0.0.1 only (ask the owner before opening it to the phone over Wi-Fi); the key stays in the server; one job at a time; requests from another site are refused; the topic is passed to `generate.mjs` without a shell; lesson ids are checked; a new lesson never overwrites an old one.
+- `moduleFor(topic)` in `procheck.mjs` refuses topics no visual module can teach, before any Gemini call (the generator checks it too).
+- The live page also reports its time to a parent page (`postMessage`), so the web page reuses `src/live.mjs` unchanged otherwise.
+- First real run from the web page (13 Dec), topic "How the time quantum changes Round-Robin response time": all 5 calls used in 6.4 minutes (76, 60, 113, 18, 105 s; one 503 retry), then **stopped**: narration 367 words, over the 360 limit. Facts check found 1 error, story 5.6/10. Drafts in `out/drafts/how-the-time-quantum-changes-round-robin-*.json`. The voice step and the "Ready" screen of the web app have not run yet for a new lesson.
+
 ## 9. Next steps (in order)
 
-1. Owner: sideload and try the builds. `app-lesson-list` plays both lessons as videos; `live-playback` plays cpu-scheduling live. If live works on the phone, merge `live-playback` (it contains `app-lesson-list`) into main.
-2. If live works: make live the default for pro lessons, so a new lesson goes from prompt to phone in about 4 minutes (Gemini about 3 min, Kokoro about 1 min).
-3. A second visual module for the next topic family (paging, deadlocks...), so pro generation works beyond CPU scheduling.
-4. Optionally: a `--draft` mode, and more local auto-repair so call 5 fails less often.
+1. Make generation pass more often within 5 calls: the fix call (5) made the script longer. Options: tell call 5 the current word count and the limit; or a local check that asks call 3 for 280-320 words. Then retry the topic above (with the owner's OK; it costs up to 5 free calls).
+2. With the owner's OK: let the phone open the web app over home Wi-Fi (listen on the LAN address, with a simple code so only the owner can start lessons).
+3. A second visual module for the next topic family (paging, deadlocks...), so the app can teach more than CPU scheduling.
+4. Later: host the web app publicly (needs a plan for the Gemini key and costs: owner decision).
 
 ---
 

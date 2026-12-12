@@ -21,7 +21,7 @@ import { askJson, MODEL, JUDGE } from "../src/gemini.mjs";
 import { checkLesson, estimateSeconds, hookProblems } from "../src/lessoncheck.mjs";
 import { check as checkBoard } from "../src/storyboard.mjs";
 import { ANCHORS, judgeSchema, rubricText, verdict, feedback } from "../src/quality.mjs";
-import { checkData } from "../src/procheck.mjs";
+import { checkData, moduleFor } from "../src/procheck.mjs";
 import { factSheet } from "../src/scheduling.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,6 +31,7 @@ const topic = arg("topic")?.trim();
 if (!topic || topic.length > 200) throw new Error('Give a topic: node scripts/generate.mjs --topic "Round-robin CPU scheduling"');
 const id = arg("id") ?? topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 if (!/^[a-z0-9-]+$/.test(id)) throw new Error("Bad lesson id");
+if (!moduleFor(topic)) throw new Error(`No visual module can teach "${topic}" yet. So far: CPU scheduling (First-Come First-Served, Round-Robin, time quantum, context switches).`);
 const MAX_CALLS = Number(arg("calls") ?? 5);
 if (!(Number.isInteger(MAX_CALLS) && MAX_CALLS >= 5 && MAX_CALLS <= 20)) throw new Error("--calls: 5 to 20");
 

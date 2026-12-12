@@ -5,6 +5,12 @@
 import { fcfs, roundRobin, stats } from "./scheduling.mjs";
 
 export const MODULES = ["cpu-scheduling"];
+/** Which topics each visual module can teach. A topic that fits none would be forced into the wrong pictures. */
+export const MODULE_TOPICS = {
+  "cpu-scheduling": /cpu|schedul|round[- ]?robin|fcfs|first[- ]come|time[- ](quantum|slice)|quantum|context[- ]switch|preempt|convoy|response time|turnaround/i,
+};
+/** The module that can teach a topic, or null. */
+export const moduleFor = (topic) => Object.keys(MODULE_TOPICS).find((m) => MODULE_TOPICS[m].test(topic)) ?? null;
 export const ACTS = ["hook", "problem", "idea", "demonstration", "compare", "twist", "payoff", "recap"];
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
   "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
