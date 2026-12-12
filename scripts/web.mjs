@@ -197,8 +197,9 @@ async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
 /** Gemini's free-quota messages, in words for a student. */
 function friendly(message) {
   const m = String(message ?? "");
-  // The quota check's own sentences are already written for the student.
-  if (/^(Google reported that|KRWAL's own count)/.test(m)) return m;
+  // The quota check's and the unknown-outcome messages are already written for the student
+  // (and "Generate" must not be read as "rate" below).
+  if (/^(Google reported that|KRWAL's own count)/.test(m) || /did not send it again on its own/.test(m)) return m;
   const hours = m.match(/resets about (\d+) h/)?.[1];
   if (/free requests for today|out of free quota|quota/i.test(m))
     return `Today's free Gemini limit is used up${hours ? `; it resets in about ${hours} hours (midnight Pacific time)` : ""}.`
@@ -223,8 +224,12 @@ function fail(message) {
 function logJob() {
   let failure = null;
   if (job.state === "failed") {
-    try { failure = JSON.parse(readFileSync(path.join(ROOT, "out", "drafts", `${job.id}-log.json`), "utf8")).error?.category ?? null; } catch {}
-    failure ??= job.watchable ? "narration-or-render" : "unknown";
+    // make.mjs's log, if this job wrote it (a log left by an earlier run of the same id is not this job's).
+    try {
+      const l = JSON.parse(readFileSync(path.join(ROOT, "out", "drafts", `${job.id}-log.json`), "utf8"));
+      if (Date.parse(l.started) >= job.started - 5000) failure = l.error?.category ?? null;
+    } catch {}
+    failure ??= `failed while: ${STEPS[job.step] ?? "starting"}`;
   }
   try {
     mkdirSync(USAGE, { recursive: true });
@@ -358,7 +363,7 @@ const server = http.createServer(async (req, res) => {
       const quota = checkQuota({ [MODEL]: 1 });
       if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
       try { return send(res, 200, await pdfToText(pdf, user.id)); }
-      catch (e) { const why = friendly(e.message ?? e); return send(res, 502, { error: why.startsWith("Today's") || why.startsWith("Gemini is busy") ? why : `The PDF could not be read: ${why.slice(0, 200)}` }); }
+      catch (e) { const why = friendly(e.message ?? e); return send(res, 502, { error: why.startsWith("Today's") || why.startsWith("Gemini is busy") ? why : `The PDF could not be read: ${why.slice(0, 400)}` }); }
     }
     if (url.pathname === "/api/make" && req.method === "POST") {
       if (!signedIn()) return;
