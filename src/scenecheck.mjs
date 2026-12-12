@@ -64,7 +64,7 @@ Every scene also has "cues": one per sentence of its narration, in order: {"show
 Make the picture follow the words: show or focus the thing each sentence talks about.`;
 
 export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network", "engine", "motorcycle", "circuit", "motor", "heart", "orbit"];
-const ID = /^[a-z0-9_]{1,24}$/;
+export const ID = /^[a-z0-9_]{1,24}$/;
 const DIRS = ["left", "right", "up", "down"];
 // The word a sentence may use for any item of a kind ("the big gear", "this layer").
 const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage", engine: "engine stroke part", motorcycle: "motorcycle bike part", circuit: "circuit bulb resistor resistance load lamp", motor: "motor generator part", heart: "heart blood phase", orbit: "orbit planet moon body" };
@@ -163,8 +163,9 @@ export function computed(scene) {
   return {};
 }
 
-/** Problems with a "scenes" storyboard, written so they can go back to the model. `lines`: sentences of each scene, by id. */
-export function checkScenes(board, lesson, lines) {
+/** Problems with a "scenes" storyboard, written so they can go back to the model. `lines`: sentences of each scene, by id.
+ *  `seen` (optional): a Map that receives each scene's items (id -> the words that name it), for src/cuerepair.mjs. */
+export function checkScenes(board, lesson, lines, seen) {
   const out = [];
   const bad = (where, msg) => out.push(`${where}: ${msg}`);
   const str = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
@@ -359,6 +360,7 @@ export function checkScenes(board, lesson, lines) {
         break;
     }
 
+    seen?.set(sc.id, items);
     // Cues: one per sentence, naming real items. The picture must follow the words.
     const said = lines[sc.id] ?? [];
     if (sc.kind === "title") return; // nothing to reveal or highlight: its cues don't matter
@@ -384,7 +386,7 @@ export function checkScenes(board, lesson, lines) {
 const STOP = new Set(["the", "and", "for", "with", "from", "into", "that", "this", "than", "then", "each", "your", "their", "what", "when", "where", "which"]);
 // Words of 3+ letters, and short names with digits such as "p1" or "co2".
 const words = (s) => String(s ?? "").toLowerCase().normalize("NFKD").match(/[a-z0-9]+/g)?.filter((w) => !STOP.has(w) && (w.length >= 3 || /\d/.test(w) && /[a-z]/.test(w))) ?? [];
-function shares(label, sentence) {
+export function shares(label, sentence) {
   const a = words(label);
   if (!a.length) return true; // a pure symbol such as "F": nothing to compare
   const b = words(sentence);

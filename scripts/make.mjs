@@ -20,6 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { askJson, MODEL, JUDGE, tokens } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds } from "../src/quota.mjs";
+import { repairCues } from "../src/cuerepair.mjs";
 import { checkLesson, estimateSeconds, CLICHES } from "../src/lessoncheck.mjs";
 import { check as checkBoard } from "../src/storyboard.mjs";
 import { KINDS_GUIDE } from "../src/scenecheck.mjs";
@@ -192,8 +193,23 @@ const rules = (l, b) => {
   for (const [re, kind, msg] of MADE_FOR) if (re.test(topic) && !kinds.has(kind)) p.push(`storyboard: ${msg}`);
   return p;
 };
-const firstRules = rules(lesson, board);
+let firstRules = rules(lesson, board);
 console.log(`  ${lesson?.scenes?.length ?? 0} scenes, ${wordsOf(lesson)} words; kinds: ${(board?.scenes ?? []).map((s) => s.kind).join(", ") || "none"}`);
+// Bookkeeping slips with one right answer (an id in the wrong form, a cue naming an item by another spelling)
+// are fixed here, without a request (src/cuerepair.mjs). The writer's draft as it came is kept beside the log.
+if (firstRules.some((p) => p.startsWith("storyboard ")) && Array.isArray(lesson?.scenes)) {
+  const asWritten = structuredClone(board);
+  const repairs = repairCues(board, lesson);
+  if (repairs.length) {
+    const before = firstRules.length;
+    firstRules = rules(lesson, board);
+    const firstDraft = path.join(ROOT, "out", "drafts", `${id}-first-draft.json`);
+    await mkdir(path.dirname(firstDraft), { recursive: true });
+    await writeFile(firstDraft, show({ lesson, storyboard: asWritten }));
+    log.localRepair = { problemsBefore: before, problemsAfter: firstRules.length, repairs, firstDraft: path.relative(ROOT, firstDraft).replaceAll("\\", "/") };
+    console.log(`  Fixed ${repairs.length} id or cue slip(s) here: ${before} rule problem(s) became ${firstRules.length}.`);
+  }
+}
 if (firstRules.length) console.log(`  The rules found ${firstRules.length} problem(s); they go to the fix.`);
 
 // ---- Call 2: examine ----
