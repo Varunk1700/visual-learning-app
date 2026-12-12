@@ -168,7 +168,7 @@ async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
   }
   const generated = await run("make.mjs", args, note);
   if (job.state === "cancelled") return;
-  if (generated !== 0) return fail(whyStopped(job.log) || "the generator stopped; see Details");
+  if (generated !== 0) return fail(friendly(whyStopped(job.log)) || "the generator stopped; see Details");
   enter(3);
   const voiced = await run("narrate.mjs", ["--lesson", id], note);
   if (job.state === "cancelled") return;
@@ -185,6 +185,15 @@ async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
   const made = { total: (job.finished - job.started) / 1000, watchableAfter: (job.watchable - job.started) / 1000,
     stages: job.stages.map(({ name, seconds }) => ({ name, seconds: Math.round(seconds * 10) / 10 })), date: new Date().toISOString() };
   await writeFile(path.join(ROOT, "lessons", id, "made.json"), JSON.stringify(made, null, 1) + "\n").catch(() => {});
+}
+/** Gemini's free-quota messages, in words for a student. */
+function friendly(message) {
+  const m = String(message ?? "");
+  const hours = m.match(/resets about (\d+) h/)?.[1];
+  if (/free requests for today|out of free quota|quota/i.test(m))
+    return `Today's free Gemini limit is used up${hours ? `; it resets in about ${hours} hours` : ""}. Your notes are kept on this page, so try again then.`;
+  if (/429|rate|too many requests/i.test(m)) return "Gemini is busy right now. Wait a minute, then try again.";
+  return m;
 }
 /** The generator's own reason: its "Stopped:" line and the problems listed under it, or the last error. */
 function whyStopped(log) {
@@ -227,7 +236,8 @@ async function bytes(req, max) {
 
 // A PDF of the student's notes becomes text with one Gemini call, shown to the student before the lesson is made.
 const PDF_SYSTEM = `You copy study material out of a PDF for a student's lesson. Return {"title": the topic in 3 to 8 words, "text": the material}.
-Copy the text faithfully in reading order: headings, definitions, explanations, formulas (as plain text or Unicode, e.g. v = u + at, x², ∫), worked examples and
+Copy the text faithfully in reading order, keeping its layout as plain lines: each heading, formula, list item and table row on its own line,
+with a blank line between sections. Keep headings, definitions, explanations, formulas (as plain text or Unicode, e.g. v = u + at, x², ∫), worked examples and
 table contents. Describe a diagram in one sentence only when it carries information. Leave out page numbers, headers, footers and decoration. Do not add
 facts, explanations or comments of your own. Write at most 28000 characters; if the PDF is longer, keep the start and the main topic.`;
 async function pdfToText(pdf) {
@@ -305,7 +315,7 @@ const server = http.createServer(async (req, res) => {
       if (!pdf) return send(res, 413, { error: "That PDF is over 10 MB. Upload the chapter this lesson is about." });
       if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") return send(res, 400, { error: "That file is not a PDF." });
       try { return send(res, 200, await pdfToText(pdf)); }
-      catch (e) { return send(res, 502, { error: `The PDF could not be read: ${String(e.message ?? e).slice(0, 200)}` }); }
+      catch (e) { const why = friendly(e.message ?? e); return send(res, 502, { error: why.startsWith("Today's") || why.startsWith("Gemini is busy") ? why : `The PDF could not be read: ${why.slice(0, 200)}` }); }
     }
     if (url.pathname === "/api/make" && req.method === "POST") {
       if (!signedIn()) return;
