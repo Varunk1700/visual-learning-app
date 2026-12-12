@@ -47,13 +47,13 @@ const show = (o) => JSON.stringify(o, null, 1);
 async function step(name, request) {
   process.stdout.write(`${name}... `);
   if (log.calls >= MAX_CALLS) throw Object.assign(new Error(`${name}: the budget of ${MAX_CALLS} Gemini calls is spent`), { budget: true });
-  const r = await askJson({ fallback: JUDGE, ...request });
+  const r = await askJson({ ...request }); // no other model stands in (the writer and the judge stay different)
   if (!r.cached) log.calls++;
   console.log(r.cached ? "saved answer" : `${r.seconds.toFixed(0)} s (call ${log.calls}/${MAX_CALLS})${r.version && r.version !== (request.model ?? MODEL) ? ` (${r.version})` : ""}`);
   log.steps.push({ name, seconds: r.seconds, cached: !!r.cached, version: r.version, tokens: r.usage?.totalTokenCount });
   return r.data;
 }
-const judge = (name, request) => step(name, { ...request, model: JUDGE, fallback: MODEL, temperature: 0.2 });
+const judge = (name, request) => step(name, { ...request, model: JUDGE, temperature: 0.2 });
 const drafts = {};
 const saveDrafts = async () => {
   await mkdir(path.join(ROOT, "out", "drafts"), { recursive: true });
