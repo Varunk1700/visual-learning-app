@@ -1,0 +1,87 @@
+// The Gemini client records every attempt (and never content), classifies failures, and handles quota errors.
+// fetch is replaced in this process: no request leaves the computer.
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { askJson, classify, pacificDay, GeminiError } from "../src/gemini.mjs";
+import { ok, dailyQuota, minuteQuota, busy } from "./helpers/gemini-answers.mjs";
+
+const KEY = "test-key-not-a-real-key-12345";
+const PROMPT = "PRIVATE-NOTES-TEXT-that-must-never-be-logged";
+let dir, queue, sent;
+const realFetch = globalThis.fetch;
+beforeEach(async () => {
+  dir = await mkdtemp(path.join(tmpdir(), "krwal-gemini-"));
+  Object.assign(process.env, { GEMINI_API_KEY: KEY, GEMINI_USAGE: path.join(dir, "usage") });
+  delete process.env.GEMINI_CACHE; delete process.env.GEMINI_THINKING;
+  queue = []; sent = [];
+  globalThis.fetch = async (url, options) => {
+    sent.push({ url: String(url), key: options.headers["x-goog-api-key"] });
+    const step = queue.shift();
+    if (step.network) throw Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error(step.network), { code: step.network }) });
+    return new Response(JSON.stringify(step.body), { status: step.status });
+  };
+});
+afterEach(async () => { globalThis.fetch = realFetch; delete process.env.GEMINI_API_KEY; delete process.env.GEMINI_USAGE; await rm(dir, { recursive: true, force: true }); });
+const ledger = async () => {
+  const files = await readdir(path.join(dir, "usage")).catch(() => []);
+  const text = (await Promise.all(files.map((f) => readFile(path.join(dir, "usage", f), "utf8")))).join("");
+  return { text, lines: text.trim().split("\n").filter(Boolean).map(JSON.parse), files };
+};
+const ask = (extra = {}) => askJson({ system: "You are a test.", prompt: PROMPT, model: "gemini-3.8-flash", meta: { role: "writer", stage: "1", lesson: "t" }, ...extra });
+
+test("a successful request is recorded as a dispatch and a result, with tokens by kind and no content", async () => {
+  queue.push(ok({ answer: 1 }, { promptTokenCount: 1200, candidatesTokenCount: 300, thoughtsTokenCount: 900, totalTokenCount: 2400 }));
+  const r = await ask();
+  assert.deepEqual(r.data, { answer: 1 });
+  assert.equal(r.attempts, 1);
+  const { text, lines, files } = await ledger();
+  assert.deepEqual(files, [`attempts-${pacificDay()}.jsonl`]);
+  assert.deepEqual(lines.map((l) => l.event), ["dispatch", "result"]);
+  const res = lines[1];
+  assert.equal(res.outcome, "ok"); assert.equal(res.status, 200); assert.equal(res.role, "writer"); assert.equal(res.stage, "1"); assert.equal(res.model, "gemini-3.8-flash");
+  assert.deepEqual(res.usage, { input: 1200, output: 300, thinking: 900, cachedInput: 0, total: 2400 });
+  assert.equal(lines[0].id, res.id);
+  assert.ok(!text.includes(PROMPT), "the prompt must never be logged");
+  assert.ok(!text.includes(KEY), "the key must never be logged");
+  assert.ok(!text.includes("You are a test"), "the system prompt must never be logged");
+});
+
+test("a daily quota error is classified, keeps Google's quota id and wait, and is never retried", async () => {
+  queue.push(dailyQuota());
+  await assert.rejects(ask(), (e) => e instanceof GeminiError && e.category === "quota-daily" && e.attempts === 1 && e.retryDelay === 64800);
+  assert.equal(sent.length, 1);
+  const res = (await ledger()).lines.find((l) => l.event === "result");
+  assert.equal(res.category, "quota-daily");
+  assert.equal(res.quotas[0].id, "GenerateRequestsPerDayPerProjectPerModel-FreeTier");
+  assert.match(res.quotas[0].metric, /requests/);
+  assert.equal(res.retryDelay, 64800);
+});
+
+test("an answer that is not JSON is recorded as invalid-json with its token counts", async () => {
+  queue.push(ok("this is not json"));
+  await assert.rejects(ask(), (e) => e.category === "invalid-json");
+  const res = (await ledger()).lines.find((l) => l.event === "result");
+  assert.equal(res.category, "invalid-json");
+  assert.equal(res.usage.total, 180);
+});
+
+test("a busy server is retried, and every attempt is recorded", async () => {
+  queue.push({ ...busy(), body: { error: { ...busy().body.error, details: [{ retryDelay: "0s" }] } } }, ok({ fine: true }));
+  const r = await ask();
+  assert.equal(r.attempts, 2);
+  const { lines } = await ledger();
+  assert.deepEqual(lines.map((l) => `${l.event}:${l.outcome ?? ""}:${l.category ?? ""}`), ["dispatch::", "result:error:server-busy", "dispatch::", "result:ok:"]);
+});
+
+test("failures are told apart: per-day and per-minute quota, busy, not sent, timeout", () => {
+  assert.equal(classify(429, dailyQuota().body), "quota-daily");
+  assert.equal(classify(429, minuteQuota().body), "quota-minute");
+  assert.equal(classify(503, {}), "server-busy");
+  assert.equal(classify(0, {}, { cause: { code: "ECONNREFUSED" } }), "network-not-sent");
+  assert.equal(classify(0, {}, { name: "TimeoutError" }), "timeout");
+  assert.equal(classify(0, {}, { cause: { code: "ECONNRESET" } }), "network-unknown");
+  assert.equal(classify(404, {}), "model-not-found");
+});

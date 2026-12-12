@@ -12,7 +12,7 @@
 // The time of every step is saved in lessons/<id>/made.json.
 import http from "node:http";
 import { spawn } from "node:child_process";
-import { createReadStream } from "node:fs";
+import { appendFileSync, createReadStream, mkdirSync, readFileSync } from "node:fs";
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,10 +21,14 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { LEVELS } from "../src/levels.mjs";
 import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/accounts.mjs";
-import { askJson, JUDGE } from "../src/gemini.mjs";
+import { askJson, JUDGE, pacificDay } from "../src/gemini.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
+// Every Gemini request (here and in make.mjs) is recorded in out/usage, and every lesson job's end in
+// out/usage/jobs.jsonl: counts, outcomes and kinds of failure only, never notes, PDFs or lesson text.
+const USAGE = (process.env.GEMINI_USAGE ??= path.join(ROOT, "out", "usage"));
+const hashed = (s) => createHash("sha256").update(String(s)).digest("hex").slice(0, 12);
 const portArg = process.argv.indexOf("--port");
 const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4321;
 const ID = /^[a-z0-9-]{1,48}$/;
@@ -185,6 +189,7 @@ async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
   const made = { total: (job.finished - job.started) / 1000, watchableAfter: (job.watchable - job.started) / 1000,
     stages: job.stages.map(({ name, seconds }) => ({ name, seconds: Math.round(seconds * 10) / 10 })), date: new Date().toISOString() };
   await writeFile(path.join(ROOT, "lessons", id, "made.json"), JSON.stringify(made, null, 1) + "\n").catch(() => {});
+  logJob();
 }
 /** Gemini's free-quota messages, in words for a student. */
 function friendly(message) {
@@ -205,6 +210,21 @@ function fail(message) {
   job.state = "failed";
   job.error = message;
   job.finished = Date.now();
+  logJob();
+}
+/** One line per finished, failed or cancelled job. The kind of failure comes from make.mjs's own log. */
+function logJob() {
+  let failure = null;
+  if (job.state === "failed") {
+    try { failure = JSON.parse(readFileSync(path.join(ROOT, "out", "drafts", `${job.id}-log.json`), "utf8")).error?.category ?? null; } catch {}
+    failure ??= job.watchable ? "narration-or-render" : "unknown";
+  }
+  try {
+    mkdirSync(USAGE, { recursive: true });
+    appendFileSync(path.join(USAGE, "jobs.jsonl"), JSON.stringify({ at: new Date().toISOString(), day: pacificDay(), id: job.id, account: hashed(job.owner),
+      state: job.state, failure, mp4: job.state === "done" ? !job.error : undefined, seconds: Math.round(((job.finished ?? Date.now()) - job.started) / 100) / 10,
+      stages: job.stages.map((s) => ({ name: s.name, seconds: s.seconds == null ? null : Math.round(s.seconds * 10) / 10 })) }) + "\n");
+  } catch {}
 }
 const jobView = () => job && { id: job.id, topic: job.topic, level: job.level, state: job.state, step: job.step, steps: job.steps, log: job.log.slice(-60),
   seconds: Math.round(((job.finished ?? Date.now()) - job.started) / 1000), watchable: Boolean(job.watchable),
@@ -242,6 +262,7 @@ table contents. Describe a diagram in one sentence only when it carries informat
 facts, explanations or comments of your own. Write at most 28000 characters; if the PDF is longer, keep the start and the main topic.`;
 async function pdfToText(pdf) {
   const r = await askJson({ system: PDF_SYSTEM, prompt: "Copy out the study material in this PDF.", temperature: 0.1, thinking: "low", fallback: JUDGE,
+    meta: { role: "pdf", stage: "pdf", pdfBytes: pdf.length, pdfSha256: createHash("sha256").update(pdf).digest("hex").slice(0, 16) },
     file: { mimeType: "application/pdf", data: pdf },
     schema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title", "text"] } });
   return { title: String(r.data.title ?? "").slice(0, 120), text: String(r.data.text ?? "").slice(0, 30000), seconds: r.seconds };
@@ -337,7 +358,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/cancel" && req.method === "POST") {
       if (!signedIn()) return;
       if (job?.owner !== user.id) return send(res, 200, null);
-      if (job?.state === "running") { job.state = "cancelled"; job.finished = Date.now(); job.child?.kill(); }
+      if (job?.state === "running") { job.state = "cancelled"; job.finished = Date.now(); job.child?.kill(); logJob(); }
       return send(res, 200, jobView());
     }
 

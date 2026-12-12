@@ -14,10 +14,11 @@
 // Answers are saved in out/cache, so rerunning the same requests is free.
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { askJson, MODEL, JUDGE } from "../src/gemini.mjs";
+import { askJson, MODEL, JUDGE, tokens } from "../src/gemini.mjs";
 import { checkLesson, estimateSeconds, CLICHES } from "../src/lessoncheck.mjs";
 import { check as checkBoard } from "../src/storyboard.mjs";
 import { KINDS_GUIDE } from "../src/scenecheck.mjs";
@@ -25,6 +26,8 @@ import { LEVELS } from "../src/levels.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.env.GEMINI_CACHE ??= path.join(ROOT, "out", "cache", "gemini");
+// Every request to Gemini is recorded in out/usage (src/gemini.mjs): counts and outcomes only, never content.
+process.env.GEMINI_USAGE ??= path.join(ROOT, "out", "usage");
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
 
 
@@ -43,22 +46,47 @@ const MAX_CALLS = Math.min(5, Math.max(2, Number(arg("max-calls")) || 5));
 const craft = await readFile(path.join(ROOT, "docs/craft.md"), "utf8");
 const log = {
   request: { topic, level: levelKey, notes: notes ? { characters: notes.length, sha256: createHash("sha256").update(notes).digest("hex").slice(0, 16) } : null },
-  id, style: "scenes", model: MODEL, judge: JUDGE, maxCalls: MAX_CALLS, started: new Date().toISOString(), calls: 0, steps: [],
+  id, style: "scenes", model: MODEL, judge: JUDGE, maxCalls: MAX_CALLS, started: new Date().toISOString(), calls: 0, attempts: 0, outcome: "running", steps: [],
 };
 const show = (x) => JSON.stringify(x, null, 1);
 const drafts = {};
 let warm = null; // the draft's voice, recorded in the background
+// A run that ends on an error still leaves its log: which step failed, the kind of failure, and every request
+// sent (calls counts answers used; attempts counts requests sent, failed ones included).
+process.on("uncaughtException", (e) => {
+  Object.assign(log, { outcome: "failed", finished: new Date().toISOString(), error: { category: e.category ?? "local", message: String(e.message ?? e).slice(0, 300) } });
+  try {
+    mkdirSync(path.join(ROOT, "out", "drafts"), { recursive: true });
+    for (const [k, v] of Object.entries({ ...drafts, log })) writeFileSync(path.join(ROOT, "out", "drafts", `${id}-${k}.json`), show(v));
+  } catch {}
+  warm?.kill();
+  console.error(`Error: ${e.message ?? e}`); // web.mjs shows the student this line
+  console.log(`Drafts and the log are in out/drafts/${id}-*.json (${log.calls} call(s) used, ${log.attempts} request(s) sent).`);
+  process.exit(1);
+});
 
-async function step(name, request) {
+async function step(name, role, request) {
   process.stdout.write(`${name}... `);
   if (log.calls >= MAX_CALLS) throw new Error(`${name}: the budget of ${MAX_CALLS} Gemini calls is spent`);
-  const r = await askJson({ fallback: request.model === JUDGE ? MODEL : JUDGE, ...request });
+  const model = request.model ?? MODEL, meta = { role, stage: name.slice(0, 1), lesson: id };
+  let r;
+  try {
+    r = await askJson({ fallback: model === JUDGE ? MODEL : JUDGE, ...request, meta });
+  } catch (e) {
+    log.attempts += e.attempts ?? 0;
+    log.steps.push({ name, role, model, failed: e.category ?? "local", attempts: e.attempts ?? 0 });
+    throw e;
+  }
+  log.attempts += r.attempts;
   if (!r.cached) log.calls++;
   console.log(r.cached ? "saved answer" : `${r.seconds.toFixed(0)} s (call ${log.calls}/${MAX_CALLS})`);
-  log.steps.push({ name, seconds: r.seconds, cached: !!r.cached, version: r.version, tokens: r.usage?.totalTokenCount, thinkingTokens: r.usage?.thoughtsTokenCount, thinking: request.thinking ?? "default" });
+  const t = tokens(r.usage) ?? {};
+  log.steps.push({ name, role, model, version: r.version, seconds: r.seconds, cached: !!r.cached, attempts: r.attempts,
+    tokens: t.total, inputTokens: t.input, outputTokens: t.output, thinkingTokens: t.thinking, thinking: request.thinking ?? "default" });
   return r.data;
 }
 async function stop(message, problems = []) {
+  Object.assign(log, { outcome: "stopped", finished: new Date().toISOString(), error: { category: "rules", message } });
   await mkdir(path.join(ROOT, "out", "drafts"), { recursive: true });
   for (const [k, v] of Object.entries({ ...drafts, log })) await writeFile(path.join(ROOT, "out", "drafts", `${id}-${k}.json`), show(v));
   console.log(`\nStopped: ${message}${problems.length ? `\n  - ${problems.slice(0, 6).join("\n  - ")}` : ""}\nDrafts are in out/drafts/${id}-*.json (${log.calls} call(s) used).`);
@@ -110,7 +138,7 @@ ${craft}`;
 const GOAL = `Topic: ${topic}\nLevel: ${levelName}${NOTES}`;
 
 // ---- Call 1: write ----
-const written = await step("1. Writing the explanation and planning the scenes", {
+const written = await step("1. Writing the explanation and planning the scenes", "writer", {
   system: SYSTEM_WRITER, temperature: 0.6, thinking: "low",
   prompt: `${GOAL}\n\nReturn {"lesson": ..., "storyboard": ...}.`,
 });
@@ -154,7 +182,7 @@ console.log(`  ${lesson?.scenes?.length ?? 0} scenes, ${wordsOf(lesson)} words; 
 if (firstRules.length) console.log(`  The rules found ${firstRules.length} problem(s); they go to the fix.`);
 
 // ---- Call 2: examine ----
-const reviewed = await step("2. Checking accuracy, level and pictures", {
+const reviewed = await step("2. Checking accuracy, level and pictures", "examiner", {
   model: JUDGE, temperature: 0.2,
   schema: { type: "object", required: ["problems", "levelFit"], properties: {
     problems: { type: "array", items: { type: "object", required: ["severity", "area", "where", "problem", "fix"], properties: {
@@ -201,7 +229,7 @@ function merge(patch) {
 }
 async function fix(name, problems) {
   log.fixes = [...(log.fixes ?? []), { step: name, problems }];
-  const patch = await step(name, {
+  const patch = await step(name, "repair", {
     system: SYSTEM_WRITER, temperature: 0.4, thinking: "low",
     prompt: `${GOAL}\n\nThe lesson:\n${show(lesson)}\n\nThe storyboard:\n${show(board)}\n\nFix every one of these problems and change nothing else:
 - ${problems.join("\n- ")}\n\n${budget(lesson)}\n\n${PATCH}`,
@@ -238,6 +266,7 @@ await mkdir(dir, { recursive: true });
 await writeFile(path.join(dir, "lesson.json"), show(lesson) + "\n");
 await writeFile(path.join(dir, "storyboard.json"), show(board) + "\n");
 log.finished = new Date().toISOString();
+log.outcome = "ok";
 log.tokens = log.steps.reduce((n, s) => n + (s.tokens ?? 0), 0);
 log.cost = "0 (Gemini free tier, no billing)";
 await writeFile(path.join(dir, "generation-log.json"), show(log) + "\n");
