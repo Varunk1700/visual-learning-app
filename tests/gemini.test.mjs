@@ -85,3 +85,46 @@ test("failures are told apart: per-day and per-minute quota, busy, not sent, tim
   assert.equal(classify(0, {}, { cause: { code: "ECONNRESET" } }), "network-unknown");
   assert.equal(classify(404, {}), "model-not-found");
 });
+
+// ---- R2: no stand-in model, and a cache kept apart by model, role, version and account ----
+test("a model out of daily quota is never replaced by another model", async () => {
+  queue.push(dailyQuota(), ok({ wrong: "model" }));
+  await assert.rejects(ask({ fallback: "gemini-4-hydrogen" }), (e) => e.category === "quota-daily");
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, /gemini-3\.8-flash/);
+});
+
+test("saved answers are reused only for the same model, role, version and account", async () => {
+  process.env.GEMINI_CACHE = path.join(dir, "cache");
+  for (let i = 0; i < 8; i++) queue.push(ok({ n: i }));
+  const shared = { cache: { scope: "shared", version: "v1" } };
+  await ask(shared); await ask(shared);
+  assert.equal(sent.length, 1, "the same topic-only request is answered from the cache");
+  await ask({ ...shared, model: "gemini-4-hydrogen" });
+  assert.equal(sent.length, 2, "another model is another answer");
+  await ask({ ...shared, meta: { role: "examiner" } });
+  assert.equal(sent.length, 3, "another role is another answer");
+  await ask({ cache: { scope: "shared", version: "v2" } });
+  assert.equal(sent.length, 4, "a new prompt version is another answer");
+  const a = await ask({ cache: { scope: "account:alice", version: "v1" } });
+  const a2 = await ask({ cache: { scope: "account:alice", version: "v1" } });
+  assert.equal(sent.length, 5); assert.equal(a2.cached, true); assert.deepEqual(a2.data, a.data);
+  const b = await ask({ cache: { scope: "account:bob", version: "v1" } });
+  assert.equal(sent.length, 6, "one account's answer is never given to another");
+  assert.equal(b.cached, false);
+  const accounts = await readdir(path.join(dir, "cache", "accounts"));
+  assert.equal(accounts.length, 2);
+  assert.ok(!accounts.some((d) => /alice|bob/.test(d)), "account folders are hashed");
+  const files = await readdir(path.join(dir, "cache", "shared"));
+  assert.ok(files.every((f) => f.endsWith(".json")), "no half-written files are left");
+  delete process.env.GEMINI_CACHE;
+});
+
+test("a request carrying a file is never cached unless it is scoped to an account", async () => {
+  process.env.GEMINI_CACHE = path.join(dir, "cache");
+  queue.push(ok({ t: 1 }), ok({ t: 2 }));
+  const file = { mimeType: "application/pdf", data: Buffer.from("%PDF-1.4 test") };
+  await ask({ file }); await ask({ file });
+  assert.equal(sent.length, 2);
+  delete process.env.GEMINI_CACHE;
+});

@@ -19,6 +19,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { askJson, MODEL, JUDGE, tokens } from "../src/gemini.mjs";
+import { checkQuota, lessonNeeds } from "../src/quota.mjs";
 import { checkLesson, estimateSeconds, CLICHES } from "../src/lessoncheck.mjs";
 import { check as checkBoard } from "../src/storyboard.mjs";
 import { KINDS_GUIDE } from "../src/scenecheck.mjs";
@@ -42,10 +43,16 @@ const id = arg("id") ?? topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 if (!/^[a-z0-9-]{1,48}$/.test(id)) throw new Error("Bad lesson id");
 // At most 5 calls; fewer when the web app already spent one reading a PDF of the notes (--max-calls 4).
 const MAX_CALLS = Math.min(5, Math.max(2, Number(arg("max-calls")) || 5));
+// Saved answers are kept apart by who may reuse them (src/gemini.mjs, cacheFile): a topic-only lesson is the
+// same for everyone; one made from a student's notes is reused only for that student's account (the web app
+// passes it in KRWAL_ACCOUNT). PROMPTS names this version of the prompts: change it to stop reusing answers.
+const PROMPTS = "2026-12-13";
+const ACCOUNT = process.env.KRWAL_ACCOUNT || "";
+const SCOPE = notes ? (ACCOUNT ? `account:${ACCOUNT}` : "local") : "shared";
 
 const craft = await readFile(path.join(ROOT, "docs/craft.md"), "utf8");
 const log = {
-  request: { topic, level: levelKey, notes: notes ? { characters: notes.length, sha256: createHash("sha256").update(notes).digest("hex").slice(0, 16) } : null },
+  request: { topic, level: levelKey, notes: notes ? { characters: notes.length, sha256: createHash("sha256").update(notes).digest("hex").slice(0, 16) } : null, cache: SCOPE.split(":")[0], prompts: PROMPTS },
   id, style: "scenes", model: MODEL, judge: JUDGE, maxCalls: MAX_CALLS, started: new Date().toISOString(), calls: 0, attempts: 0, outcome: "running", steps: [],
 };
 const show = (x) => JSON.stringify(x, null, 1);
@@ -60,7 +67,10 @@ process.on("uncaughtException", (e) => {
     for (const [k, v] of Object.entries({ ...drafts, log })) writeFileSync(path.join(ROOT, "out", "drafts", `${id}-${k}.json`), show(v));
   } catch {}
   warm?.kill();
-  console.error(`Error: ${e.message ?? e}`); // web.mjs shows the student this line
+  const role = log.steps.at(-1)?.role;
+  const independent = e.category === "quota-daily" && role
+    ? ` KRWAL does not give the ${role}'s work to another model, so the writer and the examiner stay independent. Run it again after the reset: the steps that already worked are saved.` : "";
+  console.error(`Error: ${e.message ?? e}${independent}`); // web.mjs shows the student this line
   console.log(`Drafts and the log are in out/drafts/${id}-*.json (${log.calls} call(s) used, ${log.attempts} request(s) sent).`);
   process.exit(1);
 });
@@ -71,7 +81,7 @@ async function step(name, role, request) {
   const model = request.model ?? MODEL, meta = { role, stage: name.slice(0, 1), lesson: id };
   let r;
   try {
-    r = await askJson({ fallback: model === JUDGE ? MODEL : JUDGE, ...request, meta });
+    r = await askJson({ ...request, meta, cache: { scope: SCOPE, version: PROMPTS } });
   } catch (e) {
     log.attempts += e.attempts ?? 0;
     log.steps.push({ name, role, model, failed: e.category ?? "local", attempts: e.attempts ?? 0 });
@@ -136,6 +146,11 @@ How to hold attention:
 ${craft}`;
 
 const GOAL = `Topic: ${topic}\nLevel: ${levelName}${NOTES}`;
+
+// ---- Before any request: is a model already known to be out of free requests today? ----
+// (KRWAL's own count from out/usage, or a daily-quota error Google returned today; never a guess at Google's figure.)
+const guard = checkQuota(lessonNeeds(MODEL, JUDGE, MAX_CALLS));
+if (!guard.ok) throw Object.assign(new Error(guard.problems.join(" ")), { category: "quota-guard" });
 
 // ---- Call 1: write ----
 const written = await step("1. Writing the explanation and planning the scenes", "writer", {

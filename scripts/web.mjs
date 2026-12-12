@@ -21,7 +21,8 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { LEVELS } from "../src/levels.mjs";
 import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/accounts.mjs";
-import { askJson, JUDGE, pacificDay } from "../src/gemini.mjs";
+import { askJson, MODEL, JUDGE, pacificDay } from "../src/gemini.mjs";
+import { checkQuota, lessonNeeds } from "../src/quota.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -124,10 +125,10 @@ async function sameLesson(topic, level, notes, ids) {
   return null;
 }
 
-function run(script, args, onLine) {
+function run(script, args, onLine, env = {}) {
   return new Promise((resolve) => {
     // No shell: the topic is passed as one argument and cannot run as a command.
-    const child = spawn(process.execPath, [path.join(ROOT, "scripts", script), ...args], { cwd: ROOT, env: process.env });
+    const child = spawn(process.execPath, [path.join(ROOT, "scripts", script), ...args], { cwd: ROOT, env: { ...process.env, ...env } });
     job.child = child;
     let buffer = "";
     const take = (chunk) => {
@@ -170,7 +171,8 @@ async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
     await writeFile(file, notes);
     args.push("--notes", file);
   }
-  const generated = await run("make.mjs", args, note);
+  // The account keeps answers made from this student's notes out of everyone else's reach (make.mjs, SCOPE).
+  const generated = await run("make.mjs", args, note, { KRWAL_ACCOUNT: owner });
   if (job.state === "cancelled") return;
   if (generated !== 0) return fail(friendly(whyStopped(job.log)) || "the generator stopped; see Details");
   enter(3);
@@ -194,9 +196,13 @@ async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
 /** Gemini's free-quota messages, in words for a student. */
 function friendly(message) {
   const m = String(message ?? "");
+  // The quota check's own sentences are already written for the student.
+  if (/^(Google reported that|KRWAL's own count)/.test(m)) return m;
   const hours = m.match(/resets about (\d+) h/)?.[1];
   if (/free requests for today|out of free quota|quota/i.test(m))
-    return `Today's free Gemini limit is used up${hours ? `; it resets in about ${hours} hours` : ""}. Your notes are kept on this page, so try again then.`;
+    return `Today's free Gemini limit is used up${hours ? `; it resets in about ${hours} hours (midnight Pacific time)` : ""}.`
+      + `${/stay independent/.test(m) ? " KRWAL does not switch to another model, so the lesson is still checked by a different model than the one that wrote it." : ""}`
+      + " Your notes are kept on this page, so try again then.";
   if (/429|rate|too many requests/i.test(m)) return "Gemini is busy right now. Wait a minute, then try again.";
   return m;
 }
@@ -261,7 +267,8 @@ with a blank line between sections. Keep headings, definitions, explanations, fo
 table contents. Describe a diagram in one sentence only when it carries information. Leave out page numbers, headers, footers and decoration. Do not add
 facts, explanations or comments of your own. Write at most 28000 characters; if the PDF is longer, keep the start and the main topic.`;
 async function pdfToText(pdf) {
-  const r = await askJson({ system: PDF_SYSTEM, prompt: "Copy out the study material in this PDF.", temperature: 0.1, thinking: "low", fallback: JUDGE,
+  // No other model stands in when this one is out of quota, and no shared answer cache: the PDF is private.
+  const r = await askJson({ system: PDF_SYSTEM, prompt: "Copy out the study material in this PDF.", temperature: 0.1, thinking: "low", cache: false,
     meta: { role: "pdf", stage: "pdf", pdfBytes: pdf.length, pdfSha256: createHash("sha256").update(pdf).digest("hex").slice(0, 16) },
     file: { mimeType: "application/pdf", data: pdf },
     schema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title", "text"] } });
@@ -332,6 +339,8 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/notes/pdf" && req.method === "POST") {
       if (!signedIn()) return;
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a PDF can't be read." });
+      const quota = checkQuota({ [MODEL]: 1 });
+      if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
       const pdf = await bytes(req, 10 * 1024 * 1024).catch(() => null);
       if (!pdf) return send(res, 413, { error: "That PDF is over 10 MB. Upload the chapter this lesson is about." });
       if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") return send(res, 400, { error: "That file is not a PDF." });
@@ -349,6 +358,9 @@ const server = http.createServer(async (req, res) => {
       if (notes.length > 30000) return send(res, 400, { error: "Notes can be up to 30,000 characters; paste the part this lesson is about." });
       if (!b.again) { const id = await sameLesson(topic, level, notes, accounts.lessonsOf(user.id)); if (id) return send(res, 200, { existing: id }); }
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a script can't be written." });
+      // Don't start a lesson that would stop halfway for want of quota (KRWAL's own count; Google's answer stays the truth).
+      const quota = checkQuota(lessonNeeds(MODEL, JUDGE, b.fromPdf ? 4 : 5));
+      if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
       // The job exists before this request is answered, so the reply already describes it.
       const id = await freeId(topic);
       await accounts.setOwner(id, user.id);

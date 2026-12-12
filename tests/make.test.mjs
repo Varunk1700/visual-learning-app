@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { pacificDay } from "../src/gemini.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -14,8 +15,9 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const MOCK = pathToFileURL(path.join(ROOT, "tests", "helpers", "mock-gemini.mjs")).href;
 
 /** Runs make.mjs with a script of Gemini answers. Returns { code, out, dir, requests, drafts(name) }. */
-export async function runMake(answers, args = [], extraEnv = {}) {
+export async function runMake(answers, args = [], extraEnv = {}, usageLines = []) {
   const dir = await mkdtemp(path.join(tmpdir(), "krwal-make-"));
+  if (usageLines.length) { await mkdir(path.join(dir, "usage"), { recursive: true }); await writeFile(path.join(dir, "usage", `attempts-${pacificDay()}.jsonl`), usageLines.map((l) => JSON.stringify(l)).join("\n") + "\n"); }
   const mock = path.join(dir, "answers.json");
   await writeFile(mock, JSON.stringify(answers));
   const id = `zz-test-${randomBytes(4).toString("hex")}`;
@@ -40,6 +42,11 @@ export async function runMake(answers, args = [], extraEnv = {}) {
 test("a run stopped by Gemini's daily quota still writes its log, with the kind of failure and the requests sent", async () => {
   const run = await runMake([dailyQuota("gemini-3.8-flash"), dailyQuota("gemini-4-hydrogen")]);
   try {
+    assert.equal(run.requests.length, 1, "no other model is asked to write instead");
+    assert.equal(run.requests[0].model, "gemini-3.8-flash");
+    assert.match(run.out, /stay independent/);
+  } catch (e) { await run.cleanup(); throw e; }
+  try {
     assert.equal(run.code, 1, run.out);
     const log = await run.draft("log");
     assert.equal(log.outcome, "failed");
@@ -49,5 +56,16 @@ test("a run stopped by Gemini's daily quota still writes its log, with the kind 
     assert.equal(log.steps.at(-1).failed, "quota-daily");
     assert.equal(run.usage.filter((l) => l.event === "dispatch").length, run.requests.length, "every request sent is in the ledger");
     assert.match(run.out, /Error: .*free requests for today/);
+  } finally { await run.cleanup(); }
+});
+
+test("a lesson does not start when Google already said a model is out of daily requests today", async () => {
+  const run = await runMake([], [], {}, [{ event: "result", model: "gemini-4-hydrogen", category: "quota-daily", at: new Date().toISOString() }]);
+  try {
+    assert.equal(run.code, 1, run.out);
+    assert.equal(run.requests.length, 0, "no request is sent");
+    const log = await run.draft("log");
+    assert.equal(log.error.category, "quota-guard");
+    assert.match(run.out, /Google reported that gemini-4-hydrogen has used its free requests/);
   } finally { await run.cleanup(); }
 });
