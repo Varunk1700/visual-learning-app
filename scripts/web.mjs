@@ -23,6 +23,7 @@ import { LEVELS } from "../src/levels.mjs";
 import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/accounts.mjs";
 import { askJson, MODEL, JUDGE, pacificDay } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds } from "../src/quota.mjs";
+import { extractionVersion, readPdfText, savePdfText } from "../src/pdfcache.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -266,13 +267,22 @@ Copy the text faithfully in reading order, keeping its layout as plain lines: ea
 with a blank line between sections. Keep headings, definitions, explanations, formulas (as plain text or Unicode, e.g. v = u + at, x², ∫), worked examples and
 table contents. Describe a diagram in one sentence only when it carries information. Leave out page numbers, headers, footers and decoration. Do not add
 facts, explanations or comments of your own. Write at most 28000 characters; if the PDF is longer, keep the start and the main topic.`;
-async function pdfToText(pdf) {
+const PDF_PROMPT = "Copy out the study material in this PDF.";
+const PDF_SCHEMA = { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title", "text"] };
+// Text read from a PDF is kept per account and per PDF content (src/pdfcache.mjs), so uploading it again is free.
+const PDF_CACHE = process.env.KRWAL_PDF_CACHE || path.join(ROOT, "out", "cache", "pdf");
+const PDF_VERSION = extractionVersion({ system: PDF_SYSTEM, prompt: PDF_PROMPT, schema: PDF_SCHEMA, model: MODEL });
+async function pdfToText(pdf, account) {
+  const key = { account, pdf, version: PDF_VERSION };
+  const saved = await readPdfText(PDF_CACHE, key);
+  if (saved) return { ...saved, seconds: 0, cached: true };
   // No other model stands in when this one is out of quota, and no shared answer cache: the PDF is private.
-  const r = await askJson({ system: PDF_SYSTEM, prompt: "Copy out the study material in this PDF.", temperature: 0.1, thinking: "low", cache: false,
+  const r = await askJson({ system: PDF_SYSTEM, prompt: PDF_PROMPT, temperature: 0.1, thinking: "low", cache: false,
     meta: { role: "pdf", stage: "pdf", pdfBytes: pdf.length, pdfSha256: createHash("sha256").update(pdf).digest("hex").slice(0, 16) },
-    file: { mimeType: "application/pdf", data: pdf },
-    schema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title", "text"] } });
-  return { title: String(r.data.title ?? "").slice(0, 120), text: String(r.data.text ?? "").slice(0, 30000), seconds: r.seconds };
+    file: { mimeType: "application/pdf", data: pdf }, schema: PDF_SCHEMA });
+  const out = { title: String(r.data.title ?? "").slice(0, 120), text: String(r.data.text ?? "").slice(0, 30000) };
+  await savePdfText(PDF_CACHE, key, out).catch((e) => console.log(`  (could not keep the PDF's text: ${e.code ?? e.message})`));
+  return { ...out, seconds: r.seconds, cached: false };
 }
 
 async function body(req) {
@@ -339,12 +349,15 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/notes/pdf" && req.method === "POST") {
       if (!signedIn()) return;
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a PDF can't be read." });
-      const quota = checkQuota({ [MODEL]: 1 });
-      if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
       const pdf = await bytes(req, 10 * 1024 * 1024).catch(() => null);
       if (!pdf) return send(res, 413, { error: "That PDF is over 10 MB. Upload the chapter this lesson is about." });
       if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") return send(res, 400, { error: "That file is not a PDF." });
-      try { return send(res, 200, await pdfToText(pdf)); }
+      // Read before: a PDF this account already uploaded costs no request, so it skips the quota check.
+      const saved = await readPdfText(PDF_CACHE, { account: user.id, pdf, version: PDF_VERSION });
+      if (saved) return send(res, 200, { ...saved, seconds: 0, cached: true });
+      const quota = checkQuota({ [MODEL]: 1 });
+      if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
+      try { return send(res, 200, await pdfToText(pdf, user.id)); }
       catch (e) { const why = friendly(e.message ?? e); return send(res, 502, { error: why.startsWith("Today's") || why.startsWith("Gemini is busy") ? why : `The PDF could not be read: ${why.slice(0, 200)}` }); }
     }
     if (url.pathname === "/api/make" && req.method === "POST") {
