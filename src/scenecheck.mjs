@@ -13,6 +13,10 @@
 export const ENGINE_PARTS = ["spark_plug", "intake_valve", "exhaust_valve", "piston", "connecting_rod", "crankshaft", "cylinder"];
 export const BIKE_PARTS = ["engine", "clutch", "gearbox", "front_sprocket", "chain", "rear_sprocket", "rear_wheel", "front_wheel", "exhaust", "fuel_tank", "frame", "front_fork", "brake"];
 const STROKE_IDS = ["intake", "compression", "power", "exhaust"];
+export const MOTOR_PARTS = ["magnet_n", "magnet_s", "field", "coil", "commutator", "slip_rings", "brushes", "battery", "meter", "force", "axle"];
+export const HEART_PARTS = ["right_atrium", "right_ventricle", "left_atrium", "left_ventricle", "tricuspid_valve", "mitral_valve", "pulmonary_valve", "aortic_valve", "vena_cava", "aorta", "pulmonary_artery", "pulmonary_vein", "septum"];
+const HEART_PHASES = ["atrial_systole", "ventricular_systole", "diastole"];
+const NOT_FOR = { motor: ["slip_rings", "meter"], generator: ["commutator", "battery", "force"] };
 export const KINDS_GUIDE = `Scene kinds (pick the one whose picture best shows what that scene's narration explains; ids: lowercase letters, digits, _):
 - title: a big question or statement on screen. data {"text": up to 110 chars, "sub": optional, up to 80}. Good for the hook.
 - list: points that appear one by one. data {"items": [{"id","text" up to 70}] 2-6}. Good for the recap.
@@ -40,15 +44,30 @@ export const KINDS_GUIDE = `Scene kinds (pick the one whose picture best shows w
   "strokes": [{"id": intake, compression, power or exhaust,"note" optional up to 60}] 0-4}; at least one part or stroke.
 - motorcycle: a realistic motorcycle seen from the side, wheels turning, chain moving, power flowing from the engine to the rear wheel.
   data {"parts": [{"id": ${BIKE_PARTS.join(", ")},"label" optional up to 22,"note" optional up to 50}] 1-8, "gear" optional 1-6}.
-Use gears, engine and motorcycle whenever the topic has those machines: they look real, unlike boxes.
+- circuit: a real circuit: a battery, copper wires, glowing bulbs or colour-banded resistors, an optional switch that closes, optional meters; charges
+  flow faster with more current and bulbs glow with their power. The code calculates resistance, current, voltages and powers. Fixed ids to show
+  or focus: "battery", "switch" (if used), "ammeter", "voltmeter". data {"voltage" 0.5-1000, "arrangement": "series" or "parallel",
+  "loads": [{"id","kind": "bulb" or "resistor","label" optional up to 14,"ohms" 0.1-1000000}] 1-4, "switch" optional true, "meters" optional ["ammeter","voltmeter"]}.
+  The voltmeter reads across the first load.
+- motor: a real electric motor or generator: a copper coil turning between N and S magnets, field lines, brushes, a split-ring commutator (motor)
+  or slip rings and an output wave (generator). data {"mode": "motor" or "generator", "parts": [{"id": ${MOTOR_PARTS.join(", ")},
+  "label" optional up to 24,"note" optional up to 40}] 1-7}. A motor has no slip_rings or meter; a generator has no commutator, battery or force.
+- heart: a real cut-away human heart beating: four chambers, valves opening and shutting, red and dark blood moving, lub-dub. data {"parts": [{"id":
+  ${HEART_PARTS.join(", ")},"label" optional up to 24,"note" optional up to 40}] 0-7, "phases": [{"id": atrial_systole, ventricular_systole or diastole,
+  "label" optional up to 24,"note" optional up to 60}] 0-3, "bpm" optional 40-200}; at least one part or phase. Focusing a phase shows that phase.
+- orbit: planets or moons on true elliptical orbits (Kepler's laws), faster near the centre; the code calculates every period. data {"center": optional
+  {"id","label" up to 16,"kind": "star" or "planet"}, "unit": "AU" (around a star, a in AU, mass in Suns) or "km" (around a planet, a in km from its
+  centre, mass in Earths), "mass" optional number, "bodies": [{"id","label" up to 16,"a" number,"e" optional 0-0.9,"size" optional 0.1-20}] 1-5,
+  "equalAreas" optional true (shades equal areas swept in equal times on the first body's orbit; give it e of at least 0.3)}. Use real values.
+Use gears, engine, motorcycle, circuit, motor, heart and orbit whenever the topic has those things: they look real, unlike boxes.
 Every scene also has "cues": one per sentence of its narration, in order: {"show": [ids that appear as this sentence starts], "focus": an id to highlight, or ""}.
 Make the picture follow the words: show or focus the thing each sentence talks about.`;
 
-export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network", "engine", "motorcycle"];
+export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network", "engine", "motorcycle", "circuit", "motor", "heart", "orbit"];
 const ID = /^[a-z0-9_]{1,24}$/;
 const DIRS = ["left", "right", "up", "down"];
 // The word a sentence may use for any item of a kind ("the big gear", "this layer").
-const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage", engine: "engine stroke part", motorcycle: "motorcycle bike part" };
+const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage", engine: "engine stroke part", motorcycle: "motorcycle bike part", circuit: "circuit bulb resistor resistance load lamp", motor: "motor generator part", heart: "heart blood phase", orbit: "orbit planet moon body" };
 
 // ---- Arithmetic for worked examples: a small parser, never eval ----
 /** Evaluates `expr` (numbers, symbols, + - * / ^, brackets) with `values` { symbol: number }. Throws on anything else. */
@@ -122,6 +141,19 @@ export function computed(scene) {
   if (scene.kind === "gears") {
     const t0 = d.gears[0].teeth;
     return { rpm: d.gears.map((g) => (d.inputRpm * t0) / g.teeth), ratio: d.gears.at(-1).teeth / t0 };
+  }
+  if (scene.kind === "circuit") {
+    const V = d.voltage, par = d.arrangement === "parallel", rs = d.loads.map((l) => l.ohms);
+    const R = par ? 1 / rs.reduce((n, r) => n + 1 / r, 0) : rs.reduce((n, r) => n + r, 0), I = V / R;
+    const loads = rs.map((r) => (par ? { I: V / r, V, P: (V * V) / r } : { I, V: I * r, P: I * I * r }));
+    const nice = (x) => { const e = 10 ** Math.floor(Math.log10(x)); return [1, 2, 5, 10].map((k) => k * e).find((k) => k >= x); };
+    return { R, I, loads, Imax: Math.max(I, ...loads.map((l) => l.I)), scaleA: nice(I * 1.25), scaleV: nice(Math.max(...loads.map((l) => l.V)) * 1.25) };
+  }
+  if (scene.kind === "orbit") {
+    const km = d.unit === "km", M = d.mass ?? 1;
+    const periods = d.bodies.map((b) => (km ? 2 * Math.PI * Math.sqrt(b.a ** 3 / (398600.4418 * M)) : Math.sqrt(b.a ** 3 / M)));
+    const say = (T) => (!km ? `${formatNumber(T)} ${formatNumber(T) === "1" ? "year" : "years"}` : T < 7200 ? `${formatNumber(T / 60)} minutes` : T < 172800 ? `${formatNumber(T / 3600)} hours` : `${formatNumber(T / 86400)} days`);
+    return { periods, periodText: periods.map(say), unit: km ? "km" : "AU" };
   }
   if (scene.kind === "forces") {
     const sum = (dir) => d.forces.filter((f) => f.direction === dir).reduce((n, f) => n + f.size, 0);
@@ -267,6 +299,58 @@ export function checkScenes(board, lesson, lines) {
         });
         if (d.gear !== undefined && !(Number.isInteger(d.gear) && d.gear >= 1 && d.gear <= 6)) bad(at, "gear is a whole number from 1 to 6");
         break;
+      case "circuit": {
+        if (!num(d.voltage, 0.5, 1000)) bad(at, "voltage is a number of volts from 0.5 to 1000");
+        if (!["series", "parallel"].includes(d.arrangement)) bad(at, 'arrangement is "series" or "parallel"');
+        list(d.loads, 1, 4, "loads").forEach((x, i) => {
+          item(`loads[${i}]`, x, 14, "label", true);
+          if (!["bulb", "resistor"].includes(x?.kind)) bad(at, `loads[${i}]: kind is "bulb" or "resistor"`);
+          if (!num(x?.ohms, 0.1, 1e6)) bad(at, `loads[${i}]: ohms is a number from 0.1 to 1000000`);
+        });
+        if (d.switch !== undefined && typeof d.switch !== "boolean") bad(at, "switch is true or left out");
+        const meters = Array.isArray(d.meters) ? d.meters : [];
+        if ((d.meters !== undefined && !Array.isArray(d.meters)) || meters.some((m) => !["ammeter", "voltmeter"].includes(m))) bad(at, 'meters: a list of "ammeter" and/or "voltmeter"');
+        for (const [id, words, on] of [["battery", "battery cell voltage source", true], ["switch", "switch", d.switch === true], ["ammeter", "ammeter current meter", meters.includes("ammeter")], ["voltmeter", "voltmeter voltage meter", meters.includes("voltmeter")]])
+          if (on && !items.has(id)) items.set(id, words);
+        break;
+      }
+      case "motor": {
+        if (!["motor", "generator"].includes(d.mode)) bad(at, 'mode is "motor" or "generator"');
+        list(d.parts, 1, 7, "parts").forEach((x, i) => {
+          if (!MOTOR_PARTS.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${MOTOR_PARTS.join(", ")}`);
+          if (NOT_FOR[d.mode]?.includes(x.id)) return bad(at, `parts[${i}]: a ${d.mode} has no ${x.id}`);
+          item(`parts[${i}]`, x, 24, "label", true);
+          if (x.note !== undefined && !str(x.note, 40)) bad(at, `parts[${i}]: note up to 40 characters`);
+        });
+        break;
+      }
+      case "heart": {
+        const parts = Array.isArray(d.parts) ? d.parts : [], phases = Array.isArray(d.phases) ? d.phases : [];
+        if (parts.length > 7) bad(at, "parts: at most 7");
+        if (phases.length > 3) bad(at, "phases: at most 3");
+        if (!parts.length && !phases.length) bad(at, "give at least one part or phase");
+        parts.forEach((x, i) => {
+          if (!HEART_PARTS.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${HEART_PARTS.join(", ")}`);
+          item(`parts[${i}]`, x, 24, "label", true);
+          if (x.note !== undefined && !str(x.note, 40)) bad(at, `parts[${i}]: note up to 40 characters`);
+        });
+        phases.forEach((x, i) => { if (!HEART_PHASES.includes(x?.id)) bad(at, `phases[${i}]: id is one of ${HEART_PHASES.join(", ")}`); else item(`phases[${i}]`, x, 24, "label", true); });
+        if (d.bpm !== undefined && !num(d.bpm, 40, 200)) bad(at, "bpm is a number from 40 to 200");
+        break;
+      }
+      case "orbit": {
+        if (!["AU", "km"].includes(d.unit)) bad(at, 'unit is "AU" or "km"');
+        if (d.mass !== undefined && !num(d.mass, 1e-6, 1e6)) bad(at, "mass is a positive number");
+        if (d.center !== undefined) { item("center", d.center, 16); if (!["star", "planet"].includes(d.center?.kind)) bad(at, 'center.kind is "star" or "planet"'); }
+        list(d.bodies, 1, 5, "bodies").forEach((x, i) => {
+          item(`bodies[${i}]`, x, 16);
+          if (!num(x?.a, 1e-6, 1e12)) bad(at, `bodies[${i}]: a is a positive number`);
+          if (x?.e !== undefined && !num(x.e, 0, 0.9)) bad(at, `bodies[${i}]: e is a number from 0 to 0.9`);
+          if (x?.size !== undefined && !num(x.size, 0.1, 20)) bad(at, `bodies[${i}]: size is a number from 0.1 to 20`);
+        });
+        if (d.equalAreas !== undefined && typeof d.equalAreas !== "boolean") bad(at, "equalAreas is true or left out");
+        break;
+      }
       case "network":
         list(d.layers, 2, 5, "layers").forEach((x, i) => {
           item(`layers[${i}]`, x, 18);

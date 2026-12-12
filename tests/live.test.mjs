@@ -37,5 +37,6 @@ test("the live page for a lesson on any subject carries the scene kinds and noth
   assert.match(script, /function build\(/);
   assert.match(script, /function evaluate\(/);
   assert.match(script, /function machineKinds\(/);
+  assert.match(script, /function scienceKinds\(/);
   assert.doesNotMatch(script, /function roundRobin\(/);
 });

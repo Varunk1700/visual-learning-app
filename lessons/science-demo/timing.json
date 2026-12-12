@@ -1,0 +1,162 @@
+{
+ "scenes": [
+  {
+   "id": "circuit",
+   "start": 0.5,
+   "lines": [
+    {
+     "text": "The battery pushes charge around the circuit.",
+     "start": 0.5,
+     "end": 3.02
+    },
+    {
+     "text": "Two bulbs sit one after the other, in series.",
+     "start": 3.37,
+     "end": 6.609999999999999
+    },
+    {
+     "text": "When the switch closes, current flows and both bulbs light.",
+     "start": 6.96,
+     "end": 10.559999999999999
+    },
+    {
+     "text": "The ammeter shows half an ampere of current.",
+     "start": 10.91,
+     "end": 13.79
+    },
+    {
+     "text": "The voltmeter shows three volts across bulb A.",
+     "start": 14.14,
+     "end": 17.02
+    }
+   ],
+   "end": 17.37
+  },
+  {
+   "id": "parallel",
+   "start": 17.37,
+   "lines": [
+    {
+     "text": "Each resistor in parallel gets the full six volts from the battery.",
+     "start": 17.37,
+     "end": 21.69
+    },
+    {
+     "text": "The smallest resistor, R1, carries the most current.",
+     "start": 22.04,
+     "end": 24.919999999999998
+    },
+    {
+     "text": "The ammeter adds the branch currents together.",
+     "start": 25.27,
+     "end": 27.79
+    }
+   ],
+   "end": 28.14
+  },
+  {
+   "id": "motor",
+   "start": 28.14,
+   "lines": [
+    {
+     "text": "Two magnets, a north pole and a south pole, make a magnetic field.",
+     "start": 28.14,
+     "end": 32.82
+    },
+    {
+     "text": "The battery sends current through the brushes into the coil.",
+     "start": 33.17,
+     "end": 36.77
+    },
+    {
+     "text": "Each side of the coil feels a force, one up and one down, so it turns.",
+     "start": 37.120000000000005,
+     "end": 42.88
+    },
+    {
+     "text": "The split ring commutator flips the current every half turn.",
+     "start": 43.230000000000004,
+     "end": 46.830000000000005
+    }
+   ],
+   "end": 47.18000000000001
+  },
+  {
+   "id": "generator",
+   "start": 47.18000000000001,
+   "lines": [
+    {
+     "text": "Now we turn the coil by hand inside the magnetic field.",
+     "start": 47.18000000000001,
+     "end": 51.14000000000001
+    },
+    {
+     "text": "Slip rings carry the current out without twisting the wires.",
+     "start": 51.49000000000001,
+     "end": 55.09000000000001
+    },
+    {
+     "text": "The galvanometer needle swings one way, then the other: alternating current.",
+     "start": 55.44000000000001,
+     "end": 59.40000000000001
+    }
+   ],
+   "end": 59.750000000000014
+  },
+  {
+   "id": "heart",
+   "start": 59.750000000000014,
+   "lines": [
+    {
+     "text": "Dark blood from the body enters the right atrium through the vena cava.",
+     "start": 59.750000000000014,
+     "end": 64.43
+    },
+    {
+     "text": "First the atria contract, pushing blood through the tricuspid valve.",
+     "start": 64.78000000000002,
+     "end": 68.38000000000001
+    },
+    {
+     "text": "Then the ventricles contract; the left ventricle has the thickest wall.",
+     "start": 68.73000000000002,
+     "end": 72.69000000000001
+    },
+    {
+     "text": "Blood rushes out through the aortic valve into the aorta.",
+     "start": 73.04000000000002,
+     "end": 76.64000000000001
+    },
+    {
+     "text": "Finally the heart relaxes in diastole and fills again.",
+     "start": 76.99000000000002,
+     "end": 80.23000000000002
+    }
+   ],
+   "end": 80.58000000000003
+  },
+  {
+   "id": "orbits",
+   "start": 80.58000000000003,
+   "lines": [
+    {
+     "text": "Every planet moves on an ellipse with the Sun at one focus.",
+     "start": 80.58000000000003,
+     "end": 84.90000000000003
+    },
+    {
+     "text": "A comet on a long ellipse speeds up near the Sun and slows far away.",
+     "start": 85.25000000000003,
+     "end": 90.65000000000003
+    },
+    {
+     "text": "It sweeps out equal areas in equal times, and Mars takes longer than Earth to go round.",
+     "start": 91.00000000000003,
+     "end": 97.12000000000003
+    }
+   ],
+   "end": 97.47000000000003
+  }
+ ],
+ "duration": 97.97000000000003
+}

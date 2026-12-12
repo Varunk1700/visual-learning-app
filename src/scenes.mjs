@@ -6,6 +6,7 @@
 // its sentence is spoken (timing.json says when each sentence is heard).
 import { computed, formatNumber } from "./scenecheck.mjs";
 import { machineKinds } from "./machines.mjs";
+import { scienceKinds } from "./science.mjs";
 
 const W = 1920, H = 1080;
 const INK = "#f2f2f2", MUTE = "#9b9b9b", DIM = "#5e5e5e", LINE = "#2e2e2e", ACCENT = "#F0E442";
@@ -374,6 +375,8 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   KIND.gears = MACHINE.gears;
   KIND.engine = MACHINE.engine;
   KIND.motorcycle = MACHINE.motorcycle;
+  const SCIENCE = scienceKinds(ctx, { INK, MUTE, DIM, ACCENT, PAL, SANS, SERIF, text, layer, up, lerp, clamp, hexA, mixHex, line, head, arrow, wrap, measure, rr, formatNumber });
+  for (const k of ["circuit", "motor", "heart", "orbit"]) KIND[k] = SCIENCE[k];
 
   KIND.forces = (p, t) => {
     const d = p.sc.data, F = d.forces, maxF = Math.max(...F.map((f) => f.size));

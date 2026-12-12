@@ -90,3 +90,39 @@ test("machine kinds: the engine and motorcycle demo passes, and wrong part names
   empty.scenes[1].cues = empty.scenes[1].cues.map(() => ({ show: [], focus: "" }));
   assert.match(checkScenes(empty, ml, linesOf(ml)).join("\n"), /at least one part or stroke/);
 });
+
+test("science kinds: the circuit, motor, heart and orbit demo passes, and wrong data is sent back", () => {
+  const sr = (f) => JSON.parse(readFileSync(`lessons/science-demo/${f}`, "utf8"));
+  const sl = sr("lesson.json"), sb = sr("storyboard.json");
+  assert.deepEqual(sb.scenes.map((s) => s.kind), ["circuit", "circuit", "motor", "motor", "heart", "orbit"]);
+  assert.deepEqual(checkScenes(sb, sl, linesOf(sl)), []);
+  const bad = structuredClone(sb);
+  bad.scenes[0].data.loads[0].kind = "diode";
+  bad.scenes[0].data.arrangement = "mixed";
+  bad.scenes[2].data.parts[0].id = "slip_rings"; // a motor has a commutator, not slip rings
+  bad.scenes[4].data.parts[0].id = "left_lung";
+  bad.scenes[5].data.bodies[0].e = 0.99;
+  const p = checkScenes(bad, sl, linesOf(sl)).join("\n");
+  assert.match(p, /kind is "bulb" or "resistor"/);
+  assert.match(p, /arrangement is "series" or "parallel"/);
+  assert.match(p, /a motor has no slip_rings/);
+  assert.match(p, /parts\[0\]: id is one of right_atrium/);
+  assert.match(p, /e is a number from 0 to 0.9/);
+});
+
+test("science kinds: the code does the circuit and orbit arithmetic", () => {
+  const series = computed({ kind: "circuit", data: { voltage: 12, arrangement: "series", loads: [{ ohms: 6 }, { ohms: 18 }] } });
+  assert.equal(series.R, 24);
+  assert.equal(series.I, 0.5);
+  assert.deepEqual(series.loads.map((l) => [l.V, l.P]), [[3, 1.5], [9, 4.5]]);
+  const par = computed({ kind: "circuit", data: { voltage: 6, arrangement: "parallel", loads: [{ ohms: 3 }, { ohms: 6 }] } });
+  assert.equal(par.R, 2);
+  assert.equal(par.I, 3);
+  assert.deepEqual(par.loads.map((l) => l.I), [2, 1]);
+  const planets = computed({ kind: "orbit", data: { unit: "AU", bodies: [{ a: 1 }, { a: 4 }] } });
+  assert.deepEqual(planets.periods, [1, 8]);
+  assert.deepEqual(planets.periodText, ["1 year", "8 years"]);
+  const iss = computed({ kind: "orbit", data: { unit: "km", bodies: [{ a: 6771 }, { a: 42164 }] } });
+  assert.match(iss.periodText[0], /^9[0-9](\.\d+)? minutes$/); // the ISS: about 92 minutes
+  assert.match(iss.periodText[1], /^23\.9\d* hours$/); // geostationary: one sidereal day
+});

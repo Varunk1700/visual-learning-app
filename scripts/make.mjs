@@ -132,7 +132,11 @@ const MADE_FOR = [
   [/schedul|round[- ]robin|gantt/i, "timeline", "the topic is about scheduling: show the schedule in at least one scene with kind \"timeline\""],
   [/^(?!.*\b(search|game|jet|rocket|steam|web|template|physics|rendering)\s+engines?\b).*(combustion|piston|\b(four|two|4|2)[- ]stroke|spark plug|otto cycle|(car|petrol|gasoline|diesel|motorcycle|bike|vehicle)('s)? engines?|\bengines?\s+(work|run|works|runs)\b|how (an? )?engines?\b)/i, "engine", "the topic is about an engine: show at least one scene with kind \"engine\" (the code runs a real cut-away engine through its strokes)"],
   [/motor ?cycles?|motorbikes?/i, "motorcycle", "the topic is about motorcycles: show at least one scene with kind \"motorcycle\" (the code draws a real motorcycle and moves its drivetrain)"],
-  [/^(?!.*\b(engines?|stroke|otto|diesel|combustion)\b).*(\bcycles?\b|krebs|calvin)/i, "cycle", "the topic is a cycle: show it in at least one scene with kind \"cycle\""],
+  [/\bcircuits?\b|ohm'?s law|resistors? in (series|parallel)|\b(series|parallel) (circuits?|combination)|kirchhoff|current electricity/i, "circuit", "the topic is about circuits: show at least one scene with kind \"circuit\" (the code builds a real circuit and calculates the current)"],
+  [/\b(electric|dc|ac|induction)\s+motors?\b|motor effect|\b(ac|dc|electric)\s+generators?\b|\bdynamos?\b|alternators?|electromagnetic induction|faraday'?s law|fleming/i, "motor", "the topic is about electric motors or generators: show at least one scene with kind \"motor\" (the code turns a real coil between magnets)"],
+  [/\bhearts?\b|cardiac|circulatory|blood circulation|heartbeat/i, "heart", "the topic is about the heart: show at least one scene with kind \"heart\" (the code draws a real beating heart)"],
+  [/\borbits?\b|orbital|kepler|planetary motion|solar system|satellites?\b|geostationary/i, "orbit", "the topic is about orbits: show at least one scene with kind \"orbit\" (the code moves real orbits and calculates the periods)"],
+  [/^(?!.*\b(engines?|stroke|otto|diesel|combustion|cardiac|heart)\b).*(\bcycles?\b|krebs|calvin)/i, "cycle", "the topic is a cycle: show it in at least one scene with kind \"cycle\""],
 ];
 const rules = (l, b) => {
   if (!l || typeof l !== "object" || !Array.isArray(l.scenes)) return ["lesson: must be an object with a scenes list"];

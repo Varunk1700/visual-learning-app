@@ -1,0 +1,61 @@
+{
+ "title": "Science demo",
+ "objective": "Realistic circuit, motor, heart and orbit scenes, for checking the drawing.",
+ "level": "test",
+ "source": "test fixture",
+ "simplifications": [],
+ "keywords": [],
+ "scenes": [
+  {
+   "id": "circuit",
+   "title": "A series circuit",
+   "narration": "The battery pushes charge around the circuit. Two bulbs sit one after the other, in series. When the switch closes, current flows and both bulbs light. The ammeter shows half an ampere of current. The voltmeter shows three volts across bulb A.",
+   "visual": "test"
+  },
+  {
+   "id": "parallel",
+   "title": "Resistors in parallel",
+   "narration": "Each resistor in parallel gets the full six volts from the battery. The smallest resistor, R1, carries the most current. The ammeter adds the branch currents together.",
+   "visual": "test"
+  },
+  {
+   "id": "motor",
+   "title": "The electric motor",
+   "narration": "Two magnets, a north pole and a south pole, make a magnetic field. The battery sends current through the brushes into the coil. Each side of the coil feels a force, one up and one down, so it turns. The split ring commutator flips the current every half turn.",
+   "visual": "test"
+  },
+  {
+   "id": "generator",
+   "title": "The generator",
+   "narration": "Now we turn the coil by hand inside the magnetic field. Slip rings carry the current out without twisting the wires. The galvanometer needle swings one way, then the other: alternating current.",
+   "visual": "test"
+  },
+  {
+   "id": "heart",
+   "title": "One heartbeat",
+   "narration": "Dark blood from the body enters the right atrium through the vena cava. First the atria contract, pushing blood through the tricuspid valve. Then the ventricles contract; the left ventricle has the thickest wall. Blood rushes out through the aortic valve into the aorta. Finally the heart relaxes in diastole and fills again.",
+   "visual": "test"
+  },
+  {
+   "id": "orbits",
+   "title": "Kepler's laws",
+   "narration": "Every planet moves on an ellipse with the Sun at one focus. A comet on a long ellipse speeds up near the Sun and slows far away. It sweeps out equal areas in equal times, and Mars takes longer than Earth to go round.",
+   "visual": "test"
+  }
+ ],
+ "quiz": {
+  "question": "Test?",
+  "options": [
+   {
+    "text": "Yes",
+    "correct": true,
+    "feedback": "Yes."
+   },
+   {
+    "text": "No",
+    "correct": false,
+    "feedback": "No."
+   }
+  ]
+ }
+}
