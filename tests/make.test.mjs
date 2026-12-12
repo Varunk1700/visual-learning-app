@@ -69,3 +69,17 @@ test("a lesson does not start when Google already said a model is out of daily r
     assert.match(run.out, /Google reported that gemini-4-hydrogen has used its free requests/);
   } finally { await run.cleanup(); }
 });
+
+test("a lesson whose request may have counted stops and asks for a decision instead of sending it again", async () => {
+  const run = await runMake([{ network: "ECONNRESET" }, { status: 200, body: {} }]);
+  try {
+    assert.equal(run.code, 1, run.out);
+    assert.equal(run.requests.length, 1, "sent once, not again");
+    const log = await run.draft("log");
+    assert.equal(log.error.category, "network-unknown");
+    assert.equal(log.error.outcomeUnknown, true);
+    assert.equal(log.steps.at(-1).outcomeUnknown, true);
+    assert.match(run.out, /Press Generate to try again/);
+    assert.equal(run.usage.find((l) => l.event === "result").outcome, "unknown");
+  } finally { await run.cleanup(); }
+});

@@ -16,13 +16,20 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export class GeminiError extends Error {
-  /** `category`: what kind of failure (see classify); `model`; `attempts`: how many requests were sent. */
-  constructor(message, { category = "other", model, attempts = 0, retryDelay } = {}) {
+  /** `category`: what kind of failure (see classify); `model`; `attempts`: how many requests were sent;
+   *  `unknownOutcome`: the request went out and no answer came back, so it may have counted against the quota. */
+  constructor(message, { category = "other", model, attempts = 0, retryDelay, unknownOutcome = false } = {}) {
     super(message);
     this.name = "GeminiError";
-    Object.assign(this, { category, model, attempts, retryDelay });
+    Object.assign(this, { category, model, attempts, retryDelay, unknownOutcome });
   }
 }
+// Failures after which sending the same request again is known to be safe: Google answered and said to wait
+// (a per-minute limit, an overloaded server), or the connection failed before anything was sent. A timeout or
+// a dropped connection after sending is not on this list: Google may have done the work and counted it.
+const SAFE_TO_RETRY = new Set(["quota-minute", "server-busy", "network-not-sent"]);
+const UNKNOWN = new Set(["timeout", "network-unknown"]);
+const timeoutSeconds = () => Math.max(30, Number(process.env.GEMINI_TIMEOUT_S) || 240);
 
 // Optional answer cache (GEMINI_CACHE=<folder>): the same request returns the saved answer, so a run that
 // fails halfway can be started again without spending free quota on the steps that already worked.
@@ -141,7 +148,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
       method: "POST",
       headers: { "x-goog-api-key": key, "content-type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(240_000),
+      signal: AbortSignal.timeout(timeoutSeconds() * 1000),
     }).catch((e) => { networkError = e; return { ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }; });
     const j = await r.json().catch(() => ({}));
     const seconds = (Date.now() - started) / 1000;
@@ -149,16 +156,20 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     if (!r.ok) {
       const category = classify(r.status, j, networkError);
       const { quotas, retryDelay } = quotaInfo(j);
-      done("error", { category, ...(quotas.length && { quotas }), ...(retryDelay != null && { retryDelay }), message: (j.error?.status ?? networkError?.name ?? "").slice(0, 40) });
+      done(UNKNOWN.has(category) ? "unknown" : "error", { category, ...(quotas.length && { quotas }), ...(retryDelay != null && { retryDelay }), message: (j.error?.status ?? networkError?.name ?? "").slice(0, 40) });
       const fail = (message) => new GeminiError(message, { category, model, attempts: sent, retryDelay });
       // A used-up daily allowance does not come back by waiting a minute: stop at once. No other model is
       // tried: the writer and the examiner must stay different models.
       if (category === "quota-daily") throw fail(`${model} has used its free requests for today; it resets about ${Math.round((retryDelay ?? 0) / 3600)} h from now.`);
-      const busy = r.status === 429 || r.status === 503 || r.status === 500 || r.status === 0;
-      if (busy && attempt < 4) {
+      // Sent, but no answer: it may have counted, so it is not sent again without the student deciding to.
+      if (UNKNOWN.has(category)) throw new GeminiError(category === "timeout"
+        ? `${model} did not answer within ${timeoutSeconds()} s. The request may still have used one of today's free requests, so KRWAL did not send it again on its own. Press Generate to try again: the steps that already worked are saved.`
+        : `The connection to ${model} broke after the request was sent. It may still have used one of today's free requests, so KRWAL did not send it again on its own. Press Generate to try again: the steps that already worked are saved.`,
+        { category, model, attempts: sent, unknownOutcome: true });
+      if (SAFE_TO_RETRY.has(category) && attempt < 4) {
         // The free tier says how long to wait; otherwise back off.
         const wait = Math.min(90, retryDelay != null ? retryDelay + 1 : 10 * attempt);
-        console.log(`  Gemini is busy (${r.status}); waiting ${wait} s, then trying again`);
+        console.log(`  Gemini is busy (${r.status || "not reached"}); waiting ${wait} s, then trying again`);
         await new Promise((ok) => setTimeout(ok, wait * 1000));
         continue;
       }

@@ -62,7 +62,7 @@ let warm = null; // the draft's voice, recorded in the background
 // A run that ends on an error still leaves its log: which step failed, the kind of failure, and every request
 // sent (calls counts answers used; attempts counts requests sent, failed ones included).
 process.on("uncaughtException", (e) => {
-  Object.assign(log, { outcome: "failed", finished: new Date().toISOString(), error: { category: e.category ?? "local", message: String(e.message ?? e).slice(0, 300) } });
+  Object.assign(log, { outcome: "failed", finished: new Date().toISOString(), error: { category: e.category ?? "local", ...(e.unknownOutcome && { outcomeUnknown: true }), message: String(e.message ?? e).slice(0, 300) } });
   try {
     mkdirSync(path.join(ROOT, "out", "drafts"), { recursive: true });
     for (const [k, v] of Object.entries({ ...drafts, log })) writeFileSync(path.join(ROOT, "out", "drafts", `${id}-${k}.json`), show(v));
@@ -85,7 +85,7 @@ async function step(name, role, request) {
     r = await askJson({ ...request, meta, cache: { scope: SCOPE, version: PROMPTS } });
   } catch (e) {
     log.attempts += e.attempts ?? 0;
-    log.steps.push({ name, role, model, failed: e.category ?? "local", attempts: e.attempts ?? 0 });
+    log.steps.push({ name, role, model, failed: e.category ?? "local", attempts: e.attempts ?? 0, ...(e.unknownOutcome && { outcomeUnknown: true }) });
     throw e;
   }
   log.attempts += r.attempts;

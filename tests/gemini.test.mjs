@@ -128,3 +128,38 @@ test("a request carrying a file is never cached unless it is scoped to an accoun
   assert.equal(sent.length, 2);
   delete process.env.GEMINI_CACHE;
 });
+
+// ---- R5: a request whose outcome is unknown is never sent again on its own ----
+const timeoutError = () => Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+test("a timeout after sending is recorded as unknown and not sent again", async () => {
+  globalThis.fetch = async () => { sent.push({}); throw timeoutError(); };
+  await assert.rejects(ask(), (e) => e.category === "timeout" && e.unknownOutcome === true && e.attempts === 1 && /did not send it again/.test(e.message));
+  assert.equal(sent.length, 1);
+  const res = (await ledger()).lines.find((l) => l.event === "result");
+  assert.equal(res.outcome, "unknown");
+  assert.equal(res.status, 0);
+});
+
+test("a connection dropped after sending is not sent again either", async () => {
+  queue.push({ network: "ECONNRESET" }, ok({ never: "used" }));
+  await assert.rejects(ask(), (e) => e.category === "network-unknown" && e.unknownOutcome === true);
+  assert.equal(sent.length, 1);
+});
+
+test("a connection that never reached Google is safe to send again", async () => {
+  queue.push({ network: "ECONNREFUSED" }, ok({ fine: true }));
+  const r = await ask();
+  assert.deepEqual(r.data, { fine: true });
+  assert.equal(sent.length, 2);
+  const results = (await ledger()).lines.filter((l) => l.event === "result").map((l) => `${l.outcome}:${l.category ?? ""}`);
+  assert.deepEqual(results, ["error:network-not-sent", "ok:"]);
+});
+
+test("a per-minute limit is waited out and sent again; a bad request is not", async () => {
+  queue.push(minuteQuota(), ok({ fine: true }));
+  assert.deepEqual((await ask()).data, { fine: true });
+  assert.equal(sent.length, 2);
+  queue.push({ status: 400, body: { error: { status: "INVALID_ARGUMENT", message: "bad schema" } } }, ok({}));
+  await assert.rejects(ask(), (e) => e.category === "bad-request");
+  assert.equal(sent.length, 3);
+});
