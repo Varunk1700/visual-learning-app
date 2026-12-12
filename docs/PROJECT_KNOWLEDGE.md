@@ -223,11 +223,16 @@ The full notes are in `reference_library/PILOT_SHOT_BY_SHOT.md`, in the research
 - The live page also reports its time to a parent page (`postMessage`), so the web page reuses `src/live.mjs` unchanged otherwise.
 - First real run from the web page (13 Dec), topic "How the time quantum changes Round-Robin response time": all 5 calls used in 6.4 minutes (76, 60, 113, 18, 105 s; one 503 retry), then **stopped**: narration 367 words, over the 360 limit. Facts check found 1 error, story 5.6/10. Drafts in `out/drafts/how-the-time-quantum-changes-round-robin-*.json`. The voice step and the "Ready" screen of the web app have not run yet for a new lesson.
 
+- Why it failed: call 4's story review asked for changes the module cannot make (cut the basics scene, merge scenes), and call 5 applied everything without knowing the length, so the script grew past the limit. Fix (13 Dec): call 4 is told the 9 scenes and the pictures are fixed (word changes only, at most 5 mustFix); call 5 is told the current word count per scene and the 260-340 limit, and that fact and rule fixes come before story fixes.
+- **Second run from the web page (13 Dec), after that fix: worked end to end in 5 min 30 s** (topic "Why First-Come First-Served makes short jobs wait so long" -> `lessons/why-first-come-first-served-makes-short`, 2:37, 143 s estimated; facts: no errors; hook 4.7, story 5.9 out of 10, both under the bar; one 503 retry). The Ready screen, playback, captions, chapters and seeking were checked in the browser.
+- Known limit: the cpu-scheduling module always tells the same FCFS-versus-Round-Robin story with the same three processes, whatever the CPU-scheduling topic. The second run's hook talked about switching overhead, not about short jobs waiting. Topic fit and story scores are the weak spots now.
+- Lesson ids are built from whole words, at most 40 characters (the first run's id ended in a hyphen).
+
 ## 9. Next steps (in order)
 
-1. Make generation pass more often within 5 calls: the fix call (5) made the script longer. Options: tell call 5 the current word count and the limit; or a local check that asks call 3 for 280-320 words. Then retry the topic above (with the owner's OK; it costs up to 5 free calls).
+1. Story quality within 5 calls: hooks score 4.7-6.5 and stories 5.6-5.9, under the 7.5 bar. Ideas: give call 1 the topic's own angle (the module's scenes say what is shown, the narration can still lead with the student's question); show the judge's critique of the chosen hook to call 3 more strongly.
 2. With the owner's OK: let the phone open the web app over home Wi-Fi (listen on the LAN address, with a simple code so only the owner can start lessons).
-3. A second visual module for the next topic family (paging, deadlocks...), so the app can teach more than CPU scheduling.
+3. Optional "Download video" button: renders the MP4 on request (about 1 minute more), for sharing.
 4. Later: host the web app publicly (needs a plan for the Gemini key and costs: owner decision).
 
 ---

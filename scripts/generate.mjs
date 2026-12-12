@@ -231,6 +231,11 @@ const PRO_RULES = `Rules for the script:
 - Quiz: one question that checks understanding, not memory; 3 options (each up to 130 characters), exactly one "correct": true, each with feedback
   explaining why (up to 160 characters).`;
 const RULES = PRO_RULES;
+const wordsOf = (l) => (l?.scenes ?? []).reduce((n, s) => n + String(s.narration ?? "").split(/\s+/).filter(Boolean).length, 0);
+// The last call tends to grow the script while applying fixes, so it is told the count and the limit.
+const budget = (l) => `Length: the narration is ${wordsOf(l)} words now (${(l.scenes ?? []).map((s) => `${s.id} ${String(s.narration ?? "").split(/\s+/).filter(Boolean).length}`).join(", ")}).
+The final lesson MUST be 260-340 words in all; over 360 is rejected. When a fix adds words, cut the same number elsewhere.
+Fact and rule fixes come first; apply a story fix only if it fits in the length. Keep all 9 scenes, their ids and sentence counts.`;
 const written = await step("3. Planning the story and writing the script", {
   schema: { type: "object", required: ["plan", "lesson"], properties: { plan: planSchema, lesson: lessonSchema } },
   temperature: 0.6,
@@ -271,7 +276,10 @@ ${craft}
 
 Criteria for "story":
 ${rubricText("script")}
-"strengths": what works. "mustFix": specific, actionable changes (name the scene), most important first. Empty only if nothing important needs changing.`,
+"strengths": what works. "mustFix": specific, actionable changes (name the scene), most important first, at most 5. Empty only if nothing important needs changing.
+The animation is fixed: its 9 scenes, their order, their sentence counts and the pictures are drawn by code, and the basics scene is the owner's rule.
+So every mustFix changes WORDS only (narration, keywords, quiz). Never ask to cut, merge, add or reorder scenes, or to change what is shown.
+The lesson must stay at 260-340 spoken words (it has ${wordsOf(lesson)} now), so prefer fixes that replace words over fixes that add them.`,
   prompt: `Topic: ${topic}\nThe question the hook plants: ${plan.question}\nIntended payoff: ${plan.payoff}\n\nThe lesson:\n${show(lesson)}${FACTS()}`,
 });
 const factIssues = reviewed.facts ?? [];
@@ -288,7 +296,7 @@ let board;
     const fixed = await step("5. Applying the fixes", {
       schema: { type: "object", required: ["lesson"], properties: { lesson: lessonSchema } }, temperature: 0.4,
       system: `You are the writer. Return {"lesson": the final lesson}, whole, with every listed fix applied. Keep the facts sheet's numbers and the hook's idea.\n\n${RULES}\n\n${CAN_SHOW}`,
-      prompt: `The lesson:\n${show(lesson)}${FACTS()}\n\nFixes to apply:\n- ${fixes.join("\n- ")}`,
+      prompt: `The lesson:\n${show(lesson)}${FACTS()}\n\nFixes to apply:\n- ${fixes.join("\n- ")}\n\n${budget(lesson)}`,
     });
     lesson = fixed.lesson ?? lesson;
   } else console.log("5. Nothing to fix: call skipped");

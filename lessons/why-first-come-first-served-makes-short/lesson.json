@@ -1,0 +1,170 @@
+{
+ "version": 1,
+ "title": "Why First-Come First-Served Stalls Short Jobs",
+ "objective": "Explain why First-Come First-Served causes the convoy effect and how Round-Robin balances response time against context switch overhead.",
+ "level": "Class 11-12 and university operating systems students",
+ "prerequisites": [
+  "Basic understanding of programs",
+  "Familiarity with milliseconds and microseconds"
+ ],
+ "source": "Operating System Concepts by Silberschatz, Galvin and Gagne, 10th edition, Chapter 5 (CPU Scheduling)",
+ "simplifications": [
+  "All processes arrive at time zero in fixed order P1, P2, P3.",
+  "A single CPU core handles all processes without I/O blocking.",
+  "Context switch overhead is zero during the comparison and fixed at one millisecond during the twist.",
+  "Real operating systems use priority queues rather than plain Round-Robin."
+ ],
+ "keywords": [
+  {
+   "term": "process",
+   "meaning": "A program in execution with its state and needed CPU time."
+  },
+  {
+   "term": "burst",
+   "meaning": "The duration of continuous computation a process needs on the CPU."
+  },
+  {
+   "term": "CPU core",
+   "meaning": "The hardware processor unit that executes instructions one at a time."
+  },
+  {
+   "term": "ready queue",
+   "meaning": "The waiting line of processes ready to run on the processor."
+  },
+  {
+   "term": "scheduler",
+   "meaning": "The operating system module that chooses which ready process runs next."
+  },
+  {
+   "term": "convoy effect",
+   "meaning": "Short processes waiting a long time behind one large process."
+  },
+  {
+   "term": "time quantum",
+   "meaning": "The fixed time limit a process is allowed to run before yielding."
+  },
+  {
+   "term": "preempt",
+   "meaning": "To forcibly interrupt a running process before its burst ends."
+  },
+  {
+   "term": "response time",
+   "meaning": "The time spent waiting from arrival until first getting CPU service."
+  },
+  {
+   "term": "context switch",
+   "meaning": "Saving one process's state and loading another's into the CPU."
+  },
+  {
+   "term": "overhead",
+   "meaning": "Time spent by the system managing work rather than running program code."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The scheduling dilemma",
+   "narration": "Watch this timeline shrink as tasks take faster turns. Smaller turns make programs feel responsive, but frequent switching eats processor time. How do schedulers keep response fast without wasting computing power?",
+   "visual": "A CPU timeline with shrinking execution slices separated by growing hatched context-switch gaps, paired with live numeric counters for slice length, turn wait, and useful work."
+  },
+  {
+   "id": "basics",
+   "title": "Core and queue",
+   "narration": "A process is a running program with its state and needed work, its burst. One CPU core runs one process, while others wait in the ready queue. The scheduler, part of the operating system, picks which one runs next.",
+   "visual": "A process control block card displays ID, burst, and state. The single CPU core holds one card while two cards wait in the ready queue with the scheduler pointing between them."
+  },
+  {
+   "id": "problem",
+   "title": "First-Come First-Served",
+   "narration": "Three processes wait for one CPU core. P1 needs seven milliseconds, P2 needs two, and P3 needs four. First-Come First-Served runs each to completion in arrival order. P2 waits seven milliseconds and P3 waits nine just to start. This convoy effect stalls short jobs behind long ones.",
+   "visual": "A timeline shows P1 occupying the CPU from zero to seven milliseconds. P2 and P3 sit idle in the queue, with warning highlights on their seven and nine millisecond delays."
+  },
+  {
+   "id": "idea",
+   "title": "Enter Round-Robin",
+   "narration": "Round-Robin adds a timer. Each process gets at most one time quantum. When time expires, the scheduler will preempt the process and move it to the back of the ready queue.",
+   "visual": "A circular countdown clock labeled with the time quantum ticks down as a process runs. At zero, a preempt action slides the running card to the end of the ready queue."
+  },
+  {
+   "id": "demonstration",
+   "title": "Running the slices",
+   "narration": "With a time quantum of three milliseconds, P1 runs and pauses at three. P2 runs next and finishes at five. P3 runs to eight, P1 runs to eleven, and P3 finishes at twelve. P1 finishes at thirteen.",
+   "visual": "The Gantt chart fills: P1 runs from zero to three, P2 finishes at five, P3 runs to eight, P1 runs to eleven, P3 finishes at twelve, and P1 finishes at thirteen milliseconds."
+  },
+  {
+   "id": "compare",
+   "title": "Comparing the costs",
+   "narration": "Response time measures the wait before a process gets its first turn. First-Come First-Served averages five point three milliseconds. Round-Robin cuts that average to two point seven milliseconds. Average completion time rises from nine point seven to ten point zero milliseconds.",
+   "visual": "Two bar charts appear side by side, highlighting how Round-Robin nearly halves response time while slightly increasing average completion time."
+  },
+  {
+   "id": "twist",
+   "title": "The cost of switching",
+   "narration": "Switching between processes is never free. A context switch saves one process state and loads the next without useful work. Suppose each switch costs one millisecond. A tiny quantum of zero point five milliseconds causes disaster.",
+   "visual": "An animated zoom into the timeline shows hatched context switch gaps between program slices, with CPU registers being saved and loaded during empty periods."
+  },
+  {
+   "id": "payoff",
+   "title": "The sweet spot",
+   "narration": "Useful work drops to thirty-three percent, while sixty-seven percent is overhead. Shrinking the quantum further drives useful computation toward zero. Schedulers fix this by making slices far larger than switch costs. Real systems choose ten to one hundred milliseconds, so microsecond switches leave over ninety-nine point nine percent useful work.",
+   "visual": "A pie chart shows sixty-seven percent overhead and thirty-three percent useful work, then shifts to over ninety-nine point nine percent useful work under real system values."
+  },
+  {
+   "id": "recap",
+   "title": "The core balance",
+   "narration": "Frequent sharing keeps programs responsive, but switching adds overhead. Efficiency comes from choosing slices large enough that switching costs stay negligible.",
+   "visual": "A balanced scale shows a healthy eighty millisecond time quantum outweighing a tiny microsecond context switch, keeping response fast and overhead near zero."
+  }
+ ],
+ "quiz": {
+  "question": "Why can an operating system not simply set the Round-Robin time quantum to a fraction of a microsecond?",
+  "options": [
+   {
+    "text": "Frequent context switches would consume nearly all CPU time, leaving little time for actual computation.",
+    "correct": true,
+    "feedback": "Correct. When the time quantum approaches or falls below the context switch duration, overhead devours the CPU."
+   },
+   {
+    "text": "A tiny quantum causes the convoy effect by locking the CPU core onto long jobs.",
+    "correct": false,
+    "feedback": "Incorrect. The convoy effect occurs when long jobs run to completion without preemption, as in First-Come First-Served."
+   },
+   {
+    "text": "Round-Robin algorithms only permit integer millisecond time values.",
+    "correct": false,
+    "feedback": "Incorrect. Hardware timers can support microsecond intervals, but switching overhead makes tiny slices impractical."
+   }
+  ]
+ },
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Why First-Come First-Served makes short jobs wait so long\", judged by gemini-4-hydrogen, in 5 call(s)",
+  "date": "2026-12-12",
+  "factCheck": "no problems found by the AI examiner (checked before the last fixes were applied)",
+  "humanReview": "not yet",
+  "quality": {
+   "judge": "gemini-4-hydrogen",
+   "hook": {
+    "style": "Scenario",
+    "question": "How do operating systems make programs feel fast without wasting CPU time on switching?",
+    "payoff": "By choosing a time slice long enough that microsecond switching takes less than one percent of CPU time.",
+    "mean": 4.7,
+    "pass": false,
+    "scores": {
+     "curiosity": 5,
+     "specificity": 4,
+     "originality": 5,
+     "educationalValue": 5,
+     "visualStrength": 5,
+     "honesty": 4
+    },
+    "ideasConsidered": 6
+   },
+   "script": {
+    "mean": 5.9,
+    "pass": false,
+    "reviewedBeforeFixes": true
+   },
+   "storyboard": "checked by the rules; review the rendered frames"
+  }
+ }
+}

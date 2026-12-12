@@ -72,7 +72,14 @@ let job = null;
 const STEPS = ["Studying the topic", "Judging the openings", "Writing the script", "Checking the facts", "Applying the fixes", "Recording the voice"];
 
 async function freeId(topic) {
-  const base = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "lesson";
+  // Whole words only, at most 40 characters, never ending in a hyphen.
+  let base = "";
+  for (const word of topic.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)) {
+    const next = base ? `${base}-${word}` : word;
+    if (next.length > 40) break;
+    base = next;
+  }
+  base ||= "lesson";
   for (let n = 1; ; n++) {
     const id = n === 1 ? base : `${base}-${n}`;
     if (!(await exists(path.join(ROOT, "lessons", id)))) return id; // never overwrite a lesson

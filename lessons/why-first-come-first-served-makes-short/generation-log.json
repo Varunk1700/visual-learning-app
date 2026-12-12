@@ -1,0 +1,557 @@
+{
+ "topic": "Why First-Come First-Served makes short jobs wait so long",
+ "id": "why-first-come-first-served-makes-short",
+ "style": "pro",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T08:54:04.552Z",
+ "calls": 5,
+ "steps": [
+  {
+   "name": "1. Studying the topic and inventing openings",
+   "seconds": 38.46,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 5762
+  },
+  {
+   "name": "2. Judging the openings",
+   "seconds": 18.168,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 8484
+  },
+  {
+   "name": "3. Planning the story and writing the script",
+   "seconds": 28.068,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 9479
+  },
+  {
+   "name": "4. Checking the facts and reviewing the story",
+   "seconds": 27.228,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 11004
+  },
+  {
+   "name": "5. Applying the fixes",
+   "seconds": 97.31,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 20104
+  }
+ ],
+ "hooks": [
+  {
+   "style": "Contradiction",
+   "narration": "To make a computer feel fast, we slice time smaller. But chop time too finely, and the CPU stops doing useful work entirely. How small can a time slice get before it destroys performance?",
+   "onScreen": [
+    "A CPU timeline shows blue work blocks shrinking rapidly as a time-slice slider drops.",
+    "Hatched red context-switch blocks appear between slices and grow into dominant bands.",
+    "A live readout showing useful CPU work drops from ninety-five percent down to ten percent.",
+    "A pulsing question mark highlights the vanishing work slice."
+   ],
+   "question": "How small can time slices get before switching costs wipe out CPU performance?",
+   "payoff": "Real systems set slices between ten and one hundred milliseconds so switches take less than one percent of CPU time.",
+   "honesty": "Context switch cost varies with CPU cache misses, but treating it as a fixed overhead cleanly illustrates the trade-off.",
+   "problems": [],
+   "judged": {
+    "index": 0,
+    "scores": {
+     "curiosity": {
+      "score": 5,
+      "why": "The idea of slicing time so finely that useful work disappears is mildly intriguing, but framing it immediately as a slider tuning question feels like a textbook exercise rather than a compelling hook."
+     },
+     "specificity": {
+      "score": 3,
+      "why": "The topic is why First-Come First-Served makes short jobs wait so long, yet this opening skips FCFS and short-vs-long jobs entirely to focus on Round-Robin quantum sizing."
+     },
+     "originality": {
+      "score": 5,
+      "why": "It avoids blatant stock phrases like 'Have you ever wondered', though the generic timeline-and-percentage-gauge framing feels like standard instructional animation."
+     },
+     "educationalValue": {
+      "score": 4,
+      "why": "Answering how small a time slice can get teaches context-switch overhead, not why FCFS stalls short jobs or why time slicing is needed in the first place."
+     },
+     "visualStrength": {
+      "score": 5,
+      "why": "Watching red hatched blocks crowd out blue work blocks as a slider drops shows the trade-off visually, though a pulsing question mark and abstract bar are dry."
+     },
+     "honesty": {
+      "score": 7,
+      "why": "The claim that real systems often use 10 to 100 millisecond slices so switching stays under one percent is a reasonable textbook simplification, even if modern schedulers can use smaller quanta."
+     }
+    },
+    "generic": true,
+    "critique": "This completely misses the lesson's topic—it opens with the context-switch trade-off of time slicing instead of showing First-Come First-Served trapping a short job behind a long one. Start inside a concrete FCFS queue failure first, then earn the time-slicing trade-off later."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 4.8,
+    "low": [
+     "curiosity",
+     "specificity",
+     "originality",
+     "educationalValue",
+     "visualStrength"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Failure demo",
+   "narration": "Shrinking each process's turn should eliminate waiting. Yet as these slices shrink toward zero, the CPU grinds to a halt. Why does giving every task a turn faster end up freezing the machine?",
+   "onScreen": [
+    "A timeline splits into dozens of micro-slices with the wait readout dropping toward zero.",
+    "Hatched switch blocks slide into every gap, crowding out the blue work slices.",
+    "The useful CPU work dial plunges into the red zone.",
+    "The timeline stops advancing, locked in a sea of hatched switch stripes."
+   ],
+   "question": "Why does making time slices tiny destroy overall system progress?",
+   "payoff": "Every switch forces the CPU to save and restore registers without executing any program code.",
+   "honesty": "Hardware hardware-assisted switching reduces cost, but memory bus stalls and cache warming still impose unavoidable lost time.",
+   "problems": [],
+   "judged": {
+    "index": 1,
+    "scores": {
+     "curiosity": {
+      "score": 6,
+      "why": "Asking why giving every task a faster turn ends up freezing the machine sets up a clear paradox that a student would want resolved."
+     },
+     "specificity": {
+      "score": 3,
+      "why": "It ignores First-Come First-Served and short-job starvation completely, jumping straight into the failure mode of micro-slicing in Round-Robin scheduling."
+     },
+     "originality": {
+      "score": 5,
+      "why": "The narration is clean and free of cliché openers, but the 'timeline fills with red hatched blocks' motif is predictable technical diagramming."
+     },
+     "educationalValue": {
+      "score": 4,
+      "why": "It leads into register saving and context-switch cost rather than explaining the FCFS convoy effect and why time sharing exists."
+     },
+     "visualStrength": {
+      "score": 5,
+      "why": "The timeline locking up in a sea of hatched stripes communicates failure visually, though without labels it looks like generic system overload."
+     },
+     "honesty": {
+      "score": 5,
+      "why": "Saying the wait readout drops toward zero as slices shrink ignores that switch overhead itself delays turns, and claiming the timeline stops advancing exaggerates overhead into a total halt."
+     }
+    },
+    "generic": true,
+    "critique": "It tackles the wrong half of the lesson—focusing on Round-Robin thrashing while omitting FCFS completely—and its claim that shrinking slices drives wait time toward zero ignores switch delays. Open with a tiny 1-second task stuck behind a massive job under FCFS before introducing time slices."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 4.7,
+    "low": [
+     "specificity",
+     "originality",
+     "educationalValue",
+     "visualStrength",
+     "honesty"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Real-world problem",
+   "narration": "When a computer freezes, we want every program to share the processor in microsecond bursts. But as turns get smaller, red switching overhead takes over. Where is the sweet spot between lag and waste?",
+   "onScreen": [
+    "A long blue task bar splits into tiny fragments across the timeline.",
+    "Hatched red switch blocks appear between every single fragment.",
+    "Live readouts show wait time plummeting while total completion time soars.",
+    "A bracket highlights the growing fraction of red hatched overhead."
+   ],
+   "question": "Where is the balance between instant app responsiveness and wasted switching time?",
+   "payoff": "Slices must stay hundreds of times larger than switch times to keep overhead under a few percent.",
+   "honesty": "We ignore thread priorities and hardware interrupts to focus strictly on slice length and switch cost.",
+   "problems": [],
+   "judged": {
+    "index": 2,
+    "scores": {
+     "curiosity": {
+      "score": 4,
+      "why": "Asking 'where is the sweet spot between lag and waste' sounds like an optimization problem in a lecture rather than a surprising hook."
+     },
+     "specificity": {
+      "score": 3,
+      "why": "Nothing in this opening addresses First-Come First-Served or why short jobs suffer; it could start any generic lesson on Round-Robin quantum tuning."
+     },
+     "originality": {
+      "score": 4,
+      "why": "Phrasing like 'When a computer freezes, we want every program to share the processor in microsecond bursts' feels artificial and stiff."
+     },
+     "educationalValue": {
+      "score": 4,
+      "why": "It teaches quantum-to-overhead ratios rather than the core contrast between FIFO execution and time-shared turns."
+     },
+     "visualStrength": {
+      "score": 5,
+      "why": "Splitting a long blue bar into fragments with growing red gaps illustrates overhead, but the live readouts and brackets look like a static slide brought to life."
+     },
+     "honesty": {
+      "score": 6,
+      "why": "The math in the payoff—slices hundreds of times larger than switch times keeping overhead low—is sound, though framing microsecond bursts as the user's goal when a computer freezes is awkward."
+     }
+    },
+    "generic": true,
+    "critique": "Both the premise and the question belong to a quantum-tuning lesson rather than why FCFS makes short jobs wait, and the 'sweet spot' question lacks urgency. Replace the abstract bar fragments with a relatable scenario where a quick job is blocked behind a marathon task."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 4.3,
+    "low": [
+     "curiosity",
+     "specificity",
+     "originality",
+     "educationalValue",
+     "visualStrength"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Counterintuitive fact",
+   "narration": "Chopping CPU time into smaller slices makes every app respond sooner. Yet push those slices too far, and total work done plunges toward zero. How can shorter turns leave less time to run?",
+   "onScreen": [
+    "Work blocks contract as a slider dials the quantum down from ten milliseconds to half a millisecond.",
+    "Red hatched blocks multiply rapidly, matching the width of the blue slices.",
+    "A gauge labeled useful CPU work plummets from ninety percent to thirty-three percent.",
+    "The timeline freezes on a high-overhead breakdown."
+   ],
+   "question": "Why does reducing turn duration reduce the total work completed?",
+   "payoff": "A switch takes time but does no real work, so too many switches eat the entire CPU budget.",
+   "honesty": "We assume identical burst times and zero I/O blocking to isolate the pure scheduling trade-off.",
+   "problems": [],
+   "judged": {
+    "index": 3,
+    "scores": {
+     "curiosity": {
+      "score": 6,
+      "why": "The paradox of shorter turns leaving less total time to run creates a solid conceptual puzzle for a CS student."
+     },
+     "specificity": {
+      "score": 3,
+      "why": "It never mentions or depicts First-Come First-Served or short jobs waiting behind long ones, making it off-topic for the stated title."
+     },
+     "originality": {
+      "score": 5,
+      "why": "No stock YouTube cliches, yet the slider-and-gauge setup is indistinguishable from a standard textbook walkthrough."
+     },
+     "educationalValue": {
+      "score": 4,
+      "why": "Explaining why shorter turns reduce throughput addresses the cost of switching, skipping the entire motivation of why a single CPU needs time slicing at all."
+     },
+     "visualStrength": {
+      "score": 5,
+      "why": "Dialing the quantum down from 10 ms to 0.5 ms while red blocks multiply makes the mechanism clear on mute, though it relies heavily on reading a percentage gauge."
+     },
+     "honesty": {
+      "score": 4,
+      "why": "The numbers contradict each other: if red switch blocks match the width of 0.5 ms blue slices, useful CPU work must be 50 percent, not the 33 percent shown on the gauge."
+     }
+    },
+    "generic": true,
+    "critique": "Besides missing the FCFS topic entirely, the on-screen math is inconsistent because equal-width red and blue blocks yield 50 percent useful work rather than 33 percent. Fix the arithmetic and pivot the hook to show FCFS starving a fast job first."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 4.5,
+    "low": [
+     "specificity",
+     "originality",
+     "educationalValue",
+     "visualStrength",
+     "honesty"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Visual mystery",
+   "narration": "Watch the CPU timeline slice work into slivers to keep programs responsive. But look closely at the hatched blocks swallowing the gaps. What determines whether the CPU serves your apps or serves itself?",
+   "onScreen": [
+    "A solid execution bar shatters into a dozens of animated segments.",
+    "Hatched red boxes slide into each seam, expanding outward.",
+    "The useful work readout ticks down from eighty percent to twenty percent.",
+    "A glowing boundary line tracks the dividing point between work and overhead."
+   ],
+   "question": "What determines whether processor time goes to user programs or scheduler overhead?",
+   "payoff": "The ratio between the timer quantum and the hardware context switch cost decides the useful fraction.",
+   "honesty": "Operating systems dynamically tune quanta based on load, which static diagrams simplify to a single chosen slice.",
+   "problems": [],
+   "judged": {
+    "index": 4,
+    "scores": {
+     "curiosity": {
+      "score": 5,
+      "why": "Asking what determines whether the CPU serves apps or itself has mild intrigue, but the framing feels overly vague and abstract."
+     },
+     "specificity": {
+      "score": 3,
+      "why": "This opening has no connection to First-Come First-Served or short-job wait times and instead frames scheduler overhead as a standalone mystery."
+     },
+     "originality": {
+      "score": 4,
+      "why": "Directing the viewer with 'Watch the CPU timeline' and 'look closely at' sounds like a narrator talking about the video rather than telling a story inside a situation."
+     },
+     "educationalValue": {
+      "score": 4,
+      "why": "The question leads to the formula for quantum-to-switch-cost ratio rather than teaching why FCFS fails short jobs and how slicing solves it."
+     },
+     "visualStrength": {
+      "score": 5,
+      "why": "A solid bar shattering into segments as red seams expand has decent motion, though a glowing boundary line between work and overhead is visually cryptic."
+     },
+     "honesty": {
+      "score": 7,
+      "why": "There are no false claims or broken numbers, and the simplification of fixed quanta is reasonable."
+     }
+    },
+    "generic": true,
+    "critique": "It breaks the guide's rule against narrating the video ('Watch the CPU timeline... look closely') and ignores FCFS altogether. Drop the meta-narration and open with two mismatched jobs arriving at a single CPU under FCFS."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 4.7,
+    "low": [
+     "curiosity",
+     "specificity",
+     "originality",
+     "educationalValue",
+     "visualStrength"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  },
+  {
+   "style": "Scenario",
+   "narration": "Two programs share one core. If we hand out turns every millisecond, both start almost instantly, but switching eats half the CPU. How do schedulers keep tasks snappy without throwing away precious power?",
+   "onScreen": [
+    "Two alternating color blocks shrink rapidly on the timeline.",
+    "Hatched red switch blocks fill every gap between the alternating tasks.",
+    "A live readout shows wait time at one millisecond, but useful work at only fifty percent.",
+    "A balance scale icon tips dramatically toward overhead."
+   ],
+   "question": "How do operating systems keep programs responsive without losing huge chunks of CPU power?",
+   "payoff": "They set time quanta large enough that microsecond context switches consume only a tiny fraction of each turn.",
+   "honesty": "Modern schedulers also use completely fair scheduling trees rather than fixed FIFO queues, but the quantum-to-overhead relationship is identical.",
+   "problems": [],
+   "judged": {
+    "index": 5,
+    "scores": {
+     "curiosity": {
+      "score": 5,
+      "why": "Starting with two programs sharing one core is slightly more grounded, but the closing question about keeping tasks snappy feels like a routine engineering prompt."
+     },
+     "specificity": {
+      "score": 4,
+      "why": "While it mentions two programs on one core—closer to the core idea—it still assumes time slicing from second one and never shows why FCFS makes short jobs wait."
+     },
+     "originality": {
+      "score": 5,
+      "why": "Clean, straightforward prose without stock phrases, though the alternating blocks and balance scale icon are fairly cliché."
+     },
+     "educationalValue": {
+      "score": 5,
+      "why": "It sets up the tension between responsiveness and overhead nicely, yet skips the foundational problem of why you cannot just let the first program finish."
+     },
+     "visualStrength": {
+      "score": 5,
+      "why": "Alternating colors shrinking with red gaps and a tipping balance scale convey the trade-off, though the readout does much of the explanatory lifting."
+     },
+     "honesty": {
+      "score": 4,
+      "why": "Claiming that handing out turns every millisecond makes switching eat half the CPU implies a 0.5 to 1 millisecond context switch, which is one to two orders of magnitude slower than real hardware context switches."
+     }
+    },
+    "generic": false,
+    "critique": "The 1-millisecond example exaggerates context-switch cost to roughly 500–1000 microseconds to make the math hit 50 percent, and it skips the FCFS problem completely. Use realistic microsecond scales and open with a quick task stuck behind a huge task in an FCFS queue."
+   },
+   "verdict": {
+    "pass": false,
+    "mean": 4.7,
+    "low": [
+     "curiosity",
+     "specificity",
+     "originality",
+     "educationalValue",
+     "visualStrength",
+     "honesty"
+    ],
+    "bar": "mean 7.5+, nothing under 6"
+   }
+  }
+ ],
+ "review": {
+  "facts": [],
+  "story": {
+   "scores": {
+    "hookCuriosity": {
+     "score": 5,
+     "why": "The hook opens with a textbook summary ('Tiny time slices make every program feel snappy and quick') rather than pulling the viewer into a concrete tension, so a distracted student gets the premise before feeling the problem."
+    },
+    "hookSpecificity": {
+     "score": 6,
+     "why": "It is clearly about CPU time-slicing and scheduler responsiveness rather than a generic computer science topic, though it skips the First-Come First-Served stalling side of the title."
+    },
+    "visualHook": {
+     "score": 6,
+     "why": "The shrinking slices, hatched gaps, and live counters move from second one and match the words, though an abstract chart with three labels asks a lot before those terms are explained."
+    },
+    "progression": {
+     "score": 6,
+     "why": "From problem through payoff the explanation builds step by step on one example, though jumping from the hook's time slices back to basic definitions and First-Come First-Served creates a slight reset."
+    },
+    "everySceneNeeded": {
+     "score": 7,
+     "why": "Each of the nine scenes performs a distinct step in the arc, though basics reads like a compact glossary and recap closely echoes payoff."
+    },
+    "payoff": {
+     "score": 6,
+     "why": "Payoff explains that real quanta of ten to one hundred milliseconds dwarf microsecond switches, but the spoken narration omits the key '<1% overhead / 99.9% useful work' punchline shown in the visual."
+    },
+    "noFiller": {
+     "score": 5,
+     "why": "At 369 spoken words the script exceeds the 260-340 word target, with redundant phrasing ('snappy and quick'), 'milliseconds' repeated seven times in demonstration, and recap restating payoff."
+    },
+    "clarity": {
+     "score": 6,
+     "why": "The worked example is easy to follow overall, but the hook uses 'time slices' before it is defined, problem switches from 'process' to 'tasks', demonstration skips the eight-to-eleven timestamp for P1, and 'preempts' is not explicitly glossed."
+    },
+    "takeaway": {
+     "score": 6,
+     "why": "Recap gives a practical rule of thumb about quantum size rather than a list of definitions, though it stays narrow to time quanta instead of framing the broader responsiveness-versus-overhead trade-off."
+    }
+   },
+   "strengths": [
+    "The worked example follows P1, P2, and P3 consistently from First-Come First-Served through Round-Robin and into the comparison metrics.",
+    "The twist uses a clean numeric contrast (0.5 ms quantum vs 1 ms switch) to make context-switch overhead intuitive."
+   ],
+   "mustFix": [
+    "Trim ~35-45 words across the narration to fit the 260-340 word range: in demonstration (4 sentences), drop repeated 'milliseconds' after the first use and keep every timestamp explicit (P3 runs to eight, P1 runs to eleven, P3 finishes at twelve, P1 finishes at thirteen); in problem (5 sentences), tighten 'it freezes short jobs' to 'short jobs stall behind long ones'.",
+    "Rewrite hook (3 sentences) in plain, concrete words without undefined jargon like 'time slices', describing what the viewer sees on the shrinking timeline bar so the tension feels immediate while keeping the closing question.",
+    "In payoff (4 sentences), explicitly state in the narration that microsecond switches take less than one percent of CPU time (leaving over ninety-nine point nine percent useful work) so the spoken words deliver the exact payoff.",
+    "Fix terminology consistency: in problem, change 'Three tasks' to 'Three processes' to match basics; in idea, briefly gloss 'preempts' ('interrupts, or preempts, the process').",
+    "Rewrite recap (2 sentences) so it does not just repeat payoff's quantum advice, but leaves a broader transferable principle about balancing responsiveness against fixed switching costs."
+   ]
+  },
+  "verdict": {
+   "pass": false,
+   "mean": 5.9,
+   "low": [
+    "hookCuriosity",
+    "hookSpecificity",
+    "visualHook",
+    "progression",
+    "payoff",
+    "noFiller",
+    "clarity",
+    "takeaway"
+   ],
+   "bar": "mean 7.5+, nothing under 7"
+  }
+ },
+ "brief": {
+  "objective": "Explain why First-Come First-Served causes the convoy effect and how Round-Robin balances responsiveness against context-switch overhead.",
+  "audience": "Introductory computer science and operating systems students.",
+  "coreIdea": "A single CPU cannot do two things at once, so sharing time in slices gives fast turns to short jobs, but switching between slices costs time.",
+  "problemItSolves": "Without preemption, a long CPU-bound process locks out tiny interactive tasks, making the entire computer feel frozen.",
+  "naiveApproach": "Run jobs in the order they arrive until each one finishes (First-Come First-Served). If a seven-millisecond job arrives ahead of a two-millisecond job, the quick job waits seven milliseconds just to start.",
+  "misconceptions": [
+   "Students often assume smaller time quanta are always better because they minimize response time.",
+   "Students confuse response time (time until first CPU service) with completion or turnaround time.",
+   "Students often think context switching is an instantaneous software calculation with zero CPU cost."
+  ],
+  "surprising": [
+   "Round-Robin gives every job a faster start, but its average completion time is often worse than First-Come First-Served.",
+   "If you shrink the time quantum below the context switch duration, the CPU spends more time swapping registers than running code."
+  ],
+  "everyday": [
+   "Waiting in a single grocery checkout line behind someone with two overflowing carts just to buy a bottle of water.",
+   "A mouse cursor stuttering or a text editor freezing while a game installer unpacks a giant archive in the background."
+  ],
+  "workedExample": "Three processes P1 (seven milliseconds), P2 (two milliseconds), and P3 (four milliseconds) arrive at time zero. Under First-Come First-Served, P1 runs from zero to seven, P2 from seven to nine, and P3 from nine to thirteen. P2 waits seven milliseconds and P3 waits nine, giving an average response time of over five milliseconds. Under Round-Robin with a three-millisecond quantum, P1 runs for three, P2 finishes at five, and P3 finishes its first slice at eight. P2 waited only three milliseconds and P3 five, cutting average response time to under three milliseconds.",
+  "limits": [
+   "Real operating systems use multilevel feedback queues with priority classes rather than pure Round-Robin.",
+   "Modern processors feature multiple CPU cores and cache-affinity considerations that complicate context-switch penalties."
+  ]
+ },
+ "plan": {
+  "question": "How do operating systems make programs feel fast without wasting CPU time on switching?",
+  "payoff": "By choosing a time slice long enough that microsecond switching takes less than one percent of CPU time.",
+  "takeaway": "Short time slices boost quick response, but switching overhead sets the lower limit.",
+  "scenes": [
+   {
+    "id": "hook",
+    "role": "hook",
+    "job": "Show the trade-off between quick turns and switching overhead, raising the central question.",
+    "leadsInto": "What actually happens inside the computer when programs queue up?",
+    "visual": "A timeline where work slices shrink rapidly while hatched context-switch blocks take over, with readouts for time slice, wait time, and useful work."
+   },
+   {
+    "id": "basics",
+    "role": "idea",
+    "job": "Define process, burst, ready queue, CPU core, and scheduler from scratch.",
+    "leadsInto": "What happens if we just run them in the order they show up?",
+    "visual": "A process card displays ID, burst, and state. The single CPU core takes one card while others wait in a labeled ready queue."
+   },
+   {
+    "id": "problem",
+    "role": "problem",
+    "job": "Demonstrate First-Come First-Served and the convoy effect with the three processes.",
+    "leadsInto": "How can we stop one heavy job from starving everyone else?",
+    "visual": "A Gantt chart shows P1 running for seven milliseconds, leaving P2 and P3 stuck in the ready queue."
+   },
+   {
+    "id": "idea",
+    "role": "idea",
+    "job": "Introduce Round-Robin, the time quantum, and preemption.",
+    "leadsInto": "How does this look step by step for our three tasks?",
+    "visual": "A circular timer counts down the time quantum. When it hits zero, a running card is moved to the back of the queue."
+   },
+   {
+    "id": "demonstration",
+    "role": "demonstration",
+    "job": "Walk through the Round-Robin schedule and show when each process finishes.",
+    "leadsInto": "Did this sharing actually help tasks start sooner?",
+    "visual": "A Round-Robin Gantt chart fills step by step showing when P2, P3, and P1 cross their finish lines."
+   },
+   {
+    "id": "compare",
+    "role": "demonstration",
+    "job": "Compare response times and completion times between both policies.",
+    "leadsInto": "If slicing time gives quick responses, why not make the quantum as small as possible?",
+    "visual": "Side-by-side comparison bars for average response time and average completion time under both policies."
+   },
+   {
+    "id": "twist",
+    "role": "twist",
+    "job": "Explain context switch overhead and show what happens when the quantum shrinks to half a millisecond.",
+    "leadsInto": "How much CPU power is lost when slices become too tiny?",
+    "visual": "A diagram zooms into a context switch saving and restoring registers while zero work gets done."
+   },
+   {
+    "id": "payoff",
+    "role": "payoff",
+    "job": "Calculate the useful work fraction and reveal how real operating systems choose quanta.",
+    "leadsInto": "What is the core lesson to carry forward?",
+    "visual": "A bar chart shows useful work dropping to thirty-three percent, then shifts to real operating system numbers."
+   },
+   {
+    "id": "recap",
+    "role": "takeaway",
+    "job": "Deliver the single transferable takeaway about time slicing versus switching cost.",
+    "leadsInto": "Ready for the quiz.",
+    "visual": "A balance scale finds equilibrium between responsive time slices and context-switch overhead."
+   }
+  ]
+ },
+ "finished": "2026-12-12T08:58:13.457Z"
+}

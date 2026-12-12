@@ -1,0 +1,229 @@
+{
+ "voice": "af_heart",
+ "duration": 157.213,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 15.911,
+   "lines": [
+    {
+     "text": "Watch this timeline shrink as tasks take faster turns.",
+     "start": 0.7,
+     "end": 4.74
+    },
+    {
+     "text": "Smaller turns make programs feel responsive, but frequent switching eats processor time.",
+     "start": 4.74,
+     "end": 10.216
+    },
+    {
+     "text": "How do schedulers keep response fast without wasting computing power?",
+     "start": 10.566,
+     "end": 14.711
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 15.911,
+   "end": 31.022,
+   "lines": [
+    {
+     "text": "A process is a running program with its state and needed work, its burst.",
+     "start": 15.911,
+     "end": 20.911
+    },
+    {
+     "text": "One CPU core runs one process, while others wait in the ready queue.",
+     "start": 20.911,
+     "end": 25.345
+    },
+    {
+     "text": "The scheduler, part of the operating system, picks which one runs next.",
+     "start": 25.695,
+     "end": 29.822
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "start": 31.022,
+   "end": 53.775,
+   "lines": [
+    {
+     "text": "Three processes wait for one CPU core.",
+     "start": 31.022,
+     "end": 34.212
+    },
+    {
+     "text": "P1 needs seven milliseconds, P2 needs two, and P3 needs four.",
+     "start": 34.212,
+     "end": 39.772
+    },
+    {
+     "text": "First-Come First-Served runs each to completion in arrival order.",
+     "start": 39.772,
+     "end": 43.543
+    },
+    {
+     "text": "P2 waits seven milliseconds and P3 waits nine just to start.",
+     "start": 43.893,
+     "end": 48.963
+    },
+    {
+     "text": "This convoy effect stalls short jobs behind long ones.",
+     "start": 48.963,
+     "end": 52.575
+    }
+   ]
+  },
+  {
+   "id": "idea",
+   "start": 53.775,
+   "end": 65.669,
+   "lines": [
+    {
+     "text": "Round-Robin adds a timer.",
+     "start": 53.775,
+     "end": 55.945
+    },
+    {
+     "text": "Each process gets at most one time quantum.",
+     "start": 55.945,
+     "end": 59.145
+    },
+    {
+     "text": "When time expires, the scheduler will preempt the process and move it to the back of the ready queue.",
+     "start": 59.145,
+     "end": 64.469
+    }
+   ]
+  },
+  {
+   "id": "demonstration",
+   "start": 65.669,
+   "end": 81.926,
+   "lines": [
+    {
+     "text": "With a time quantum of three milliseconds, P1 runs and pauses at three.",
+     "start": 65.669,
+     "end": 70.649
+    },
+    {
+     "text": "P2 runs next and finishes at five.",
+     "start": 70.649,
+     "end": 73.649
+    },
+    {
+     "text": "P3 runs to eight, P1 runs to eleven, and P3 finishes at twelve.",
+     "start": 73.649,
+     "end": 78.631
+    },
+    {
+     "text": "P1 finishes at thirteen.",
+     "start": 78.981,
+     "end": 80.726
+    }
+   ]
+  },
+  {
+   "id": "compare",
+   "start": 81.926,
+   "end": 102.464,
+   "lines": [
+    {
+     "text": "Response time measures the wait before a process gets its first turn.",
+     "start": 81.926,
+     "end": 86.816
+    },
+    {
+     "text": "First-Come First-Served averages five point three milliseconds.",
+     "start": 86.816,
+     "end": 90.605
+    },
+    {
+     "text": "Round-Robin cuts that average to two point seven milliseconds.",
+     "start": 90.955,
+     "end": 95.235
+    },
+    {
+     "text": "Average completion time rises from nine point seven to ten point zero milliseconds.",
+     "start": 95.235,
+     "end": 101.264
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "start": 102.464,
+   "end": 119.821,
+   "lines": [
+    {
+     "text": "Switching between processes is never free.",
+     "start": 102.464,
+     "end": 105.494
+    },
+    {
+     "text": "A context switch saves one process state and loads the next without useful work.",
+     "start": 105.494,
+     "end": 110.676
+    },
+    {
+     "text": "Suppose each switch costs one millisecond.",
+     "start": 111.026,
+     "end": 114.216
+    },
+    {
+     "text": "A tiny quantum of zero point five milliseconds causes disaster.",
+     "start": 114.216,
+     "end": 118.621
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "start": 119.821,
+   "end": 144.794,
+   "lines": [
+    {
+     "text": "Useful work drops to thirty-three percent, while sixty-seven percent is overhead.",
+     "start": 119.821,
+     "end": 125.501
+    },
+    {
+     "text": "Shrinking the quantum further drives useful computation toward zero.",
+     "start": 125.501,
+     "end": 129.556
+    },
+    {
+     "text": "Schedulers fix this by making slices far larger than switch costs.",
+     "start": 129.906,
+     "end": 134.826
+    },
+    {
+     "text": "Real systems choose ten to one hundred milliseconds, so microsecond switches leave over ninety-nine point nine percent useful work.",
+     "start": 134.826,
+     "end": 143.594
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 144.794,
+   "end": 157.213,
+   "lines": [
+    {
+     "text": "Frequent sharing keeps programs responsive, but switching adds overhead.",
+     "start": 144.794,
+     "end": 149.654
+    },
+    {
+     "text": "Efficiency comes from choosing slices large enough that switching costs stay negligible.",
+     "start": 149.654,
+     "end": 154.713
+    }
+   ]
+  }
+ ]
+}
