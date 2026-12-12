@@ -1,0 +1,102 @@
+{
+ "request": {
+  "topic": "Explain how gears work in a motorcycle",
+  "level": "university",
+  "notes": null
+ },
+ "id": "motorcycle-gears",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T09:30:09.088Z",
+ "calls": 4,
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "seconds": 49.387,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 10384
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "seconds": 52.015,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 15150
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "seconds": 148.322,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 24522
+  },
+  {
+   "name": "4. Fixing the remaining rule problems",
+   "seconds": 98.694,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 19372
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "level",
+    "where": "scenes: basics, ratio_calc",
+    "problem": "The lesson lacks formal university-level notation and governing equations. It never states power conservation (P = tau * omega), the gear-ratio relation in terms of tooth counts and angular velocities (R = N_driven / N_driving = omega_in / omega_out), or where the ideal torque-multiplication model stops being true (mechanical efficiency eta < 1 from gear-mesh friction, oil churning, and chain losses, plus inertial torques I * alpha during shifts).",
+    "fix": "In basics, introduce angular velocity omega (rad/s), torque tau (N*m), P = tau * omega, and R = N_2 / N_1 = omega_in / omega_out. In ratio_calc, write tau_wheel = eta * R_total * tau_engine and explicitly note that losses (eta < 1) and rotational inertia cause real wheel torque to deviate from the ideal rigid model."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "scenes: ratio_calc",
+    "problem": "Cue 4 of the storyboard displays a worked numerical example (R_prim = 1.7, R_gear = 2.6, R_final = 2.8, giving R_total = 12.376:1), and the scene visual calls for computing a real worked example, but the narration never mentions any numbers, performs the multiplication, or relates the result to wheel speed or torque.",
+    "fix": "Expand the ratio_calc narration to walk through the worked example aloud: compute 1.7 * 2.6 * 2.8 = 12.38:1, show how 10,000 RPM drops to about 808 RPM at the rear wheel, and compute ideal wheel torque from a sample engine torque."
+   },
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "scenes: dog_box, mechanism",
+    "problem": "The dog_box storyboard places the dog_ring splined to the mainshaft (input shaft) engaging input_gear while output_gear is fixed to the output shaft, whereas the mechanism narration states that the dogs lock the neighboring gear to the output shaft. In addition, the dog_box parts diagram omits the bearing link between mainshaft and input_gear and omits the countershaft node for output_gear.",
+    "fix": "Make the shaft assignment consistent across both scenes: explain that dog collars can lock free-spinning gears onto either the mainshaft or countershaft, and update mechanism to match dog_box (or vice versa). In dog_box, add a countershaft node, a fixed link from countershaft to output_gear, and a free-spinning bearing link from mainshaft to input_gear."
+   },
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "source",
+    "problem": "The citation lists 'Chapter 10: Gear Trains' in R. L. Norton's Design of Machinery (6th ed.), but in Norton's textbook Chapter 9 is 'Gear Trains' (Chapter 10 is 'Dynamics Fundamentals'), and that chapter covers gear-train kinematics rather than motorcycle dog clutches and shift drums.",
+    "fix": "Correct the Norton citation to Chapter 9: Gear Trains for the gear-ratio kinematics, and add a machine-design or motorcycle-engineering reference (such as Shigley's Mechanical Engineering Design or Tony Foale's Motorcycle Handling and Chassis Design) for dog clutches and sequential shift mechanisms."
+   },
+   {
+    "severity": "warning",
+    "area": "structure",
+    "where": "scenes: dog_box, mechanism",
+    "problem": "At university level, the mechanism explanation omits two key physical reasons why the layout works: why power transmits solely through the single dog-locked gear pair while all other meshed pairs freewheel on bearings, and how the shift drum cam grooves enforce sequential indexing so two ratios cannot engage simultaneously and lock the gearbox.",
+    "fix": "Add one sentence in dog_box noting that unlocked idler gears freewheel on bearings so only the dog-locked pair carries load, and one sentence in mechanism noting that the shift drum's cam tracks coordinate the forks to prevent simultaneous dual-gear engagement."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "scenes: recap",
+    "problem": "The recap narration states that the shift drum shuttles dog clutches to lock gear pairs 'smoothly,' which contradicts the trade_off scene's explanation that unsynchronized dog clutches engage abruptly via rigid impact and cause drivetrain shock if speeds are mismatched.",
+    "fix": "Replace 'smoothly' with 'rapidly' or 'sequentially' in the recap narration."
+   },
+   {
+    "severity": "warning",
+    "area": "maths",
+    "where": "scenes: hook",
+    "problem": "The narration describes 10,000 RPM to 800 RPM as a 'twelve-fold difference,' whereas 10,000 / 800 = 12.5.",
+    "fix": "Change 'this twelve-fold difference' to 'this roughly twelve-and-a-half-fold reduction' (or 'more than twelve-fold reduction')."
+   }
+  ],
+  "levelFit": 5,
+  "summary": "The qualitative mechanical overview of constant-mesh gears, dog clutches, shift drums, and three-stage reduction is clear, but the lesson reads below university level because it omits formal notation and power/torque equations, fails to narrate the worked numerical example shown in the storyboard, ignores efficiency and inertial limitations of the simple ratio model, contains a shaft inconsistency between dog_box and mechanism, and misnumbers the Norton chapter."
+ },
+ "finished": "2026-12-12T09:37:40.860Z",
+ "tokens": 69428,
+ "cost": "0 (Gemini free tier, no billing)"
+}

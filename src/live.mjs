@@ -27,9 +27,10 @@ const embed = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 /** The page for one lesson. `audio` is the narration's file name, next to the page. */
 export async function liveHtml({ lesson, timing, board, audio }) {
-  if (board.style !== "pro") throw new Error(`Only "pro" lessons can play live; this one is "${board.style}"`);
+  const files = { pro: ["scheduling.mjs", "pro.mjs"], scenes: ["scenecheck.mjs", "scenes.mjs"] }[board.style];
+  if (!files) throw new Error(`Only "pro" and "scenes" lessons can play live; this one is "${board.style}"`);
   const src = async (name) => inline(await readFile(path.join(ROOT, "src", name), "utf8"));
-  const code = (await src("scheduling.mjs")) + "\n" + (await src("pro.mjs"));
+  const code = (await Promise.all(files.map(src))).join("\n");
   if (/\bimport\b\s*\(|\bfetch\s*\(/.test(code)) throw new Error("The live page must not load anything at run time");
   return `<!doctype html>
 <html lang="en">

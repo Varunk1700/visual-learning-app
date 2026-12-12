@@ -34,15 +34,23 @@ function route() {
 async function showHome() {
   document.title = "Lessons";
   view.innerHTML = `
-    <h1>Learn a topic in a few minutes</h1>
-    <p class="mute">Type a topic. The app writes a short animated lesson, checks its facts, records the voice, and plays it here.</p>
+    <h1>Learn any topic in a few minutes</h1>
+    <p class="mute">Type a topic, or paste your notes. The app writes a short animated lesson at your level, checks it, records the voice, and plays it here.</p>
     <form class="make" id="make">
       <label for="topic">What do you want to learn?</label>
       <div class="row">
-        <input id="topic" name="topic" maxlength="200" autocomplete="off" placeholder="e.g. Why Round-Robin scheduling needs a time quantum">
-        <button class="primary" id="go">Make lesson</button>
+        <input id="topic" name="topic" maxlength="200" autocomplete="off" placeholder="e.g. Explain how gears work in a motorcycle">
+        <select id="level" aria-label="Your level">
+          <option value="beginner">Beginner</option><option value="class11">Class 11</option><option value="class12">Class 12</option>
+          <option value="university" selected>University</option><option value="advanced">Advanced</option>
+        </select>
+        <button class="primary" id="go">Generate</button>
       </div>
-      <p class="mute small">So far the app can animate CPU scheduling: First-Come First-Served, Round-Robin, time quantum and context switches. Making a lesson takes about 5 to 7 minutes and up to 5 free Gemini calls. Sometimes the last check fails; then nothing is saved.</p>
+      <details class="notes" id="notesBox"><summary>Add your notes (optional)</summary>
+        <textarea id="notes" maxlength="30000" rows="7" placeholder="Paste lecture notes or a textbook section. The lesson will follow them and keep their terms and formulas."></textarea>
+        <p class="mute small">Notes are sent to Google's free Gemini service, which may use them to improve its products. Don't paste anything private.</p>
+      </details>
+      <p class="mute small">A short lesson (about 2 minutes) is ready to watch in about 4 to 5 minutes, and the MP4 about a minute later. It uses 2 to 5 free Gemini calls.</p>
       <p class="error" id="error" hidden></p>
     </form>
     <div id="job"></div>
@@ -55,8 +63,22 @@ async function showHome() {
     error.hidden = true;
     const topic = document.getElementById("topic").value.trim();
     if (!topic) return;
-    try { await api("/api/make", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ topic }) }); poll(); }
-    catch (err) { error.textContent = err.message; error.hidden = false; }
+    const request = { topic, level: document.getElementById("level").value, notes: document.getElementById("notes").value };
+    const send = (again) => api("/api/make", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...request, again }) });
+    try {
+      const r = await send(false);
+      if (r.existing) {
+        // Don't spend free calls on a lesson that already exists.
+        error.innerHTML = `You already have this lesson. <a href="#/lesson/${esc(r.existing)}">Watch it</a> or <button type="button" id="again">make a new one</button>.`;
+        error.hidden = false;
+        document.getElementById("again").addEventListener("click", async () => {
+          error.hidden = true;
+          try { await send(true); poll(); } catch (err) { error.textContent = err.message; error.hidden = false; }
+        });
+        return;
+      }
+      poll();
+    } catch (err) { error.textContent = err.message; error.hidden = false; }
   });
 
   let timer = null, lastState = null;
@@ -65,8 +87,9 @@ async function showHome() {
     const job = await api("/api/job").catch(() => null);
     showJob(job);
     if (job?.state === "running") timer = setTimeout(poll, 1000);
-    if (lastState === "running" && job?.state === "done") loadList();
-    lastState = job?.state;
+    const now = `${job?.state}/${job?.watchable}`;
+    if (lastState && now !== lastState) loadList();
+    lastState = now;
   }
   stop = () => clearTimeout(timer);
   poll();
@@ -79,19 +102,21 @@ function showJob(job) {
   if (!job || job.state === "cancelled") { box.innerHTML = ""; return; }
   const running = job.state === "running", done = job.state === "done";
   document.getElementById("go").disabled = running;
+  const took = Object.fromEntries(job.stages.map((s) => [s.name, s.seconds]));
   const steps = job.steps.map((name, i) => {
     const cls = done || i < job.step ? "done" : running && i === job.step ? "now" : "";
-    return `<li class="${cls}">${esc(name)}</li>`;
+    const skipped = (done || i < job.step) && took[name] === undefined;
+    return `<li class="${cls}">${esc(name)}${took[name] !== undefined ? ` <span class="clock">${clock(took[name])}</span>` : skipped ? ` <span class="clock">not needed</span>` : ""}</li>`;
   }).join("");
   box.innerHTML = `
     <div class="job">
       <div class="top">
         <strong>${esc(job.topic)}</strong>
-        <span class="clock">${running ? "Working" : done ? "Ready" : "Stopped"} · ${clock(job.seconds)}</span>
+        <span class="clock">${running ? (job.watchable ? "Ready to watch · rendering the MP4" : "Working") : done ? "Done" : "Stopped"} · ${clock(job.seconds)}</span>
       </div>
       <ol class="steps">${steps}</ol>
       ${job.error ? `<p class="error" style="white-space:pre-line">${esc(job.error)}</p>` : ""}
-      ${done ? `<p><a href="#/lesson/${esc(job.id)}"><button class="primary" type="button">Watch the lesson</button></a></p>` : ""}
+      ${done || job.watchable ? `<p><a href="#/lesson/${esc(job.id)}"><button class="primary" type="button">Watch the lesson</button></a></p>` : ""}
       ${running ? `<button type="button" id="cancel">Cancel</button>` : ""}
       <details><summary>Details</summary><pre>${esc(job.log.join("\n"))}</pre></details>
     </div>`;
@@ -105,7 +130,7 @@ async function loadList() {
   list.innerHTML = lessons.length ? lessons.map((l) => `
     <li><a href="#/lesson/${esc(l.id)}">
       <span class="badge ${progress.stage(l.id)}" title="${{ new: "Not started", watched: "Watched", passed: "Quiz passed" }[progress.stage(l.id)]}"></span>
-      <span><span class="t">${esc(l.title)}</span><br><span class="mute small">${esc(l.objective)}</span></span>
+      <span><span class="t">${esc(l.title)}</span>${l.level ? ` <span class="tag">${esc(l.level)}</span>` : ""}<br><span class="mute small">${esc(l.objective)}</span></span>
       <span class="clock">${length(l.duration)}</span>
     </a></li>`).join("") : `<li class="mute small" style="padding:14px 4px">No lessons yet.</li>`;
 }
@@ -125,15 +150,21 @@ async function showLesson(id) {
   view.innerHTML = `
     <a class="back" href="#/">← All lessons</a>
     <h1>${esc(l.title)}</h1>
-    <p class="mute">${esc(l.objective)}</p>
+    <p class="mute">${l.level ? `<span class="tag">${esc(l.level)}</span> ` : ""}${esc(l.objective)}</p>
     <div class="screen">${l.media === "live"
       ? `<iframe id="live" src="/lesson/${esc(id)}/live.html" title="Lesson animation"></iframe>`
       : `<video id="video" src="/lesson/${esc(id)}/video.mp4" playsinline controls preload="metadata"></video>`}</div>
     ${l.media === "live" ? `<div class="controls">
       <button id="play" aria-label="Play">▶</button>
       <input id="seek" type="range" min="0" max="${l.duration}" step="0.1" value="0" aria-label="Position">
-      <span class="clock" id="clock">0:00 / ${clock(l.duration)}</span></div>` : ""}
+      <span class="clock" id="clock">0:00 / ${clock(l.duration)}</span>
+      <button id="cc" class="cc" aria-pressed="true" title="Captions">CC</button></div>` : ""}
     <div class="caption" id="caption" aria-live="polite"><span class="mute">Press play to start.</span></div>
+    <div class="downloads">
+      ${l.mp4 ? `<a href="/lesson/${esc(id)}/video.mp4?download" download><button type="button">Download MP4</button></a>` : `<span class="mute small">The MP4 is still being rendered; come back in a minute to download it.</span>`}
+      <a href="/lesson/${esc(id)}/transcript.txt?download" download><button type="button">Transcript (.txt)</button></a>
+      <a href="/lesson/${esc(id)}/captions.vtt?download" download><button type="button">Subtitles (.vtt)</button></a>
+    </div>
     <h2>Chapters</h2>
     <div class="chapters">${l.scenes.map((s) => `<button data-t="${s.start}" data-scene="${esc(s.id)}">${esc(s.title)}</button>`).join("")}</div>
     <h2>Keywords</h2>
@@ -146,6 +177,9 @@ async function showLesson(id) {
     <h2>About this lesson</h2>
     <div class="about">
       <p>Facts from ${esc(l.source)}.</p>
+      ${l.beyondNotes?.length ? `<p>Not in your notes, added by the app:</p><ul>${l.beyondNotes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+      ${l.generated?.examiner ? `<p>Checked by an AI examiner before recording: ${l.generated.examiner.problems.filter((p) => p.severity === "error").length} error(s) found and sent back to be fixed; level fit ${esc(l.generated.examiner.levelFit)}/10.</p>` : ""}
+      ${l.made ? `<p>Made in ${clock(l.made.total)} (ready to watch after ${clock(l.made.watchableAfter)}).</p>` : ""}
       ${l.simplifications.length ? `<p>To keep it short, this lesson assumes:</p><ul>${l.simplifications.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
       <p>Voice: Kokoro-82M (synthetic). ${l.generated ? `Script written by Google Gemini and checked by this app's rules${l.generated.humanReview === "not yet" ? "; not yet reviewed by a person" : ""}.` : "Written with help from an AI assistant and checked against the source."}</p>
     </div>`;
@@ -175,6 +209,11 @@ async function showLesson(id) {
     window.addEventListener("message", onMessage);
     stop = () => { window.removeEventListener("message", onMessage); live()?.pause(); };
     document.getElementById("play").addEventListener("click", () => (playing ? player.pause() : player.play()));
+    // Captions on or off, remembered in this browser.
+    const cc = document.getElementById("cc"), capBox = document.getElementById("caption");
+    const setCaptions = (on) => { cc.setAttribute("aria-pressed", String(on)); capBox.style.visibility = on ? "" : "hidden"; localStorage.setItem("captions", on ? "1" : "0"); };
+    setCaptions(localStorage.getItem("captions") !== "0");
+    cc.addEventListener("click", () => setCaptions(cc.getAttribute("aria-pressed") !== "true"));
     document.getElementById("seek").addEventListener("input", (e) => player.seek(Number(e.target.value)));
   } else {
     const video = document.getElementById("video");

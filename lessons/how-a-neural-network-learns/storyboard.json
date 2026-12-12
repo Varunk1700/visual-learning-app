@@ -1,0 +1,355 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "How Does a Neural Network Learn?",
+    "sub": "From blind random guesses to superhuman accuracy"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "network",
+   "data": {
+    "layers": [
+     {
+      "id": "in",
+      "label": "Input Layer",
+      "size": 3
+     },
+     {
+      "id": "hid",
+      "label": "Hidden Layer",
+      "size": 4
+     },
+     {
+      "id": "out",
+      "label": "Output Layer",
+      "size": 2
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "in",
+      "hid",
+      "out"
+     ],
+     "focus": "in"
+    },
+    {
+     "show": [],
+     "focus": "hid"
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "out"
+    }
+   ]
+  },
+  {
+   "id": "error",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Target Label",
+     "items": [
+      {
+       "id": "t1",
+       "text": "Target digit: 8"
+      },
+      {
+       "id": "t2",
+       "text": "Target probability: 1.0"
+      }
+     ]
+    },
+    "right": {
+     "title": "Network Guess",
+     "items": [
+      {
+       "id": "p1",
+       "text": "Top predicted digit: 3"
+      },
+      {
+       "id": "p2",
+       "text": "Probability for 8: 0.2"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "p1"
+     ],
+     "focus": "p1"
+    },
+    {
+     "show": [
+      "t1",
+      "t2"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "p2"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "backprop",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "eval",
+      "label": "Measure Error",
+      "note": "Loss function quantifies discrepancy"
+     },
+     {
+      "id": "chain",
+      "label": "Apply Chain Rule",
+      "note": "Propagate derivatives backward"
+     },
+     {
+      "id": "grad",
+      "label": "Compute Gradients",
+      "note": "Find each parameter contribution"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "eval"
+     ],
+     "focus": "eval"
+    },
+    {
+     "show": [
+      "chain"
+     ],
+     "focus": "chain"
+    },
+    {
+     "show": [
+      "grad"
+     ],
+     "focus": "grad"
+    }
+   ]
+  },
+  {
+   "id": "descent",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "wnew",
+      "text": "w_new",
+      "meaning": "updated weight"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "wold",
+      "text": "w",
+      "meaning": "current weight"
+     },
+     {
+      "text": "−"
+     },
+     {
+      "id": "eta",
+      "text": "η",
+      "meaning": "learning rate"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "g",
+      "text": "g",
+      "meaning": "error gradient"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "w",
+       "value": 0.8
+      },
+      {
+       "symbol": "η",
+       "value": 0.1
+      },
+      {
+       "symbol": "g",
+       "value": 2
+      }
+     ],
+     "expression": "w - (η * g)",
+     "result": {
+      "symbol": "w_new"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "g"
+     ],
+     "focus": "g"
+    },
+    {
+     "show": [
+      "wnew",
+      "wold"
+     ],
+     "focus": "wold"
+    },
+    {
+     "show": [
+      "eta"
+     ],
+     "focus": "eta"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "epoch",
+   "kind": "cycle",
+   "data": {
+    "center": "Training Loop",
+    "steps": [
+     {
+      "id": "fwd",
+      "label": "Forward Pass",
+      "note": "Generate predictions"
+     },
+     {
+      "id": "loss",
+      "label": "Compute Loss",
+      "note": "Quantify mistake"
+     },
+     {
+      "id": "back",
+      "label": "Backpropagation",
+      "note": "Calculate gradients"
+     },
+     {
+      "id": "step",
+      "label": "Update Weights",
+      "note": "Gradient descent step"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "fwd"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "loss",
+      "back"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "step"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "r1",
+      "text": "Weights and biases scale inputs across network layers"
+     },
+     {
+      "id": "r2",
+      "text": "A loss function measures prediction errors"
+     },
+     {
+      "id": "r3",
+      "text": "Backpropagation computes error gradients using calculus"
+     },
+     {
+      "id": "r4",
+      "text": "Gradient descent iteratively updates parameters to minimize loss"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "r1"
+     ],
+     "focus": "r1"
+    },
+    {
+     "show": [
+      "r2",
+      "r3"
+     ],
+     "focus": "r2"
+    },
+    {
+     "show": [
+      "r4"
+     ],
+     "focus": "r4"
+    }
+   ]
+  }
+ ]
+}

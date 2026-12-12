@@ -1,0 +1,180 @@
+{
+ "voice": "af_heart",
+ "duration": 142.479,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 15.47,
+   "lines": [
+    {
+     "text": "A newborn neural network guesses image labels randomly, failing nine times out of ten.",
+     "start": 0.7,
+     "end": 7.14
+    },
+    {
+     "text": "Yet after seeing thousands of photos, it recognizes digits faster than a human.",
+     "start": 7.14,
+     "end": 11.938
+    },
+    {
+     "text": "How does a pile of numbers train itself?",
+     "start": 12.288,
+     "end": 14.27
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 15.47,
+   "end": 34.325,
+   "lines": [
+    {
+     "text": "The network consists of layers of interconnected artificial neurons.",
+     "start": 15.47,
+     "end": 19.99
+    },
+    {
+     "text": "Input data feeds through connections, each scaled by adjustable numerical weights.",
+     "start": 19.99,
+     "end": 25.324
+    },
+    {
+     "text": "An added bias shifts the sum before an activation triggers.",
+     "start": 25.674,
+     "end": 29.864
+    },
+    {
+     "text": "This forward pass produces an initial output prediction.",
+     "start": 29.864,
+     "end": 33.125
+    }
+   ]
+  },
+  {
+   "id": "error",
+   "start": 34.325,
+   "end": 54.896,
+   "lines": [
+    {
+     "text": "At first, the network makes wildly inaccurate guesses.",
+     "start": 34.325,
+     "end": 38.195
+    },
+    {
+     "text": "A loss function measures the numerical gap between this prediction and the true target label.",
+     "start": 38.195,
+     "end": 43.423
+    },
+    {
+     "text": "If the model outputs zero point two for a true label of one, the penalty is severe.",
+     "start": 43.773,
+     "end": 49.823
+    },
+    {
+     "text": "Training continuously pushes this calculated loss toward zero.",
+     "start": 49.823,
+     "end": 53.696
+    }
+   ]
+  },
+  {
+   "id": "backprop",
+   "start": 54.896,
+   "end": 74.036,
+   "lines": [
+    {
+     "text": "To reduce the error, the system must determine which connections caused the mistake.",
+     "start": 54.896,
+     "end": 60.366
+    },
+    {
+     "text": "An algorithm called backpropagation works in reverse from the output layer to the inputs.",
+     "start": 60.366,
+     "end": 65.623
+    },
+    {
+     "text": "Applying the calculus chain rule, it calculates the gradient of the error with respect to every single connection.",
+     "start": 65.973,
+     "end": 72.836
+    }
+   ]
+  },
+  {
+   "id": "descent",
+   "start": 74.036,
+   "end": 101.812,
+   "lines": [
+    {
+     "text": "Every gradient reveals whether increasing a weight will raise or lower the overall loss.",
+     "start": 74.036,
+     "end": 80.216
+    },
+    {
+     "text": "An optimization algorithm called gradient descent nudges each parameter in the opposite direction of its slope.",
+     "start": 80.216,
+     "end": 87.187
+    },
+    {
+     "text": "A small multiplier called the learning rate controls how far each parameter moves in a single step.",
+     "start": 87.537,
+     "end": 93.727
+    },
+    {
+     "text": "With learning rate zero point one, a weight of zero point eight and gradient two drops to zero point six.",
+     "start": 93.727,
+     "end": 100.612
+    }
+   ]
+  },
+  {
+   "id": "epoch",
+   "start": 101.812,
+   "end": 122.602,
+   "lines": [
+    {
+     "text": "One weight adjustment is not enough.",
+     "start": 101.812,
+     "end": 104.522
+    },
+    {
+     "text": "The algorithm runs through batches of training examples across many cycles.",
+     "start": 104.522,
+     "end": 109.068
+    },
+    {
+     "text": "With each repeated cycle, the loss shrinks as parameters tune into patterns like edges and curves.",
+     "start": 109.418,
+     "end": 116.128
+    },
+    {
+     "text": "Eventually, the network generalises and classifies unfamiliar inputs accurately.",
+     "start": 116.128,
+     "end": 121.402
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 122.602,
+   "end": 142.479,
+   "lines": [
+    {
+     "text": "Neural networks do not magically think.",
+     "start": 122.602,
+     "end": 125.562
+    },
+    {
+     "text": "They are mathematical functions that minimize error by repeatedly steering their parameters down an error surface.",
+     "start": 125.562,
+     "end": 132.158
+    },
+    {
+     "text": "Through forward evaluation, backward calculus, and gradual descent, simple numbers gradually master complex patterns.",
+     "start": 132.508,
+     "end": 139.979
+    }
+   ]
+  }
+ ]
+}

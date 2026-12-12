@@ -1,0 +1,155 @@
+{
+ "title": "Photosynthesis: Light to Sugar",
+ "objective": "Explain how chloroplasts transform sunlight and water into chemical energy through light reactions and the Calvin cycle.",
+ "level": "Class 11",
+ "source": "NCERT Biology Class 11, Chapter 13: Photosynthesis in Higher Plants",
+ "simplifications": [
+  "Omits cyclic photophosphorylation and focuses on non-cyclic electron transport.",
+  "Summarizes multi-step Calvin cycle intermediates into three primary phases.",
+  "Treats photosystem two and one as functional stages within the electron chain."
+ ],
+ "keywords": [
+  {
+   "term": "photosynthesis",
+   "meaning": "Process converting light energy into chemical energy to synthesize organic compounds."
+  },
+  {
+   "term": "chloroplast",
+   "meaning": "Double-membraned plant organelle where photosynthetic reactions occur."
+  },
+  {
+   "term": "thylakoid",
+   "meaning": "Membrane-bound sac in chloroplasts housing pigments and light reactions."
+  },
+  {
+   "term": "stroma",
+   "meaning": "Fluid matrix surrounding thylakoids where carbon fixation takes place."
+  },
+  {
+   "term": "chlorophyll",
+   "meaning": "Primary green pigment that absorbs blue and red wavelengths of light."
+  },
+  {
+   "term": "photolysis",
+   "meaning": "Light-dependent splitting of water molecules into protons, electrons, and oxygen."
+  },
+  {
+   "term": "photophosphorylation",
+   "meaning": "Formation of ATP from ADP and inorganic phosphate using light-driven energy."
+  },
+  {
+   "term": "rubisco",
+   "meaning": "Primary enzyme catalyzing the fixation of carbon dioxide in the Calvin cycle."
+  },
+  {
+   "term": "thylakoid lumen",
+   "meaning": "Internal fluid space of a thylakoid where protons accumulate during electron transport."
+  },
+  {
+   "term": "NADP",
+   "meaning": "Coenzyme electron carrier that accepts electrons and protons to form NADPH."
+  },
+  {
+   "term": "RuBP",
+   "meaning": "Five-carbon acceptor molecule that binds carbon dioxide during the Calvin cycle."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "Splitting Water with Light",
+   "narration": "Water is one of the most chemically stable molecules found on our planet. Yet living green leaves tear water apart at room temperature using ordinary sunlight. Where does that stripped energy go?",
+   "visual": "A water molecule split under sunlight, with energetic electrons and oxygen streaming away."
+  },
+  {
+   "id": "basics",
+   "title": "Inside the Chloroplast",
+   "narration": "This solar conversion happens inside the chloroplast, the specialized metabolic engine of plant cells. Flat disc-shaped membrane sacs called each thylakoid form dense stacks suspended in fluid stroma. Embedded throughout the thylakoid membrane sits chlorophyll, the green pigment that absorbs incoming light photons.",
+   "visual": "Diagram of a plant chloroplast showing the outer membrane, fluid stroma, and stacked thylakoids with chlorophyll."
+  },
+  {
+   "id": "light_reaction",
+   "title": "The Light Reactions",
+   "narration": "To initiate the light reactions, photolysis splits water molecules into protons, electrons, and oxygen gas. The escaping oxygen diffuses out of the leaf as an essential byproduct into our atmosphere. Sunlight then energizes these replacement electrons within chlorophyll, launching them down a membrane electron transport chain.",
+   "visual": "Diagram showing photolysis of water releasing oxygen and feeding electrons to chlorophyll and the transport chain."
+  },
+  {
+   "id": "energy_transfer",
+   "title": "Building Chemical Fuel",
+   "narration": "As energized electrons travel along the membrane, they pump protons directly into the thylakoid lumen. This accumulating proton gradient powers photophosphorylation to synthesize energy-rich ATP molecules. Simultaneously, mobile electrons and hydrogen ions reduce the coenzyme NADP into high-energy NADPH.",
+   "visual": "Protons accumulate inside the thylakoid lumen to drive ATP synthase, while electrons and protons form NADPH."
+  },
+  {
+   "id": "calvin_cycle",
+   "title": "The Calvin Cycle",
+   "narration": "Next, the fluid stroma hosts biosynthetic dark reactions that do not require direct sunlight. The key enzyme rubisco fixes atmospheric carbon dioxide onto the five-carbon acceptor molecule RuBP. ATP and NADPH then supply chemical energy to reduce these fixed carbons into simple three-carbon sugars. Finally, additional ATP regenerates RuBP so the cyclic pathway can continuously accept incoming carbon.",
+   "visual": "A three-step cycle in the stroma showing carbon fixation by rubisco onto RuBP, reduction to sugar, and ATP-driven RuBP regeneration."
+  },
+  {
+   "id": "recap",
+   "title": "Solar Energy to Sugar",
+   "narration": "Overall, photosynthesis bridges solar physics and living biochemistry. Light reactions split water inside thylakoids to generate ATP and NADPH. This water splitting liberates oxygen gas as a vital byproduct into the air. The Calvin cycle in the stroma consumes those carriers to synthesize stable sugars from carbon dioxide.",
+   "visual": "Summary card connecting the light-dependent phase to the biosynthetic phase."
+  }
+ ],
+ "quiz": {
+  "question": "What is the primary role of water splitting during the light reactions of photosynthesis?",
+  "options": [
+   {
+    "text": "It provides replacement electrons for excited chlorophyll molecules and releases oxygen.",
+    "correct": true,
+    "feedback": "Photolysis supplies electrons to replace those mobilized by light, releasing protons and oxygen."
+   },
+   {
+    "text": "It directly binds to atmospheric carbon dioxide to produce glucose in the stroma.",
+    "correct": false,
+    "feedback": "Carbon dioxide combines with ribulose bisphosphate in the stroma, not directly with water."
+   },
+   {
+    "text": "It enters the Calvin cycle to activate the catalytic active sites of rubisco.",
+    "correct": false,
+    "feedback": "Rubisco acts in the stroma independently of direct water splitting."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Photosynthesis\" at level Class 11, examined by gemini-4-hydrogen, in 3 call(s)",
+  "date": "2026-12-12",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "structure",
+     "where": "Storyboard scene 'light_reaction' (steps and cues)",
+     "problem": "The flow diagram orders the steps as Photon Absorption -> Photolysis -> Electron Chain -> Oxygen Release, and cue 1 shows Electron Chain before Photolysis. Placing Oxygen Release after Electron Chain falsely implies that oxygen is released at the end of the electron transport chain rather than directly during water splitting.",
+     "fix": "Reorder the diagram so Photolysis feeds replacement electrons into excited chlorophyll (Photon Absorption) and the Electron Chain, while Oxygen Release branches directly from Photolysis as an immediate byproduct."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "Lesson scene 'calvin_cycle' vs Storyboard scene 'calvin_cycle'",
+     "problem": "The storyboard's third step and cue focus on 'Regeneration: Re-forms RuBP acceptor', but the narration only describes carbon fixation and reduction and never mentions regeneration or RuBP.",
+     "fix": "Add a sentence to the 'calvin_cycle' narration explaining that part of the reduced sugar uses ATP to regenerate RuBP (ribulose-1,5-bisphosphate) so the cycle can repeat, and introduce RuBP when describing carbon fixation."
+    },
+    {
+     "severity": "error",
+     "area": "terms",
+     "where": "Storyboard scenes 'energy_transfer' and 'calvin_cycle'",
+     "problem": "The storyboard introduces 'lumen', 'NADP+', and 'RuBP' without defining or mentioning them in the narration or keywords. In addition, 'Electrons reach NADP+' omits the proton (H+) required to form NADPH.",
+     "fix": "Define thylakoid lumen, NADP+, and RuBP in the narration and keywords, and update the storyboard item to state that electrons and H+ reduce NADP+ to NADPH."
+    },
+    {
+     "severity": "warning",
+     "area": "omission",
+     "where": "Lesson overall ('simplifications', 'basics', 'light_reaction', 'calvin_cycle')",
+     "problem": "For Class 11 (NCERT Chapter 13), the lesson omits several expected concepts: the term 'grana' for stacked thylakoids, Photosystem II and Photosystem I (even though the simplifications state they are treated as functional stages within the electron chain), the overall balanced equation (6CO2 + 12H2O -> C6H12O6 + 6H2O + 6O2), and a quantitative accounting of ATP and NADPH per CO2 fixed or glucose formed.",
+     "fix": "Name grana in 'basics', identify PS II (water splitting) and PS I (NADPH formation) in 'light_reaction' and 'energy_transfer', include the overall balanced equation in 'recap', and add the stoichiometry (3 ATP and 2 NADPH per CO2 fixed, or 18 ATP and 12 NADPH per glucose) as a worked summary."
+    }
+   ],
+   "levelFit": 6,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

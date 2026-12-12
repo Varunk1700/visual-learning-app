@@ -1,0 +1,103 @@
+{
+ "request": {
+  "topic": "Explain how gears work in a motorcycle",
+  "level": "class12",
+  "notes": null
+ },
+ "id": "explain-how-gears-work-in-a-motorcycle",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T09:45:25.281Z",
+ "calls": 3,
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "seconds": 88.658,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 11106
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "seconds": 24.419,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 9976
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "seconds": 90.065,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 20306
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "lesson.scenes[ratio].narration",
+    "problem": "The narration states that 'By the law of conservation of energy, mechanical power equals torque multiplied by angular velocity.' The relation P = tau * omega is the definition of instantaneous rotational power (derived from dW = tau * dtheta), not a consequence of energy conservation. Conservation of energy (neglecting friction) instead implies P_in = P_out, or tau_in * omega_in = tau_out * omega_out.",
+    "fix": "State that rotational mechanical power is P = tau * omega, and by conservation of energy in an ideal mesh, input power equals output power so tau_in * omega_in = tau_out * omega_out."
+   },
+   {
+    "severity": "error",
+    "area": "omission",
+    "where": "lesson.scenes[ratio], storyboard.scenes[ratio], and lesson.scenes[calc]",
+    "problem": "Scene 'ratio' defines gear ratio in words as driven teeth divided by driving teeth, and Scene 'calc' jumps straight to using tau_out = tau_in * R, but the equation connecting tooth count, angular velocity, and torque (R = N_driven / N_driving = omega_in / omega_out = tau_out / tau_in, following from equal tangential speed v = omega * r at the meshing pitch circle and P_in = P_out) is never shown or derived. Also, the 'ratio' storyboard only shows P = tau * omega and omits the gear ratio formula entirely.",
+    "fix": "Include the gear ratio equation R = N_driven / N_driving = omega_in / omega_out = tau_out / tau_in in Scene 'ratio' (both narration and storyboard) and briefly note equal tangential speed at the meshing teeth before applying tau_out = tau_in * R in Scene 'calc'."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard.scenes[transmission]",
+    "problem": "The 'parts' diagram places 'Dog Rings' as the central node linking 'Main Shaft' ('constant mesh') to 'Countershaft' ('locks output'). Mechanically, the gear pairs between the main shaft and countershaft are in constant mesh, while dog rings slide axially on splines to lock a free-spinning gear onto its own shaft rather than directly bridging the two shafts.",
+    "fix": "Represent the constant-mesh gear pair between the main shaft and countershaft, and show the shift drum sliding the dog rings to lock the selected gear onto its shaft."
+   },
+   {
+    "severity": "warning",
+    "area": "terms",
+    "where": "lesson.scenes[calc].narration",
+    "problem": "The narration calls 90 N m of torque 'ninety newton meters of turning force' and 'three times the hill-climbing thrust'. At Class 12 level, calling torque a 'force' or 'thrust' confuses torque (moment of force, in N m) with linear force (in N).",
+    "fix": "Replace 'turning force' and 'hill-climbing thrust' with 'torque' or 'turning moment' (and note if needed that wheel torque produces linear traction force at the tire contact patch via F = tau / r)."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard.scenes[recap].data.items[optimum]",
+    "problem": "The narration refers to keeping the engine in its 'optimal power band', whereas the storyboard text displays 'torque band'. In internal combustion engines, peak torque and peak power occur at different engine speeds.",
+    "fix": "Change the storyboard item text to 'power band' to match the narration (or refer consistently to 'optimal operating band' in both)."
+   },
+   {
+    "severity": "warning",
+    "area": "structure",
+    "where": "lesson.scenes[calc] and storyboard.scenes[calc]",
+    "problem": "Scene 'stages' introduces a primary drive reduction between the crankshaft and the sequential transmission, but Scene 'calc' labels tau_in as 'Engine input torque' and tau_out as 'Output countershaft torque' with a single R = 3 ('Total gear ratio'), leaving unclear whether the primary drive reduction was skipped or bundled into R.",
+    "fix": "Specify in Scene 'calc' that tau_in is the transmission input torque for a 3:1 first-gear pair (or explicitly state that R = 3 represents the combined primary and transmission ratio to the countershaft)."
+   }
+  ],
+  "levelFit": 7,
+  "summary": "Good Class 12 application of rotational dynamics (P = tau * omega, constant-mesh transmission, worked example, and accurate quiz), but it needs fixes for conflating the power formula with conservation of energy, omitting the explicit gear-ratio derivation/equation before using tau_out = tau_in * R, and minor mechanical/terminology mismatches in the transmission diagram and recap/calc scenes."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: storyboard hook (title): cues[0].show: \"text\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[0].focus: \"text\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[1].show: \"sub\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[1].focus: \"sub\" is not an id in this scene",
+    "rule: storyboard transmission (parts): cues[2].focus: \"drum\" is highlighted, but sentence 3 (\"When you click the foot lever, dogs lock one specific gear pair firmly onto the output shaft.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard: the topic is a cycle: show it in at least one scene with kind \"cycle\"",
+    "facts (lesson.scenes[ratio].narration): The narration states that 'By the law of conservation of energy, mechanical power equals torque multiplied by angular velocity.' The relation P = tau * omega is the definition of instantaneous rotational power (derived from dW = tau * dtheta), not a consequence of energy conservation. Conservation of energy (neglecting friction) instead implies P_in = P_out, or tau_in * omega_in = tau_out * omega_out. Fix: State that rotational mechanical power is P = tau * omega, and by conservation of energy in an ideal mesh, input power equals output power so tau_in * omega_in = tau_out * omega_out.",
+    "omission (lesson.scenes[ratio], storyboard.scenes[ratio], and lesson.scenes[calc]): Scene 'ratio' defines gear ratio in words as driven teeth divided by driving teeth, and Scene 'calc' jumps straight to using tau_out = tau_in * R, but the equation connecting tooth count, angular velocity, and torque (R = N_driven / N_driving = omega_in / omega_out = tau_out / tau_in, following from equal tangential speed v = omega * r at the meshing pitch circle and P_in = P_out) is never shown or derived. Also, the 'ratio' storyboard only shows P = tau * omega and omits the gear ratio formula entirely. Fix: Include the gear ratio equation R = N_driven / N_driving = omega_in / omega_out = tau_out / tau_in in Scene 'ratio' (both narration and storyboard) and briefly note equal tangential speed at the meshing teeth before applying tau_out = tau_in * R in Scene 'calc'."
+   ]
+  }
+ ],
+ "finished": "2026-12-12T09:49:17.187Z",
+ "tokens": 41388,
+ "cost": "0 (Gemini free tier, no billing)"
+}

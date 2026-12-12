@@ -1,0 +1,109 @@
+{
+ "title": "Scene kinds demo",
+ "objective": "Every scene kind, for checking the drawing.",
+ "level": "test",
+ "source": "test fixture",
+ "simplifications": [],
+ "keywords": [
+  {
+   "term": "gear",
+   "meaning": "A wheel with teeth that turns another wheel."
+  },
+  {
+   "term": "chloroplast",
+   "meaning": "The part of a plant cell where photosynthesis happens."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "Hook",
+   "narration": "Why does first gear pull so hard but go so slowly? The answer is in the teeth.",
+   "visual": "test"
+  },
+  {
+   "id": "gearsx",
+   "title": "Counting teeth",
+   "narration": "A small gear with fifteen teeth drives a big gear with forty-five teeth. The big gear turns three times slower. It turns with three times the force.",
+   "visual": "test"
+  },
+  {
+   "id": "newton",
+   "title": "Newton's second law",
+   "narration": "Force equals mass times acceleration. A two kilogram cart pushed with acceleration three gives six newtons.",
+   "visual": "test"
+  },
+  {
+   "id": "push",
+   "title": "Forces on a cart",
+   "narration": "The engine pushes with eight newtons. Friction pulls back with three newtons. The cart speeds up to the right.",
+   "visual": "test"
+  },
+  {
+   "id": "leaf",
+   "title": "Inside a leaf",
+   "narration": "Light hits the chloroplast. Water comes up from the roots. Carbon dioxide enters through the stomata.",
+   "visual": "test"
+  },
+  {
+   "id": "calvin",
+   "title": "The Calvin cycle",
+   "narration": "Carbon is fixed first. Then it is reduced to sugar. Finally the starter molecule is rebuilt.",
+   "visual": "test"
+  },
+  {
+   "id": "steps",
+   "title": "From light to sugar",
+   "narration": "Light is absorbed. Water is split. Energy is stored. Sugar is built.",
+   "visual": "test"
+  },
+  {
+   "id": "vs",
+   "title": "Two schedulers",
+   "narration": "First come first served runs each job to the end. Round robin gives every job a short turn.",
+   "visual": "test"
+  },
+  {
+   "id": "gantt",
+   "title": "Round-robin schedule",
+   "narration": "P1 runs for three milliseconds. Then P2 runs and finishes. P1 comes back to finish.",
+   "visual": "test"
+  },
+  {
+   "id": "bars",
+   "title": "Waiting times",
+   "narration": "With first come first served the average wait is six. With round robin it drops to three.",
+   "visual": "test"
+  },
+  {
+   "id": "net",
+   "title": "A tiny network",
+   "narration": "Inputs enter on the left. Hidden neurons combine them. The output layer gives the answer.",
+   "visual": "test"
+  },
+  {
+   "id": "recap",
+   "title": "Recap",
+   "narration": "Small gear to big gear trades speed for force. Force equals mass times acceleration.",
+   "visual": "test"
+  }
+ ],
+ "quiz": {
+  "question": "Test?",
+  "options": [
+   {
+    "text": "a",
+    "correct": true,
+    "feedback": "ok"
+   },
+   {
+    "text": "b",
+    "feedback": "no"
+   },
+   {
+    "text": "c",
+    "feedback": "no"
+   }
+  ]
+ }
+}

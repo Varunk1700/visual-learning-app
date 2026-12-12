@@ -25,6 +25,16 @@ test("the live page for a pro lesson loads nothing at run time", async () => {
   assert.ok(!/<\/script>/i.test(script.slice(0, script.lastIndexOf("</script>"))), "the embedded data cannot end the script early");
 });
 
-test("only pro lessons can play live", async () => {
-  await assert.rejects(liveHtml(parts("tlb-miss")), /Only "pro" lessons/);
+test("only pro and scenes lessons can play live", async () => {
+  await assert.rejects(liveHtml(parts("tlb-miss")), /Only "pro" and "scenes" lessons/);
+});
+
+test("the live page for a lesson on any subject carries the scene kinds and nothing else", async () => {
+  const html = await liveHtml(parts("kinds-demo"));
+  const script = html.slice(html.indexOf('<script type="module">'));
+  assert.doesNotMatch(script, /^\s*import\s/m);
+  assert.doesNotMatch(script, /\bfetch\s*\(/);
+  assert.match(script, /function build\(/);
+  assert.match(script, /function evaluate\(/);
+  assert.doesNotMatch(script, /function roundRobin\(/);
 });

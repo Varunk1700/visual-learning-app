@@ -1,0 +1,163 @@
+{
+ "title": "How Motorcycle Gears Multiply Torque",
+ "objective": "Explain how motorcycle transmissions use gear ratios and conservation of power to trade angular velocity for wheel torque.",
+ "level": "Class 12",
+ "source": "NCERT Physics Class 11, Chapter 7: System of Particles and Rotational Motion; Halliday, Resnick, Walker, Fundamentals of Physics, Chapter 10: Rotation.",
+ "simplifications": [
+  "Frictional power dissipation in gear meshes, chains, and bearings is neglected.",
+  "The multi-plate wet clutch is assumed to lock completely without rotational slip.",
+  "Engine output torque is modeled as steady rather than pulsing with combustion cycles."
+ ],
+ "keywords": [
+  {
+   "term": "crankshaft",
+   "meaning": "The engine shaft that converts reciprocating piston motion into continuous rotational motion."
+  },
+  {
+   "term": "gear ratio",
+   "meaning": "The ratio of the number of teeth on the driven gear to the number of teeth on the driving gear."
+  },
+  {
+   "term": "torque",
+   "meaning": "The turning or twisting moment produced by a force acting at a perpendicular distance from an axis."
+  },
+  {
+   "term": "angular velocity",
+   "meaning": "The rate at which an object rotates or revolves around an axis, measured in radians per second."
+  },
+  {
+   "term": "constant-mesh gearbox",
+   "meaning": "A transmission where all gear pairs remain permanently engaged and gears are selected via sliding dogs."
+  },
+  {
+   "term": "primary drive",
+   "meaning": "The initial gear or chain mechanism linking an engine crankshaft to the clutch assembly."
+  },
+  {
+   "term": "sequential transmission",
+   "meaning": "A gearbox design where gears must be selected one after another in a fixed order using a selector drum."
+  },
+  {
+   "term": "countershaft",
+   "meaning": "The secondary transmission shaft that receives torque from selected gears and turns the drive sprocket."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The Speed Mismatch",
+   "narration": "A motorcycle engine spins at nine thousand revolutions per minute. Connecting it straight to the wheel would fling you into orbit. How does one spinning crankshaft conquer a steep hill and cruise calmly on the open road?",
+   "visual": "A revving engine tachometer displaying high revolutions per minute contrasted with a motorcycle wheel trying to turn against a steep road grade."
+  },
+  {
+   "id": "basics",
+   "title": "Meshing Teeth",
+   "narration": "An engine produces usable power only within a narrow band of rotational speed. Gears solve this mismatch by meshing cut teeth along their perimeters. When a small driving gear rotates a larger driven gear, the output turns slower, but pushes with much greater rotational effort.",
+   "visual": "A small fifteen-tooth gear driving a larger forty-five-tooth gear, highlighting teeth engaging along the pitch circle."
+  },
+  {
+   "id": "ratio",
+   "title": "Conservation of Power",
+   "narration": "The gear ratio equals driven teeth divided by driving teeth. Rotational power equals torque multiplied by angular velocity. Conservation of energy means input power equals output power. Thus, the ratio equals input angular velocity over output angular velocity, and output torque over input torque.",
+   "visual": "The unified transmission equation relating gear ratio, tooth counts, angular velocities, and torque multiplication under power conservation."
+  },
+  {
+   "id": "transmission",
+   "title": "Constant-Mesh Design",
+   "narration": "Motorcycles house a constant-mesh gearbox with two parallel shafts. All gear pairs stay permanently interlocked, spinning freely on bearings until splined dog rings slide across. When you click the foot lever, dogs lock one specific gear pair firmly onto the output shaft.",
+   "visual": "Parallel main shaft and countershaft showing free-spinning gear pairs, a central shift drum, and sliding dog rings locking one pair."
+  },
+  {
+   "id": "stages",
+   "title": "The Power Cycle",
+   "narration": "Power journeys through three distinct steps before reaching tarmac. First, the primary drive carries rotation from the engine crankshaft to the wet clutch. Next, the sequential transmission trades speed for torque. Finally, the secondary chain drives the larger rear wheel sprocket.",
+   "visual": "A continuous powertrain loop tracing rotational power from the engine crankshaft through primary gears, multi-speed transmission, and the rear wheel sprocket."
+  },
+  {
+   "id": "calc",
+   "title": "Torque Multiplication",
+   "narration": "Because meshing teeth share equal tangential speed, angular velocity drops while torque multiplies. Consider an engine input torque of thirty newton meters and a gear ratio of three. Multiplying input torque by three yields ninety newton meters of turning torque at the countershaft. The output turns three times slower, delivering three times the hill climbing thrust.",
+   "visual": "Mathematical equation calculating ninety newton meters of countershaft torque from equal tangential tooth velocity and a three-to-one ratio."
+  },
+  {
+   "id": "recap",
+   "title": "The Rotational Trade-Off",
+   "narration": "Gears cannot create free energy; they only convert between rotational speed and twisting force. Shifting gears keeps the engine within its optimal power band as vehicle speed changes. You trade wheel revolutions for torque whenever you drop into first gear to climb.",
+   "visual": "Summary points emphasizing power conservation, optimal engine operating range, and the inverse trade between torque and speed."
+  }
+ ],
+ "quiz": {
+  "question": "If a rider shifts into a lower gear with a larger gear ratio while maintaining the same engine power, how do wheel torque and wheel angular velocity change?",
+  "options": [
+   {
+    "text": "Wheel torque increases while wheel angular velocity decreases.",
+    "correct": true,
+    "feedback": "Because power equals torque times angular velocity, reducing angular velocity through a larger ratio multiplies the available torque."
+   },
+   {
+    "text": "Both wheel torque and wheel angular velocity increase.",
+    "correct": false,
+    "feedback": "Energy conservation forbids both multiplying torque and increasing speed simultaneously without increasing input power."
+   },
+   {
+    "text": "Wheel torque decreases while wheel angular velocity increases.",
+    "correct": false,
+    "feedback": "This occurs during an upshift into a higher overdrive gear, not when dropping into a lower climbing gear."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Explain how gears work in a motorcycle\" at level Class 12, examined by gemini-4-hydrogen, in 3 call(s)",
+  "date": "2026-12-12",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "lesson.scenes[ratio].narration",
+     "problem": "The narration states that 'By the law of conservation of energy, mechanical power equals torque multiplied by angular velocity.' The relation P = tau * omega is the definition of instantaneous rotational power (derived from dW = tau * dtheta), not a consequence of energy conservation. Conservation of energy (neglecting friction) instead implies P_in = P_out, or tau_in * omega_in = tau_out * omega_out.",
+     "fix": "State that rotational mechanical power is P = tau * omega, and by conservation of energy in an ideal mesh, input power equals output power so tau_in * omega_in = tau_out * omega_out."
+    },
+    {
+     "severity": "error",
+     "area": "omission",
+     "where": "lesson.scenes[ratio], storyboard.scenes[ratio], and lesson.scenes[calc]",
+     "problem": "Scene 'ratio' defines gear ratio in words as driven teeth divided by driving teeth, and Scene 'calc' jumps straight to using tau_out = tau_in * R, but the equation connecting tooth count, angular velocity, and torque (R = N_driven / N_driving = omega_in / omega_out = tau_out / tau_in, following from equal tangential speed v = omega * r at the meshing pitch circle and P_in = P_out) is never shown or derived. Also, the 'ratio' storyboard only shows P = tau * omega and omits the gear ratio formula entirely.",
+     "fix": "Include the gear ratio equation R = N_driven / N_driving = omega_in / omega_out = tau_out / tau_in in Scene 'ratio' (both narration and storyboard) and briefly note equal tangential speed at the meshing teeth before applying tau_out = tau_in * R in Scene 'calc'."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard.scenes[transmission]",
+     "problem": "The 'parts' diagram places 'Dog Rings' as the central node linking 'Main Shaft' ('constant mesh') to 'Countershaft' ('locks output'). Mechanically, the gear pairs between the main shaft and countershaft are in constant mesh, while dog rings slide axially on splines to lock a free-spinning gear onto its own shaft rather than directly bridging the two shafts.",
+     "fix": "Represent the constant-mesh gear pair between the main shaft and countershaft, and show the shift drum sliding the dog rings to lock the selected gear onto its shaft."
+    },
+    {
+     "severity": "warning",
+     "area": "terms",
+     "where": "lesson.scenes[calc].narration",
+     "problem": "The narration calls 90 N m of torque 'ninety newton meters of turning force' and 'three times the hill-climbing thrust'. At Class 12 level, calling torque a 'force' or 'thrust' confuses torque (moment of force, in N m) with linear force (in N).",
+     "fix": "Replace 'turning force' and 'hill-climbing thrust' with 'torque' or 'turning moment' (and note if needed that wheel torque produces linear traction force at the tire contact patch via F = tau / r)."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard.scenes[recap].data.items[optimum]",
+     "problem": "The narration refers to keeping the engine in its 'optimal power band', whereas the storyboard text displays 'torque band'. In internal combustion engines, peak torque and peak power occur at different engine speeds.",
+     "fix": "Change the storyboard item text to 'power band' to match the narration (or refer consistently to 'optimal operating band' in both)."
+    },
+    {
+     "severity": "warning",
+     "area": "structure",
+     "where": "lesson.scenes[calc] and storyboard.scenes[calc]",
+     "problem": "Scene 'stages' introduces a primary drive reduction between the crankshaft and the sequential transmission, but Scene 'calc' labels tau_in as 'Engine input torque' and tau_out as 'Output countershaft torque' with a single R = 3 ('Total gear ratio'), leaving unclear whether the primary drive reduction was skipped or bundled into R.",
+     "fix": "Specify in Scene 'calc' that tau_in is the transmission input torque for a 3:1 first-gear pair (or explicitly state that R = 3 represents the combined primary and transmission ratio to the countershaft)."
+    }
+   ],
+   "levelFit": 7,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

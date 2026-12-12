@@ -38,10 +38,18 @@ test("serves a lesson's data, its live page and its audio with byte ranges", asy
   assert.equal((await audio.arrayBuffer()).byteLength, 100);
 });
 
-test("refuses topics no visual module can teach, before any Gemini call", async () => {
-  const r = await post("/api/make", { topic: "Photosynthesis" });
+test("refuses a level it doesn't know, and notes that are too long, before any Gemini call", async () => {
+  let r = await post("/api/make", { topic: "Photosynthesis", level: "phd" });
   assert.equal(r.status, 400);
-  assert.match((await r.json()).error, /can't be animated yet/);
+  r = await post("/api/make", { topic: "Photosynthesis", level: "class11", notes: "x".repeat(30001) });
+  assert.equal(r.status, 400);
+});
+
+test("serves a lesson's transcript and subtitles", async () => {
+  const txt = await (await fetch(`${base}/lesson/cpu-scheduling/transcript.txt`)).text();
+  assert.match(txt, /^CPU Scheduling/);
+  const vtt = await (await fetch(`${base}/lesson/cpu-scheduling/captions.vtt`)).text();
+  assert.match(vtt, /^WEBVTT\n\n1\n00:00:0\d\.\d{3} --> 00:00:\d\d\.\d{3}\n/);
 });
 
 test("refuses to start a lesson for another website", async () => {
@@ -50,7 +58,7 @@ test("refuses to start a lesson for another website", async () => {
 });
 
 test("says so when there is no Gemini key, instead of failing later", async () => {
-  const r = await post("/api/make", { topic: "Round-Robin scheduling" });
+  const r = await post("/api/make", { topic: "How a rainbow forms", level: "beginner", again: true });
   assert.equal(r.status, 500);
   assert.match((await r.json()).error, /GEMINI_API_KEY is not set/);
 });

@@ -1,0 +1,415 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "10,000 RPM Engine vs 800 RPM Wheel",
+    "sub": "How motorcycle transmissions bridge the rotational divide"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "p",
+      "text": "P",
+      "meaning": "power (W)"
+     },
+     {
+      "text": " = "
+     },
+     {
+      "id": "tau",
+      "text": "τ",
+      "meaning": "torque (N·m)"
+     },
+     {
+      "text": " × "
+     },
+     {
+      "id": "omega",
+      "text": "ω",
+      "meaning": "angular velocity (rad/s)"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "id": "r",
+      "text": "R",
+      "meaning": "gear ratio"
+     },
+     {
+      "text": " = "
+     },
+     {
+      "id": "nteeth",
+      "text": "N₂/N₁",
+      "meaning": "driven over driving teeth"
+     },
+     {
+      "text": " = "
+     },
+     {
+      "id": "wratio",
+      "text": "ω_in/ω_out",
+      "meaning": "speed ratio"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "p",
+      "tau",
+      "omega"
+     ],
+     "focus": "omega"
+    },
+    {
+     "show": [],
+     "focus": "tau"
+    },
+    {
+     "show": [
+      "r",
+      "nteeth",
+      "wratio"
+     ],
+     "focus": "r"
+    }
+   ]
+  },
+  {
+   "id": "dog_box",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "mainshaft",
+     "label": "Mainshaft"
+    },
+    "nodes": [
+     {
+      "id": "countershaft",
+      "label": "Countershaft",
+      "note": "Parallel output shaft"
+     },
+     {
+      "id": "input_gear",
+      "label": "Idler Gear",
+      "note": "Spins on needle bearing"
+     },
+     {
+      "id": "dog_ring",
+      "label": "Dog Clutch Ring",
+      "note": "Splined to mainshaft, slides"
+     },
+     {
+      "id": "output_gear",
+      "label": "Countershaft Gear",
+      "note": "Fixed to countershaft"
+     }
+    ],
+    "links": [
+     {
+      "from": "mainshaft",
+      "to": "input_gear",
+      "label": "needle bearing"
+     },
+     {
+      "from": "mainshaft",
+      "to": "dog_ring",
+      "label": "splined slide"
+     },
+     {
+      "from": "dog_ring",
+      "to": "input_gear",
+      "label": "dogs engage"
+     },
+     {
+      "from": "input_gear",
+      "to": "output_gear",
+      "label": "constant mesh"
+     },
+     {
+      "from": "countershaft",
+      "to": "output_gear",
+      "label": "fixed spline"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "mainshaft",
+      "countershaft",
+      "input_gear",
+      "output_gear"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "output_gear"
+    },
+    {
+     "show": [
+      "dog_ring"
+     ],
+     "focus": "dog_ring"
+    }
+   ]
+  },
+  {
+   "id": "mechanism",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "pedal",
+      "label": "Shift Pedal",
+      "note": "Ratchet turns shift drum"
+     },
+     {
+      "id": "drum",
+      "label": "Shift Drum",
+      "note": "Curved cam tracks rotate"
+     },
+     {
+      "id": "fork",
+      "label": "Selector Fork",
+      "note": "Pin follows cam track lateral path"
+     },
+     {
+      "id": "engagement",
+      "label": "Dog Engagement",
+      "note": "Dogs slam into gear mating pockets"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "pedal",
+      "drum"
+     ],
+     "focus": "drum"
+    },
+    {
+     "show": [
+      "fork"
+     ],
+     "focus": "fork"
+    },
+    {
+     "show": [
+      "engagement"
+     ],
+     "focus": "engagement"
+    }
+   ]
+  },
+  {
+   "id": "ratio_calc",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "tw",
+      "text": "τ_wheel",
+      "meaning": "delivered wheel torque"
+     },
+     {
+      "text": " = "
+     },
+     {
+      "id": "eta",
+      "text": "η",
+      "meaning": "mechanical efficiency"
+     },
+     {
+      "text": " × "
+     },
+     {
+      "id": "rt",
+      "text": "R_total",
+      "meaning": "overall reduction ratio"
+     },
+     {
+      "text": " × "
+     },
+     {
+      "id": "te",
+      "text": "τ_engine",
+      "meaning": "engine output torque"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "η",
+       "value": 0.95
+      },
+      {
+       "symbol": "R_total",
+       "value": 12.38
+      },
+      {
+       "symbol": "τ_engine",
+       "value": 100,
+       "unit": "N·m"
+      }
+     ],
+     "expression": "η * R_total * τ_engine",
+     "result": {
+      "symbol": "τ_wheel",
+      "unit": "N·m"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "rt"
+     ],
+     "focus": "rt"
+    },
+    {
+     "show": [
+      "te"
+     ],
+     "focus": "te"
+    },
+    {
+     "show": [
+      "eta"
+     ],
+     "focus": "eta"
+    },
+    {
+     "show": [
+      "tw",
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "trade_off",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Dog Box (Motorcycle)",
+     "items": [
+      {
+       "id": "dog_fast",
+       "text": "Instant shifting in 30 milliseconds"
+      },
+      {
+       "id": "dog_light",
+       "text": "Minimal weight and extreme compactness"
+      },
+      {
+       "id": "dog_shock",
+       "text": "Direct impacts round dog tooth corners"
+      }
+     ]
+    },
+    "right": {
+     "title": "Synchromesh (Car)",
+     "items": [
+      {
+       "id": "sync_smooth",
+       "text": "Friction rings match speeds smoothly"
+      },
+      {
+       "id": "sync_slow",
+       "text": "Slower shifts take 200+ milliseconds"
+      },
+      {
+       "id": "sync_heavy",
+       "text": "Bulky assembly cannot fit tight casings"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "dog_fast",
+      "dog_light",
+      "sync_smooth",
+      "sync_slow"
+     ],
+     "focus": "dog_fast"
+    },
+    {
+     "show": [],
+     "focus": "sync_smooth"
+    },
+    {
+     "show": [
+      "dog_shock",
+      "sync_heavy"
+     ],
+     "focus": "dog_shock"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "c_ratio",
+      "text": "Three stages multiply torque for narrow engine power bands"
+     },
+     {
+      "id": "c_mesh",
+      "text": "Constant-mesh gear pairs stay meshed at all times"
+     },
+     {
+      "id": "c_drum",
+      "text": "Rotating shift drum uses selector forks to slide dog rings"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "c_ratio"
+     ],
+     "focus": "c_ratio"
+    },
+    {
+     "show": [
+      "c_mesh"
+     ],
+     "focus": "c_mesh"
+    },
+    {
+     "show": [
+      "c_drum"
+     ],
+     "focus": "c_drum"
+    }
+   ]
+  }
+ ]
+}

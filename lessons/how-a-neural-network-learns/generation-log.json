@@ -1,0 +1,118 @@
+{
+ "request": {
+  "topic": "How a neural network learns",
+  "level": "class12",
+  "notes": null
+ },
+ "id": "how-a-neural-network-learns",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T09:59:18.378Z",
+ "calls": 3,
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "seconds": 90.47,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 12538
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "seconds": 31.756,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 11348
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "seconds": 130.339,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 22096
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "maths",
+    "where": "scenes[descent].narration",
+    "problem": "The narration states that a weight of 0.8 with gradient 2 drops to 0.6 without mentioning the learning rate value (0.1). Without stating eta = 0.1, the arithmetic does not follow from the spoken numbers and disagrees with the storyboard example which uses eta = 0.1.",
+    "fix": "Explicitly include the learning rate in the narration, for example: With a learning rate of zero point one, a weight of zero point eight with gradient two drops by zero point two to zero point six."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "storyboard.scenes[error].data",
+    "problem": "The Target Label card shows Digit 8 with Target probability 1.0, while the Network Guess card pairs Predicted digit 3 with Assigned probability 0.2. It is ambiguous whether 0.2 is the probability assigned to digit 3 or to the target digit 8, whereas the narration states the model outputs 0.2 for a true label of 1.",
+    "fix": "Label the predicted probability clearly as the probability assigned to the target digit 8 (e.g., Probability assigned to 8: 0.2, while noting Top predicted digit: 3) so the comparison with Target probability 1.0 is mathematically consistent."
+   },
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "scenes[hook].narration",
+    "problem": "The narration says a randomly guessing network fails ninety-nine times out of a hundred, and immediately connects this to recognizing digits. Because there are 10 digits (0 to 9), random guessing fails 9 times out of 10 (90 percent), not 99 times out of 100 (99 percent).",
+    "fix": "Change ninety-nine times out of a hundred to nine times out of ten to match 10-class digit recognition, or specify a 100-category image dataset."
+   },
+   {
+    "severity": "warning",
+    "area": "level",
+    "where": "scenes[basics], scenes[error], scenes[backprop]",
+    "problem": "For Class 12 board-exam level, key mathematical formulas are missing: the weighted sum formula (z = sum of w_i x_i + b), an explicit loss function formula (such as MSE L = (y - y_hat)^2 with the loss value computed for 1.0 vs 0.2), and the chain rule equation (dL/dw = (dL/dy_hat) * (dy_hat/dw)). Only the gradient descent update equation is shown.",
+    "fix": "Add the weighted sum formula in basics, show a concrete loss formula and calculated value in error, and display the chain rule derivative equation in backprop."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "lesson.source",
+    "problem": "CBSE Class 12 Artificial Intelligence (Subject Code 843) Unit 2 covers Data Science Methodology or Model Lifecycle rather than neural networks (Understanding Neural Networks is Unit 5 in the current CBSE Class 12 AI curriculum).",
+    "fix": "Update the source citation to the correct unit (CBSE Class 12 Artificial Intelligence, Unit 5: Understanding Neural Networks) or remove the incorrect unit number."
+   },
+   {
+    "severity": "warning",
+    "area": "structure",
+    "where": "scenes[basics].narration",
+    "problem": "The narration refers to activation triggering (before an activation triggers) even though activation functions are listed as omitted in simplifications and the term activation is never defined in the lesson or keywords.",
+    "fix": "Briefly explain in one clause what an activation does (converting the weighted sum into the neuron's output signal) or remove the unexplained term activation to match the stated simplifications."
+   },
+   {
+    "severity": "warning",
+    "area": "terms",
+    "where": "scenes[epoch]",
+    "problem": "The scene is titled with id epoch and its narration introduces batches and many cycles, but the terms epoch and batch are never named or defined in the narration, storyboard, or keywords.",
+    "fix": "Name and briefly define epoch (one complete pass through the training dataset) in the epoch narration and add it to keywords."
+   },
+   {
+    "severity": "warning",
+    "area": "terms",
+    "where": "keywords[backpropagation]",
+    "problem": "Backpropagation is defined as calculating partial derivatives only with respect to each weight, omitting biases even though bias is defined as an adjustable parameter.",
+    "fix": "Update the meaning to state partial derivatives of the loss function with respect to each weight and bias."
+   }
+  ],
+  "levelFit": 7,
+  "summary": "The lesson covers the core pipeline of neural network training accurately at a conceptual level, with a strong quiz, but has a critical arithmetic omission in the gradient descent narration (missing learning rate 0.1), an ambiguous probability comparison in the error storyboard, a 99/100 vs 10-digit mismatch in the hook, and lacks the core formulas expected at Class 12 level."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: storyboard basics (network): cues[2].focus: \"hid\" is highlighted, but sentence 3 (\"An added bias shifts the sum before an activation triggers.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard error (compare): cues[1].focus: \"t1\" is highlighted, but sentence 2 (\"A loss function measures the numerical gap between this prediction and the true target label.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard error (compare): cues[2].focus: \"p2\" is highlighted, but sentence 3 (\"If the model outputs zero point two for a true label of one, the penalty is severe.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard error (compare): cues[3].focus: \"t2\" is highlighted, but sentence 4 (\"Training continuously pushes this calculated loss toward zero.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard epoch (cycle): cues[0].focus: \"fwd\" is highlighted, but sentence 1 (\"One weight adjustment is not enough.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard epoch (cycle): cues[2].focus: \"step\" is highlighted, but sentence 3 (\"With each repeated cycle, the loss shrinks as parameters tune into patterns like edges and curves.\") doesn't talk about it; focus what the sentence explains",
+    "maths (scenes[descent].narration): The narration states that a weight of 0.8 with gradient 2 drops to 0.6 without mentioning the learning rate value (0.1). Without stating eta = 0.1, the arithmetic does not follow from the spoken numbers and disagrees with the storyboard example which uses eta = 0.1. Fix: Explicitly include the learning rate in the narration, for example: With a learning rate of zero point one, a weight of zero point eight with gradient two drops by zero point two to zero point six.",
+    "picture (storyboard.scenes[error].data): The Target Label card shows Digit 8 with Target probability 1.0, while the Network Guess card pairs Predicted digit 3 with Assigned probability 0.2. It is ambiguous whether 0.2 is the probability assigned to digit 3 or to the target digit 8, whereas the narration states the model outputs 0.2 for a true label of 1. Fix: Label the predicted probability clearly as the probability assigned to the target digit 8 (e.g., Probability assigned to 8: 0.2, while noting Top predicted digit: 3) so the comparison with Target probability 1.0 is mathematically consistent.",
+    "facts (scenes[hook].narration): The narration says a randomly guessing network fails ninety-nine times out of a hundred, and immediately connects this to recognizing digits. Because there are 10 digits (0 to 9), random guessing fails 9 times out of 10 (90 percent), not 99 times out of 100 (99 percent). Fix: Change ninety-nine times out of a hundred to nine times out of ten to match 10-class digit recognition, or specify a 100-category image dataset."
+   ]
+  }
+ ],
+ "finished": "2026-12-12T10:03:30.988Z",
+ "tokens": 45982,
+ "cost": "0 (Gemini free tier, no billing)"
+}

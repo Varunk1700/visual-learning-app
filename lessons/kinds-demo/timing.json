@@ -1,0 +1,250 @@
+{
+ "voice": "none (test timings)",
+ "duration": 125.46000000000001,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.7,
+   "end": 10.46,
+   "lines": [
+    {
+     "text": "Why does first gear pull so hard but go so slowly?",
+     "start": 0.7,
+     "end": 5.78
+    },
+    {
+     "text": "The answer is in the teeth.",
+     "start": 5.930000000000001,
+     "end": 9.110000000000001
+    }
+   ]
+  },
+  {
+   "id": "gearsx",
+   "start": 10.46,
+   "end": 25.070000000000004,
+   "lines": [
+    {
+     "text": "A small gear with fifteen teeth drives a big gear with forty-five teeth.",
+     "start": 10.46,
+     "end": 16.3
+    },
+    {
+     "text": "The big gear turns three times slower.",
+     "start": 16.450000000000003,
+     "end": 20.01
+    },
+    {
+     "text": "It turns with three times the force.",
+     "start": 20.160000000000004,
+     "end": 23.720000000000002
+    }
+   ]
+  },
+  {
+   "id": "newton",
+   "start": 25.070000000000004,
+   "end": 34.45,
+   "lines": [
+    {
+     "text": "Force equals mass times acceleration.",
+     "start": 25.070000000000004,
+     "end": 27.870000000000005
+    },
+    {
+     "text": "A two kilogram cart pushed with acceleration three gives six newtons.",
+     "start": 28.020000000000003,
+     "end": 33.1
+    }
+   ]
+  },
+  {
+   "id": "push",
+   "start": 34.45,
+   "end": 46.02,
+   "lines": [
+    {
+     "text": "The engine pushes with eight newtons.",
+     "start": 34.45,
+     "end": 37.63
+    },
+    {
+     "text": "Friction pulls back with three newtons.",
+     "start": 37.78,
+     "end": 40.96
+    },
+    {
+     "text": "The cart speeds up to the right.",
+     "start": 41.11,
+     "end": 44.67
+    }
+   ]
+  },
+  {
+   "id": "leaf",
+   "start": 46.02,
+   "end": 56.45,
+   "lines": [
+    {
+     "text": "Light hits the chloroplast.",
+     "start": 46.02,
+     "end": 48.440000000000005
+    },
+    {
+     "text": "Water comes up from the roots.",
+     "start": 48.59,
+     "end": 51.77
+    },
+    {
+     "text": "Carbon dioxide enters through the stomata.",
+     "start": 51.92,
+     "end": 55.1
+    }
+   ]
+  },
+  {
+   "id": "calvin",
+   "start": 56.45,
+   "end": 66.88000000000001,
+   "lines": [
+    {
+     "text": "Carbon is fixed first.",
+     "start": 56.45,
+     "end": 58.870000000000005
+    },
+    {
+     "text": "Then it is reduced to sugar.",
+     "start": 59.02,
+     "end": 62.2
+    },
+    {
+     "text": "Finally the starter molecule is rebuilt.",
+     "start": 62.35,
+     "end": 65.53
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "start": 66.88000000000001,
+   "end": 76.84,
+   "lines": [
+    {
+     "text": "Light is absorbed.",
+     "start": 66.88000000000001,
+     "end": 68.92000000000002
+    },
+    {
+     "text": "Water is split.",
+     "start": 69.07000000000001,
+     "end": 71.11000000000001
+    },
+    {
+     "text": "Energy is stored.",
+     "start": 71.26,
+     "end": 73.30000000000001
+    },
+    {
+     "text": "Sugar is built.",
+     "start": 73.45,
+     "end": 75.49000000000001
+    }
+   ]
+  },
+  {
+   "id": "vs",
+   "start": 76.84,
+   "end": 86.98,
+   "lines": [
+    {
+     "text": "First come first served runs each job to the end.",
+     "start": 76.84,
+     "end": 81.54
+    },
+    {
+     "text": "Round robin gives every job a short turn.",
+     "start": 81.69,
+     "end": 85.63
+    }
+   ]
+  },
+  {
+   "id": "gantt",
+   "start": 86.98,
+   "end": 97.03000000000002,
+   "lines": [
+    {
+     "text": "P1 runs for three milliseconds.",
+     "start": 86.98,
+     "end": 89.78
+    },
+    {
+     "text": "Then P2 runs and finishes.",
+     "start": 89.93,
+     "end": 92.73
+    },
+    {
+     "text": "P1 comes back to finish.",
+     "start": 92.88000000000001,
+     "end": 95.68
+    }
+   ]
+  },
+  {
+   "id": "bars",
+   "start": 97.03000000000002,
+   "end": 106.79,
+   "lines": [
+    {
+     "text": "With first come first served the average wait is six.",
+     "start": 97.03000000000002,
+     "end": 101.73000000000002
+    },
+    {
+     "text": "With round robin it drops to three.",
+     "start": 101.88000000000001,
+     "end": 105.44000000000001
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "start": 106.79,
+   "end": 116.84,
+   "lines": [
+    {
+     "text": "Inputs enter on the left.",
+     "start": 106.79,
+     "end": 109.59
+    },
+    {
+     "text": "Hidden neurons combine them.",
+     "start": 109.74000000000001,
+     "end": 112.16000000000001
+    },
+    {
+     "text": "The output layer gives the answer.",
+     "start": 112.31,
+     "end": 115.49000000000001
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 116.84,
+   "end": 125.46000000000001,
+   "lines": [
+    {
+     "text": "Small gear to big gear trades speed for force.",
+     "start": 116.84,
+     "end": 121.16
+    },
+    {
+     "text": "Force equals mass times acceleration.",
+     "start": 121.31,
+     "end": 124.11
+    }
+   ]
+  }
+ ]
+}

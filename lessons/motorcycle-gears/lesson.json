@@ -1,0 +1,179 @@
+{
+ "title": "How Motorcycle Gearboxes Work",
+ "objective": "Understand how a motorcycle constant-mesh gearbox uses shift drums and dog clutches to transform high-speed engine power into usable wheel torque.",
+ "level": "University",
+ "source": "Norton, R. L. (2019). Design of Machinery (6th ed.), Ch. 9; Cocco, G. (2004). Motorcycle Design and Technology, Ch. 4: Transmissions.",
+ "simplifications": [
+  "Leaves out multi-plate wet clutch pack operation and slip dynamics.",
+  "Simplifies the spring-loaded detent arm indexing mechanism on the shift drum.",
+  "Assumes straight-cut spur gears and neglects helical gear axial thrust forces.",
+  "Omits torsional drive-chain elasticity and rubber cush-drive dampening."
+ ],
+ "keywords": [
+  {
+   "term": "angular velocity",
+   "meaning": "The rate of rotational motion of a shaft measured in angle per unit time."
+  },
+  {
+   "term": "torque multiplication",
+   "meaning": "Amplifying rotational force by reducing rotational speed across connected gears."
+  },
+  {
+   "term": "constant-mesh gearbox",
+   "meaning": "A transmission layout where all mating gear pairs stay continuously meshed."
+  },
+  {
+   "term": "dog clutches",
+   "meaning": "Splined collars with protruding teeth that mechanically lock gears to shafts."
+  },
+  {
+   "term": "shift drum",
+   "meaning": "A cylindrical cam with precision tracks that guide gear selector movements."
+  },
+  {
+   "term": "selector forks",
+   "meaning": "Movable arms that slide dog clutch rings along splined transmission shafts."
+  },
+  {
+   "term": "primary drive",
+   "meaning": "The initial gear or chain reduction connecting the crankshaft to the clutch."
+  },
+  {
+   "term": "final drive ratio",
+   "meaning": "The gear reduction between the transmission output sprocket and rear wheel."
+  },
+  {
+   "term": "synchronizers",
+   "meaning": "Friction cones that equalize gear speeds before mechanical teeth interlock."
+  },
+  {
+   "term": "drivetrain shock",
+   "meaning": "Abrupt impact forces produced by rapid rotational speed mismatches during shifts."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The Speed Mismatch",
+   "narration": "An engine screams at ten thousand revolutions per minute, yet the rear wheel turns at eight hundred. How does a compact gearbox manage this twelve-fold difference without destroying itself?",
+   "visual": "A split tachometer and speedometer show an engine spinning at 10,000 RPM while the rear wheel revolves at only 800 RPM."
+  },
+  {
+   "id": "basics",
+   "title": "Why Transmissions Exist",
+   "narration": "Mechanical power equals torque tau in newton-metres multiplied by angular velocity omega in radians per second. Because power is conserved, reducing angular velocity provides proportional torque multiplication. The gear ratio R equals driven teeth over driving teeth, matching input angular velocity divided by output angular velocity.",
+   "visual": "Power conservation and gear ratio equations appear on screen, linking shaft angular speeds to teeth counts."
+  },
+  {
+   "id": "dog_box",
+   "title": "The Constant-Mesh Design",
+   "narration": "Motorcycles achieve extreme compactness using a constant-mesh gearbox. Pairs of gears stay continuously meshed across parallel mainshaft and countershaft axes. Free-spinning idler gears ride on needle bearings until splined dog clutches slide across to lock them to their shaft.",
+   "visual": "Parallel mainshaft and countershaft with constantly meshed gears, showing an idler on a bearing next to a splined sliding dog collar."
+  },
+  {
+   "id": "mechanism",
+   "title": "The Shift Drum in Motion",
+   "narration": "Rider foot inputs turn a cylindrical shift drum grooved with precision cam tracks. Selector forks follow these tracks, sliding splined dog rings laterally along either the mainshaft or countershaft. The rigid dogs slam into matching pockets on the adjacent free-spinning gear, locking it to transmit drive.",
+   "visual": "A rotating cylinder with grooved channels moves selector fork pins sideways, pushing dog teeth into female slots on the adjacent gear."
+  },
+  {
+   "id": "ratio_calc",
+   "title": "Three Reduction Stages",
+   "narration": "The total ratio multiplies three reductions: primary drive, internal transmission gears, and final drive ratio. Engine torque of one hundred newton-metres enters this twelve point four overall reduction. Accounting for mechanical losses, efficiency eta scales down the theoretical output. Delivered wheel torque reaches one thousand one hundred eighty newton-metres.",
+   "visual": "An equation computes overall reduction and delivered wheel torque, demonstrating the worked example step by step."
+  },
+  {
+   "id": "trade_off",
+   "title": "The Dog Box Trade-Off",
+   "narration": "Because dog clutches lack friction synchronizers, gear changes occur in milliseconds. However, shifting without synchronizers requires precise engine speed matching. Severe rotational speed mismatches create drivetrain shock, hammering dog faces and rounding off their engaging corners.",
+   "visual": "Side-by-side comparison of a lightweight, rapid dog clutch engagement against a heavier, slower automotive synchromesh cone."
+  },
+  {
+   "id": "recap",
+   "title": "Compact Power Transfer",
+   "narration": "Motorcycle gearboxes pack tremendous torque multiplication into a lightweight casing. Constant-mesh gears eliminate fragile sliding engagements. The sequential shift drum shuttles dog clutches to lock gear pairs smoothly, keeping high-revving engines inside their ideal power band.",
+   "visual": "A summary highlighting constant-mesh gears, shift drum fork control, and three-stage overall torque multiplication."
+  }
+ ],
+ "quiz": {
+  "question": "Why do motorcycle gearboxes use dog clutches instead of friction synchronizers?",
+  "options": [
+   {
+    "text": "Dog clutches eliminate bulky friction rings and enable ultra-fast sequential shifts within a compact casing.",
+    "correct": true,
+    "feedback": "Correct! Dog clutches interlock directly via rigid teeth, saving weight and shifting in milliseconds without bulky synchros."
+   },
+   {
+    "text": "Dog clutches equalize rotational speeds with internal fluid pressure to prevent gear teeth wear.",
+    "correct": false,
+    "feedback": "Incorrect. Dog clutches use direct mechanical impact teeth with no fluid equalizing mechanisms."
+   },
+   {
+    "text": "Synchronizer rings cannot operate at input shaft speeds above two thousand revolutions per minute.",
+    "correct": false,
+    "feedback": "Incorrect. Synchronizers handle high speeds in cars, but they are too bulky and slow for motorcycle transmissions."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Explain how gears work in a motorcycle\" at level University, examined by gemini-4-hydrogen, in 4 call(s)",
+  "date": "2026-12-12",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "level",
+     "where": "scenes: basics, ratio_calc",
+     "problem": "The lesson lacks formal university-level notation and governing equations. It never states power conservation (P = tau * omega), the gear-ratio relation in terms of tooth counts and angular velocities (R = N_driven / N_driving = omega_in / omega_out), or where the ideal torque-multiplication model stops being true (mechanical efficiency eta < 1 from gear-mesh friction, oil churning, and chain losses, plus inertial torques I * alpha during shifts).",
+     "fix": "In basics, introduce angular velocity omega (rad/s), torque tau (N*m), P = tau * omega, and R = N_2 / N_1 = omega_in / omega_out. In ratio_calc, write tau_wheel = eta * R_total * tau_engine and explicitly note that losses (eta < 1) and rotational inertia cause real wheel torque to deviate from the ideal rigid model."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "scenes: ratio_calc",
+     "problem": "Cue 4 of the storyboard displays a worked numerical example (R_prim = 1.7, R_gear = 2.6, R_final = 2.8, giving R_total = 12.376:1), and the scene visual calls for computing a real worked example, but the narration never mentions any numbers, performs the multiplication, or relates the result to wheel speed or torque.",
+     "fix": "Expand the ratio_calc narration to walk through the worked example aloud: compute 1.7 * 2.6 * 2.8 = 12.38:1, show how 10,000 RPM drops to about 808 RPM at the rear wheel, and compute ideal wheel torque from a sample engine torque."
+    },
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "scenes: dog_box, mechanism",
+     "problem": "The dog_box storyboard places the dog_ring splined to the mainshaft (input shaft) engaging input_gear while output_gear is fixed to the output shaft, whereas the mechanism narration states that the dogs lock the neighboring gear to the output shaft. In addition, the dog_box parts diagram omits the bearing link between mainshaft and input_gear and omits the countershaft node for output_gear.",
+     "fix": "Make the shaft assignment consistent across both scenes: explain that dog collars can lock free-spinning gears onto either the mainshaft or countershaft, and update mechanism to match dog_box (or vice versa). In dog_box, add a countershaft node, a fixed link from countershaft to output_gear, and a free-spinning bearing link from mainshaft to input_gear."
+    },
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "source",
+     "problem": "The citation lists 'Chapter 10: Gear Trains' in R. L. Norton's Design of Machinery (6th ed.), but in Norton's textbook Chapter 9 is 'Gear Trains' (Chapter 10 is 'Dynamics Fundamentals'), and that chapter covers gear-train kinematics rather than motorcycle dog clutches and shift drums.",
+     "fix": "Correct the Norton citation to Chapter 9: Gear Trains for the gear-ratio kinematics, and add a machine-design or motorcycle-engineering reference (such as Shigley's Mechanical Engineering Design or Tony Foale's Motorcycle Handling and Chassis Design) for dog clutches and sequential shift mechanisms."
+    },
+    {
+     "severity": "warning",
+     "area": "structure",
+     "where": "scenes: dog_box, mechanism",
+     "problem": "At university level, the mechanism explanation omits two key physical reasons why the layout works: why power transmits solely through the single dog-locked gear pair while all other meshed pairs freewheel on bearings, and how the shift drum cam grooves enforce sequential indexing so two ratios cannot engage simultaneously and lock the gearbox.",
+     "fix": "Add one sentence in dog_box noting that unlocked idler gears freewheel on bearings so only the dog-locked pair carries load, and one sentence in mechanism noting that the shift drum's cam tracks coordinate the forks to prevent simultaneous dual-gear engagement."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "scenes: recap",
+     "problem": "The recap narration states that the shift drum shuttles dog clutches to lock gear pairs 'smoothly,' which contradicts the trade_off scene's explanation that unsynchronized dog clutches engage abruptly via rigid impact and cause drivetrain shock if speeds are mismatched.",
+     "fix": "Replace 'smoothly' with 'rapidly' or 'sequentially' in the recap narration."
+    },
+    {
+     "severity": "warning",
+     "area": "maths",
+     "where": "scenes: hook",
+     "problem": "The narration describes 10,000 RPM to 800 RPM as a 'twelve-fold difference,' whereas 10,000 / 800 = 12.5.",
+     "fix": "Change 'this twelve-fold difference' to 'this roughly twelve-and-a-half-fold reduction' (or 'more than twelve-fold reduction')."
+    }
+   ],
+   "levelFit": 5,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

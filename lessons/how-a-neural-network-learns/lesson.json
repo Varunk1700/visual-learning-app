@@ -1,0 +1,178 @@
+{
+ "title": "How a Neural Network Learns",
+ "objective": "Explain how neural networks use forward passes, loss functions, backpropagation, and gradient descent to update weights and learn from mistakes.",
+ "level": "Class 12",
+ "source": "CBSE Class 12 Artificial Intelligence, Unit 2; Goodfellow et al., Deep Learning (MIT Press), Chapter 6: Deep Feedforward Networks.",
+ "simplifications": [
+  "We omit specific non-linear activation functions such as ReLU or sigmoid.",
+  "We demonstrate a single scalar weight update rather than multi-dimensional tensor calculus.",
+  "We explain standard gradient descent rather than adaptive optimizers like Adam.",
+  "We assume a simple supervised classification task without regularization techniques like dropout."
+ ],
+ "keywords": [
+  {
+   "term": "weights",
+   "meaning": "Adjustable numerical values that scale signal strength between connected artificial neurons."
+  },
+  {
+   "term": "bias",
+   "meaning": "An adjustable constant added to the input sum of a neuron to shift its activation threshold."
+  },
+  {
+   "term": "forward pass",
+   "meaning": "The computation process moving input data forward through layers to generate an output prediction."
+  },
+  {
+   "term": "loss function",
+   "meaning": "A mathematical formula calculating the difference between a network prediction and the true answer."
+  },
+  {
+   "term": "backpropagation",
+   "meaning": "An algorithm calculating the partial derivatives of the loss function with respect to each weight."
+  },
+  {
+   "term": "gradient",
+   "meaning": "A vector of derivatives indicating the rate and direction of fastest increase in the loss."
+  },
+  {
+   "term": "gradient descent",
+   "meaning": "An iterative optimization method adjusting parameters against their gradient to minimize loss."
+  },
+  {
+   "term": "learning rate",
+   "meaning": "A hyperparameter scaling the step size taken along the gradient during each weight update."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "A Newborn Learner",
+   "narration": "A newborn neural network guesses image labels randomly, failing nine times out of ten. Yet after seeing thousands of photos, it recognizes digits faster than a human. How does a pile of numbers train itself?",
+   "visual": "A title card displaying the central question with a dramatic contrast between random guessing and rapid classification."
+  },
+  {
+   "id": "basics",
+   "title": "Network Structure",
+   "narration": "The network consists of layers of interconnected artificial neurons. Input data feeds through connections, each scaled by adjustable numerical weights. An added bias shifts the sum before an activation triggers. This forward pass produces an initial output prediction.",
+   "visual": "A three-layer neural network with input, hidden, and output nodes linked by directed, weighted connection lines."
+  },
+  {
+   "id": "error",
+   "title": "Measuring the Error",
+   "narration": "At first, the network makes wildly inaccurate guesses. A loss function measures the numerical gap between this prediction and the true target label. If the model outputs zero point two for a true label of one, the penalty is severe. Training continuously pushes this calculated loss toward zero.",
+   "visual": "A side-by-side comparison contrasting the desired target output against the network's inaccurate initial probability."
+  },
+  {
+   "id": "backprop",
+   "title": "Assigning Blame",
+   "narration": "To reduce the error, the system must determine which connections caused the mistake. An algorithm called backpropagation works in reverse from the output layer to the inputs. Applying the calculus chain rule, it calculates the gradient of the error with respect to every single connection.",
+   "visual": "A sequential flow diagram showing error measurement, calculus chain-rule propagation, and gradient computation backward."
+  },
+  {
+   "id": "descent",
+   "title": "Stepping Downhill",
+   "narration": "Every gradient reveals whether increasing a weight will raise or lower the overall loss. An optimization algorithm called gradient descent nudges each parameter in the opposite direction of its slope. A small multiplier called the learning rate controls how far each parameter moves in a single step. With learning rate zero point one, a weight of zero point eight and gradient two drops to zero point six.",
+   "visual": "An equation illustrating the parameter update rule with a live substitution of values for current weight and gradient."
+  },
+  {
+   "id": "epoch",
+   "title": "The Training Loop",
+   "narration": "One weight adjustment is not enough. The algorithm runs through batches of training examples across many cycles. With each repeated cycle, the loss shrinks as parameters tune into patterns like edges and curves. Eventually, the network generalises and classifies unfamiliar inputs accurately.",
+   "visual": "A cyclical process showing continuous iterations across forward pass, loss computation, backpropagation, and weight updates."
+  },
+  {
+   "id": "recap",
+   "title": "Mathematical Learning",
+   "narration": "Neural networks do not magically think. They are mathematical functions that minimize error by repeatedly steering their parameters down an error surface. Through forward evaluation, backward calculus, and gradual descent, simple numbers gradually master complex patterns.",
+   "visual": "A neat four-point summary of the core mechanisms: forward pass, loss calculation, backpropagation, and gradient steps."
+  }
+ ],
+ "quiz": {
+  "question": "Why does gradient descent adjust weights in the direction opposite to the gradient?",
+  "options": [
+   {
+    "text": "The gradient points toward steepest increase, so moving opposite reduces total loss.",
+    "correct": true,
+    "feedback": "The gradient vector indicates where loss grows fastest; stepping in the opposite direction lowers overall error."
+   },
+   {
+    "text": "Moving opposite to the gradient prevents connection weights from taking negative values.",
+    "correct": false,
+    "feedback": "Weights can naturally be negative; the opposite direction is chosen solely to minimize error."
+   },
+   {
+    "text": "The calculus chain rule only yields correct mathematical values when moving backward.",
+    "correct": false,
+    "feedback": "The chain rule calculates derivatives regardless of which direction optimization parameters step."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"How a neural network learns\" at level Class 12, examined by gemini-4-hydrogen, in 3 call(s)",
+  "date": "2026-12-12",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "maths",
+     "where": "scenes[descent].narration",
+     "problem": "The narration states that a weight of 0.8 with gradient 2 drops to 0.6 without mentioning the learning rate value (0.1). Without stating eta = 0.1, the arithmetic does not follow from the spoken numbers and disagrees with the storyboard example which uses eta = 0.1.",
+     "fix": "Explicitly include the learning rate in the narration, for example: With a learning rate of zero point one, a weight of zero point eight with gradient two drops by zero point two to zero point six."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "storyboard.scenes[error].data",
+     "problem": "The Target Label card shows Digit 8 with Target probability 1.0, while the Network Guess card pairs Predicted digit 3 with Assigned probability 0.2. It is ambiguous whether 0.2 is the probability assigned to digit 3 or to the target digit 8, whereas the narration states the model outputs 0.2 for a true label of 1.",
+     "fix": "Label the predicted probability clearly as the probability assigned to the target digit 8 (e.g., Probability assigned to 8: 0.2, while noting Top predicted digit: 3) so the comparison with Target probability 1.0 is mathematically consistent."
+    },
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "scenes[hook].narration",
+     "problem": "The narration says a randomly guessing network fails ninety-nine times out of a hundred, and immediately connects this to recognizing digits. Because there are 10 digits (0 to 9), random guessing fails 9 times out of 10 (90 percent), not 99 times out of 100 (99 percent).",
+     "fix": "Change ninety-nine times out of a hundred to nine times out of ten to match 10-class digit recognition, or specify a 100-category image dataset."
+    },
+    {
+     "severity": "warning",
+     "area": "level",
+     "where": "scenes[basics], scenes[error], scenes[backprop]",
+     "problem": "For Class 12 board-exam level, key mathematical formulas are missing: the weighted sum formula (z = sum of w_i x_i + b), an explicit loss function formula (such as MSE L = (y - y_hat)^2 with the loss value computed for 1.0 vs 0.2), and the chain rule equation (dL/dw = (dL/dy_hat) * (dy_hat/dw)). Only the gradient descent update equation is shown.",
+     "fix": "Add the weighted sum formula in basics, show a concrete loss formula and calculated value in error, and display the chain rule derivative equation in backprop."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "lesson.source",
+     "problem": "CBSE Class 12 Artificial Intelligence (Subject Code 843) Unit 2 covers Data Science Methodology or Model Lifecycle rather than neural networks (Understanding Neural Networks is Unit 5 in the current CBSE Class 12 AI curriculum).",
+     "fix": "Update the source citation to the correct unit (CBSE Class 12 Artificial Intelligence, Unit 5: Understanding Neural Networks) or remove the incorrect unit number."
+    },
+    {
+     "severity": "warning",
+     "area": "structure",
+     "where": "scenes[basics].narration",
+     "problem": "The narration refers to activation triggering (before an activation triggers) even though activation functions are listed as omitted in simplifications and the term activation is never defined in the lesson or keywords.",
+     "fix": "Briefly explain in one clause what an activation does (converting the weighted sum into the neuron's output signal) or remove the unexplained term activation to match the stated simplifications."
+    },
+    {
+     "severity": "warning",
+     "area": "terms",
+     "where": "scenes[epoch]",
+     "problem": "The scene is titled with id epoch and its narration introduces batches and many cycles, but the terms epoch and batch are never named or defined in the narration, storyboard, or keywords.",
+     "fix": "Name and briefly define epoch (one complete pass through the training dataset) in the epoch narration and add it to keywords."
+    },
+    {
+     "severity": "warning",
+     "area": "terms",
+     "where": "keywords[backpropagation]",
+     "problem": "Backpropagation is defined as calculating partial derivatives only with respect to each weight, omitting biases even though bias is defined as an adjustable parameter.",
+     "fix": "Update the meaning to state partial derivatives of the loss function with respect to each weight and bias."
+    }
+   ],
+   "levelFit": 7,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

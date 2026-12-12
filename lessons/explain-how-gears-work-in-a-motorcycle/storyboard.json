@@ -1,0 +1,357 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "Nine Thousand Engine RPM",
+    "sub": "Why motorcycles cannot connect crankshafts straight to wheels"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "gears",
+   "data": {
+    "gears": [
+     {
+      "id": "drive",
+      "label": "Drive Gear (15T)",
+      "teeth": 15
+     },
+     {
+      "id": "driven",
+      "label": "Driven Gear (45T)",
+      "teeth": 45
+     }
+    ],
+    "inputRpm": 3000
+   },
+   "cues": [
+    {
+     "show": [
+      "drive"
+     ],
+     "focus": "drive"
+    },
+    {
+     "show": [
+      "driven"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "driven"
+    }
+   ]
+  },
+  {
+   "id": "ratio",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "r",
+      "text": "R",
+      "meaning": "Gear ratio"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "n",
+      "text": "Nₒᵤₜ/Nᵢₙ",
+      "meaning": "Driven over driving teeth"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "omega",
+      "text": "ωᵢₙ/ωₒᵤₜ",
+      "meaning": "Input over output speed"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "tau",
+      "text": "τₒᵤₜ/τᵢₙ",
+      "meaning": "Output over input torque"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "r",
+      "n"
+     ],
+     "focus": "n"
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "omega"
+     ],
+     "focus": "omega"
+    },
+    {
+     "show": [
+      "tau"
+     ],
+     "focus": "tau"
+    }
+   ]
+  },
+  {
+   "id": "transmission",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "dogs",
+     "label": "Dog Rings"
+    },
+    "nodes": [
+     {
+      "id": "in_shaft",
+      "label": "Main Shaft",
+      "note": "Driven by clutch"
+     },
+     {
+      "id": "out_shaft",
+      "label": "Countershaft",
+      "note": "Drives chain sprocket"
+     },
+     {
+      "id": "drum",
+      "label": "Shift Drum",
+      "note": "Rotates with shift pedal"
+     }
+    ],
+    "links": [
+     {
+      "from": "in_shaft",
+      "to": "dogs",
+      "label": "constant mesh"
+     },
+     {
+      "from": "drum",
+      "to": "dogs",
+      "label": "slides fork"
+     },
+     {
+      "from": "dogs",
+      "to": "out_shaft",
+      "label": "locks output"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "in_shaft",
+      "out_shaft",
+      "drum"
+     ],
+     "focus": "in_shaft"
+    },
+    {
+     "show": [
+      "dogs"
+     ],
+     "focus": "dogs"
+    },
+    {
+     "show": [],
+     "focus": "out_shaft"
+    }
+   ]
+  },
+  {
+   "id": "stages",
+   "kind": "cycle",
+   "data": {
+    "center": "Drive Train",
+    "steps": [
+     {
+      "id": "crank",
+      "label": "Crankshaft",
+      "note": "Engine rotation"
+     },
+     {
+      "id": "primary",
+      "label": "Primary Drive",
+      "note": "Speed reduction"
+     },
+     {
+      "id": "trans",
+      "label": "Sequential Box",
+      "note": "Selected gear pair"
+     },
+     {
+      "id": "final",
+      "label": "Rear Sprocket",
+      "note": "Spins rear wheel"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "crank"
+     ],
+     "focus": "crank"
+    },
+    {
+     "show": [
+      "primary"
+     ],
+     "focus": "primary"
+    },
+    {
+     "show": [
+      "trans"
+     ],
+     "focus": "trans"
+    },
+    {
+     "show": [
+      "final"
+     ],
+     "focus": "final"
+    }
+   ]
+  },
+  {
+   "id": "calc",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "tout",
+      "text": "τₒᵤₜ",
+      "meaning": "Output countershaft torque"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "tin",
+      "text": "τᵢₙ",
+      "meaning": "Engine input torque"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "r",
+      "text": "R",
+      "meaning": "Total gear ratio"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "tin",
+       "value": 30,
+       "unit": "N m"
+      },
+      {
+       "symbol": "r",
+       "value": 3
+      }
+     ],
+     "expression": "tin * r",
+     "result": {
+      "symbol": "tout",
+      "unit": "N m"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "r"
+     ],
+     "focus": "r"
+    },
+    {
+     "show": [
+      "tin"
+     ],
+     "focus": "tin"
+    },
+    {
+     "show": [
+      "tout",
+      "example"
+     ],
+     "focus": "example"
+    },
+    {
+     "show": [],
+     "focus": "tout"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "power",
+      "text": "Power is conserved across ideal meshes: P = τ × ω"
+     },
+     {
+      "id": "trade",
+      "text": "Higher gear ratio reduces speed to multiply axle torque"
+     },
+     {
+      "id": "optimum",
+      "text": "Sequential shifts keep the engine inside its torque band"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "power"
+     ],
+     "focus": "power"
+    },
+    {
+     "show": [
+      "trade"
+     ],
+     "focus": "trade"
+    },
+    {
+     "show": [
+      "optimum"
+     ],
+     "focus": "optimum"
+    }
+   ]
+  }
+ ]
+}

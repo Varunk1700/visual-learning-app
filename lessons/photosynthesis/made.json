@@ -1,0 +1,27 @@
+{
+ "total": 438.533,
+ "watchableAfter": 355.189,
+ "stages": [
+  {
+   "name": "Writing the explanation and planning the scenes",
+   "seconds": 30.2
+  },
+  {
+   "name": "Checking accuracy, level and pictures",
+   "seconds": 22.3
+  },
+  {
+   "name": "Fixing what the checks found",
+   "seconds": 225.8
+  },
+  {
+   "name": "Recording the narration",
+   "seconds": 76.9
+  },
+  {
+   "name": "Rendering the MP4",
+   "seconds": 83.3
+  }
+ ],
+ "date": "2026-12-12T09:59:14.848Z"
+}

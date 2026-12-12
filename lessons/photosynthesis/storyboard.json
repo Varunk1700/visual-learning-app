@@ -1,0 +1,303 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "Tearing Water Apart with Sunlight",
+    "sub": "How leaves convert light into chemical bonds"
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "chloroplast",
+     "label": "Chloroplast"
+    },
+    "nodes": [
+     {
+      "id": "stroma",
+      "label": "Stroma",
+      "note": "Fluid matrix where sugars are built"
+     },
+     {
+      "id": "thylakoid",
+      "label": "Thylakoid",
+      "note": "Membrane discs housing light systems"
+     },
+     {
+      "id": "chlorophyll",
+      "label": "Chlorophyll",
+      "note": "Pigment harvesting light photons"
+     }
+    ],
+    "links": [
+     {
+      "from": "chloroplast",
+      "to": "stroma",
+      "label": "contains"
+     },
+     {
+      "from": "chloroplast",
+      "to": "thylakoid",
+      "label": "contains"
+     },
+     {
+      "from": "thylakoid",
+      "to": "chlorophyll",
+      "label": "embeds"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "chloroplast"
+     ],
+     "focus": "chloroplast"
+    },
+    {
+     "show": [
+      "stroma",
+      "thylakoid"
+     ],
+     "focus": "thylakoid"
+    },
+    {
+     "show": [
+      "chlorophyll"
+     ],
+     "focus": "chlorophyll"
+    }
+   ]
+  },
+  {
+   "id": "light_reaction",
+   "kind": "parts",
+   "data": {
+    "nodes": [
+     {
+      "id": "photolysis",
+      "label": "Photolysis",
+      "note": "Splits H₂O to supply electrons"
+     },
+     {
+      "id": "oxygen_release",
+      "label": "Oxygen Release",
+      "note": "Diffuses out as byproduct"
+     },
+     {
+      "id": "photon_absorb",
+      "label": "Photon Absorption",
+      "note": "Chlorophyll absorbs sunlight"
+     },
+     {
+      "id": "electron_chain",
+      "label": "Electron Chain",
+      "note": "Transports excited electrons"
+     }
+    ],
+    "links": [
+     {
+      "from": "photolysis",
+      "to": "oxygen_release",
+      "label": "releases O₂"
+     },
+     {
+      "from": "photolysis",
+      "to": "photon_absorb",
+      "label": "supplies e⁻"
+     },
+     {
+      "from": "photon_absorb",
+      "to": "electron_chain",
+      "label": "energizes e⁻"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "photolysis"
+     ],
+     "focus": "photolysis"
+    },
+    {
+     "show": [
+      "oxygen_release"
+     ],
+     "focus": "oxygen_release"
+    },
+    {
+     "show": [
+      "photon_absorb",
+      "electron_chain"
+     ],
+     "focus": "electron_chain"
+    }
+   ]
+  },
+  {
+   "id": "energy_transfer",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Proton Gradient",
+     "items": [
+      {
+       "id": "h_pump",
+       "text": "Protons pumped into thylakoid lumen"
+      },
+      {
+       "id": "photophosphorylation",
+       "text": "ATP synthase builds ATP"
+      }
+     ]
+    },
+    "right": {
+     "title": "Reducing Power",
+     "items": [
+      {
+       "id": "nadp_red",
+       "text": "Electrons and H⁺ reduce NADP⁺"
+      },
+      {
+       "id": "nadph_form",
+       "text": "NADPH formed for stroma"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "h_pump"
+     ],
+     "focus": "h_pump"
+    },
+    {
+     "show": [
+      "photophosphorylation"
+     ],
+     "focus": "photophosphorylation"
+    },
+    {
+     "show": [
+      "nadp_red",
+      "nadph_form"
+     ],
+     "focus": "nadp_red"
+    }
+   ]
+  },
+  {
+   "id": "calvin_cycle",
+   "kind": "cycle",
+   "data": {
+    "center": "Calvin Cycle",
+    "steps": [
+     {
+      "id": "fixation",
+      "label": "Carboxylation",
+      "note": "CO₂ fixed onto RuBP by rubisco"
+     },
+     {
+      "id": "reduction",
+      "label": "Reduction",
+      "note": "ATP and NADPH form sugar"
+     },
+     {
+      "id": "regeneration",
+      "label": "Regeneration",
+      "note": "ATP re-forms RuBP acceptor"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "fixation"
+     ],
+     "focus": "fixation"
+    },
+    {
+     "show": [
+      "reduction"
+     ],
+     "focus": "reduction"
+    },
+    {
+     "show": [
+      "regeneration"
+     ],
+     "focus": "regeneration"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "item1",
+      "text": "Light reactions in thylakoids split water and make ATP and NADPH"
+     },
+     {
+      "id": "item2",
+      "text": "Oxygen is liberated as a byproduct into the atmosphere"
+     },
+     {
+      "id": "item3",
+      "text": "Calvin cycle in the stroma consumes ATP and NADPH to build sugars"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "item1"
+     ],
+     "focus": "item1"
+    },
+    {
+     "show": [
+      "item2"
+     ],
+     "focus": "item2"
+    },
+    {
+     "show": [
+      "item3"
+     ],
+     "focus": "item3"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "voice": "af_heart",
+ "duration": 143.415,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 14.07,
+   "lines": [
+    {
+     "text": "Water is one of the most chemically stable molecules found on our planet.",
+     "start": 0.7,
+     "end": 5.46
+    },
+    {
+     "text": "Yet living green leaves tear water apart at room temperature using ordinary sunlight.",
+     "start": 5.46,
+     "end": 10.817
+    },
+    {
+     "text": "Where does that stripped energy go?",
+     "start": 11.167,
+     "end": 12.87
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 14.07,
+   "end": 36.317,
+   "lines": [
+    {
+     "text": "This solar conversion happens inside the chloroplast, the specialized metabolic engine of plant cells.",
+     "start": 14.07,
+     "end": 20.99
+    },
+    {
+     "text": "Flat disc-shaped membrane sacs called each thylakoid form dense stacks suspended in fluid stroma.",
+     "start": 20.99,
+     "end": 27.648
+    },
+    {
+     "text": "Embedded throughout the thylakoid membrane sits chlorophyll, the green pigment that absorbs incoming light photons.",
+     "start": 27.998,
+     "end": 35.117
+    }
+   ]
+  },
+  {
+   "id": "light_reaction",
+   "start": 36.317,
+   "end": 59.723,
+   "lines": [
+    {
+     "text": "To initiate the light reactions, photolysis splits water molecules into protons, electrons, and oxygen gas.",
+     "start": 36.317,
+     "end": 44.757
+    },
+    {
+     "text": "The escaping oxygen diffuses out of the leaf as an essential byproduct into our atmosphere.",
+     "start": 44.757,
+     "end": 49.963
+    },
+    {
+     "text": "Sunlight then energizes these replacement electrons within chlorophyll, launching them down a membrane electron transport chain.",
+     "start": 50.313,
+     "end": 58.523
+    }
+   ]
+  },
+  {
+   "id": "energy_transfer",
+   "start": 59.723,
+   "end": 84.027,
+   "lines": [
+    {
+     "text": "As energized electrons travel along the membrane, they pump protons directly into the thylakoid lumen.",
+     "start": 59.723,
+     "end": 67.083
+    },
+    {
+     "text": "This accumulating proton gradient powers photophosphorylation to synthesize energy-rich ATP molecules.",
+     "start": 67.083,
+     "end": 74.891
+    },
+    {
+     "text": "Simultaneously, mobile electrons and hydrogen ions reduce the coenzyme NADP into high-energy NADPH.",
+     "start": 75.241,
+     "end": 82.827
+    }
+   ]
+  },
+  {
+   "id": "calvin_cycle",
+   "start": 84.027,
+   "end": 116.715,
+   "lines": [
+    {
+     "text": "Next, the fluid stroma hosts biosynthetic dark reactions that do not require direct sunlight.",
+     "start": 84.027,
+     "end": 91.167
+    },
+    {
+     "text": "The key enzyme rubisco fixes atmospheric carbon dioxide onto the five-carbon acceptor molecule RuBP.",
+     "start": 91.167,
+     "end": 98.96
+    },
+    {
+     "text": "ATP and NADPH then supply chemical energy to reduce these fixed carbons into simple three-carbon sugars.",
+     "start": 99.31,
+     "end": 107.39
+    },
+    {
+     "text": "Finally, additional ATP regenerates RuBP so the cyclic pathway can continuously accept incoming carbon.",
+     "start": 107.39,
+     "end": 115.515
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 116.715,
+   "end": 143.415,
+   "lines": [
+    {
+     "text": "Overall, photosynthesis bridges solar physics and living biochemistry.",
+     "start": 116.715,
+     "end": 122.195
+    },
+    {
+     "text": "Light reactions split water inside thylakoids to generate ATP and NADPH.",
+     "start": 122.195,
+     "end": 127.801
+    },
+    {
+     "text": "This water splitting liberates oxygen gas as a vital byproduct into the air.",
+     "start": 128.151,
+     "end": 133.961
+    },
+    {
+     "text": "The Calvin cycle in the stroma consumes those carriers to synthesize stable sugars from carbon dioxide.",
+     "start": 133.961,
+     "end": 140.915
+    }
+   ]
+  }
+ ]
+}

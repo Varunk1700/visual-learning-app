@@ -1,13 +1,15 @@
-// The local web app: type a topic, watch the lesson being made, then watch it.
+// The local web app: type a topic (and optionally paste notes), pick a level, watch
+// the lesson being made, then watch it, and download the MP4 and transcript.
 //   npm run web              then open http://127.0.0.1:4321
 //   npm run web -- --port 5000
 // It listens on this computer only, so nobody else on the network can start a
 // lesson and spend the free Gemini quota. The Gemini key stays in this process's
 // environment and is never sent to the browser.
 //
-// Making a lesson runs the same scripts as the command line, one at a time:
-//   generate.mjs (Gemini, at most 5 calls) -> narrate.mjs (Kokoro voice, on this computer)
-// A finished pro lesson plays live (src/live.mjs): no video render is needed.
+// Making a lesson runs the command-line scripts, one lesson at a time:
+//   make.mjs (Gemini, at most 5 calls) -> narrate.mjs (Kokoro voice, on this computer)
+//   -> ready to watch live (src/live.mjs) -> render.mjs (MP4, in the background)
+// The time of every step is saved in lessons/<id>/made.json.
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { createReadStream } from "node:fs";
@@ -15,7 +17,9 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { liveHtml } from "../src/live.mjs";
-import { moduleFor } from "../src/procheck.mjs";
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { LEVELS } from "../src/levels.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -23,7 +27,7 @@ const portArg = process.argv.indexOf("--port");
 const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4321;
 const ID = /^[a-z0-9-]{1,48}$/;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".json": "application/json", ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".svg": "image/svg+xml" };
+  ".json": "application/json", ".vtt": "text/vtt; charset=utf-8", ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".svg": "image/svg+xml" };
 
 const exists = (p) => stat(p).then(() => true, () => false);
 const readJson = async (p) => JSON.parse(await readFile(p, "utf8"));
@@ -33,11 +37,11 @@ async function mediaOf(id) {
   const dir = path.join(ROOT, "lessons", id);
   if (!(await exists(path.join(dir, "timing.json")))) return null;
   const board = await readJson(path.join(dir, "storyboard.json")).catch(() => null);
-  if (board?.style === "pro" && (await exists(path.join(ROOT, "audio", `${id}.wav`)))) return "live";
+  if (["pro", "scenes"].includes(board?.style) && (await exists(path.join(ROOT, "audio", `${id}.wav`)))) return "live";
   return (await videoFile(id)) ? "video" : null;
 }
 async function videoFile(id) {
-  for (const f of [path.join(ROOT, "out", `${id}-clean.mp4`), path.join(ROOT, "ios", "Lesson", "Resources", `${id}.mp4`)]) if (await exists(f)) return f;
+  for (const f of [path.join(ROOT, "out", `${id}.mp4`), path.join(ROOT, "out", `${id}-clean.mp4`), path.join(ROOT, "ios", "Lesson", "Resources", `${id}.mp4`)]) if (await exists(f)) return f;
   return null;
 }
 
@@ -49,7 +53,7 @@ async function listLessons() {
     const lesson = await readJson(path.join(ROOT, "lessons", id, "lesson.json"));
     const timing = await readJson(path.join(ROOT, "lessons", id, "timing.json"));
     const made = (await stat(path.join(ROOT, "lessons", id, "lesson.json"))).mtimeMs;
-    out.push({ id, title: lesson.title, objective: lesson.objective, duration: timing.duration, media, made, generated: Boolean(lesson.generated) });
+    out.push({ id, title: lesson.title, objective: lesson.objective, level: lesson.level, duration: timing.duration, media, made, generated: Boolean(lesson.generated) });
   }
   return out.sort((a, b) => b.made - a.made);
 }
@@ -63,13 +67,17 @@ async function lessonData(id) {
     id, media: await mediaOf(id), title: lesson.title, objective: lesson.objective, source: lesson.source, duration: timing.duration,
     simplifications: lesson.simplifications ?? [], keywords: lesson.keywords ?? [],
     scenes: timing.scenes.map((s) => ({ id: s.id, title: titles[s.id] ?? s.id, start: s.start, end: s.end, lines: s.lines })),
-    quiz: lesson.quiz, generated: lesson.generated ?? null,
+    quiz: lesson.quiz, generated: lesson.generated ?? null, level: lesson.level, beyondNotes: lesson.beyondNotes ?? null,
+    mp4: Boolean(await videoFile(id)), made: await readJson(path.join(ROOT, "lessons", id, "made.json")).catch(() => null),
   };
 }
 
 // ---- Making a lesson: one job at a time, so the free quota is spent on one lesson only ----
 let job = null;
-const STEPS = ["Studying the topic", "Judging the openings", "Writing the script", "Checking the facts", "Applying the fixes", "Recording the voice"];
+// What the student sees, in order. The generator prints "1. ", "2. "... as it starts each of its steps.
+const STEPS = ["Writing the explanation and planning the scenes", "Checking accuracy, level and pictures", "Fixing what the checks found",
+  "Recording the narration", "Rendering the MP4"];
+const GEN_STEP = { 1: 0, 2: 1, 3: 2, 4: 2 };
 
 async function freeId(topic) {
   // Whole words only, at most 40 characters, never ending in a hyphen.
@@ -86,6 +94,16 @@ async function freeId(topic) {
   }
 }
 
+const notesKey = (notes) => (notes ? createHash("sha256").update(notes).digest("hex").slice(0, 16) : null);
+/** A finished lesson made earlier from the same topic, level and notes, if there is one. */
+async function sameLesson(topic, level, notes) {
+  for (const id of (await readdir(path.join(ROOT, "lessons"))).filter((d) => ID.test(d))) {
+    const r = (await readJson(path.join(ROOT, "lessons", id, "generation-log.json")).catch(() => null))?.request;
+    if (r && r.topic?.toLowerCase() === topic.toLowerCase() && r.level === level && (r.notes?.sha256 ?? null) === notesKey(notes) && (await mediaOf(id))) return id;
+  }
+  return null;
+}
+
 function run(script, args, onLine) {
   return new Promise((resolve) => {
     // No shell: the topic is passed as one argument and cannot run as a command.
@@ -99,35 +117,58 @@ function run(script, args, onLine) {
       for (const line of parts) onLine(line);
       // The generator prints a step's name before the step finishes, without a line break.
       const started = buffer.match(/^(\d)\. /);
-      if (started) job.step = Number(started[1]) - 1;
+      if (started && script === "make.mjs") enter(GEN_STEP[started[1]] ?? job.step);
     };
     child.stdout.on("data", take);
     child.stderr.on("data", take);
     child.on("close", (code) => { if (buffer) onLine(buffer); job.child = null; resolve(code); });
   });
 }
+/** Moves the job to a step, recording how long each step took. */
+function enter(step) {
+  if (step === job.step && job.stages.length) return;
+  const now = Date.now();
+  if (job.stages.length) job.stages.at(-1).seconds = (now - job.stages.at(-1).at) / 1000;
+  job.step = step;
+  job.stages.push({ name: STEPS[step], at: now, seconds: null });
+}
 
-async function makeLesson(topic) {
-  const id = await freeId(topic);
-  job = { id, topic, state: "running", step: 0, steps: STEPS, log: [], started: Date.now(), finished: null, error: null, child: null };
+async function makeLesson(id, topic, level, notes) {
+  job = { id, topic, level, state: "running", step: 0, steps: STEPS, stages: [], log: [], started: Date.now(), watchable: null, finished: null, error: null, child: null };
+  enter(0);
   const note = (line) => {
     const clean = line.replace(/\u001b\[[0-9;]*m/g, "").trimEnd();
     if (!clean) return;
     job.log.push(clean);
     if (job.log.length > 400) job.log.shift();
-    const m = clean.match(/^(\d)\. /);
-    if (m) job.step = Number(m[1]) - 1;
   };
-  const generated = await run("generate.mjs", ["--topic", topic, "--id", id], note);
+  const args = ["--topic", topic, "--level", level, "--id", id];
+  if (notes) {
+    // The notes go to the generator in a file: they can be long, and are never put on a command line.
+    const file = path.join(ROOT, "out", "notes", `${id}.txt`);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, notes);
+    args.push("--notes", file);
+  }
+  const generated = await run("make.mjs", args, note);
   if (job.state === "cancelled") return;
   if (generated !== 0) return fail(whyStopped(job.log) || "the generator stopped; see Details");
-  job.step = 5;
-  note("6. Recording the voice with Kokoro...");
+  enter(3);
   const voiced = await run("narrate.mjs", ["--lesson", id], note);
   if (job.state === "cancelled") return;
-  if (voiced !== 0) return fail("the voice could not be recorded");
+  if (voiced !== 0) return fail("the narration could not be recorded");
+  job.watchable = Date.now(); // the lesson plays live from here; the MP4 follows
+  enter(4);
+  const rendered = await run("render.mjs", ["--lesson", id], note);
+  if (job.state === "cancelled") return;
+  enter(4);
+  job.stages.at(-1).seconds = (Date.now() - job.stages.at(-1).at) / 1000;
   job.state = "done";
   job.finished = Date.now();
+  if (rendered !== 0) job.error = "The MP4 could not be rendered; the lesson still plays here.";
+  const made = { total: (job.finished - job.started) / 1000, watchableAfter: (job.watchable - job.started) / 1000,
+    stages: job.stages.map(({ name, seconds }) => ({ name, seconds: Math.round(seconds * 10) / 10 })), date: new Date().toISOString() };
+  await writeFile(path.join(ROOT, "lessons", id, "made.json"), JSON.stringify(made, null, 1) + "\n").catch(() => {});
 }
 /** The generator's own reason: its "Stopped:" line and the problems listed under it, or the last error. */
 function whyStopped(log) {
@@ -140,8 +181,21 @@ function fail(message) {
   job.error = message;
   job.finished = Date.now();
 }
-const jobView = () => job && { id: job.id, topic: job.topic, state: job.state, step: job.step, steps: job.steps, log: job.log.slice(-60),
-  seconds: Math.round(((job.finished ?? Date.now()) - job.started) / 1000), error: job.error };
+const jobView = () => job && { id: job.id, topic: job.topic, level: job.level, state: job.state, step: job.step, steps: job.steps, log: job.log.slice(-60),
+  seconds: Math.round(((job.finished ?? Date.now()) - job.started) / 1000), watchable: Boolean(job.watchable),
+  stages: job.stages.map((s) => ({ name: s.name, seconds: Math.round((s.seconds ?? (Date.now() - s.at) / 1000)) })), error: job.error };
+
+/** The transcript as plain text, and as WebVTT subtitles any video player can show. */
+function transcript(lesson, timing) {
+  const titles = Object.fromEntries(lesson.scenes.map((s) => [s.id, s.title]));
+  return `${lesson.title}\n\n` + timing.scenes.map((s) => `${titles[s.id] ?? s.id}\n${s.lines.map((l) => l.text).join(" ")}`).join("\n\n") + `\n\nSource: ${lesson.source}\n`;
+}
+function vtt(timing) {
+  const ts = (x) => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`; };
+  const lines = timing.scenes.flatMap((s) => s.lines);
+  return "WEBVTT\n\n" + lines.map((l, i) => `${i + 1}\n${ts(l.start)} --> ${ts(Math.max(l.end, Math.min(lines[i + 1]?.start ?? l.end + 0.8, l.end + 0.6)))}\n${l.text}\n`).join("\n");
+}
 
 // ---- HTTP ----
 const send = (res, code, body, type = "application/json") =>
@@ -150,7 +204,7 @@ const send = (res, code, body, type = "application/json") =>
 
 async function body(req) {
   let text = "";
-  for await (const chunk of req) { text += chunk; if (text.length > 4096) throw new Error("too large"); }
+  for await (const chunk of req) { text += chunk; if (text.length > 80000) throw new Error("too large"); }
   return JSON.parse(text || "{}");
 }
 
@@ -186,11 +240,16 @@ const server = http.createServer(async (req, res) => {
       const origin = req.headers.origin;
       if (origin && origin !== `http://${req.headers.host}`) return send(res, 403, { error: "not allowed" });
       if (job?.state === "running") return send(res, 409, { error: "A lesson is already being made. Wait for it, or cancel it." });
-      const topic = String((await body(req)).topic ?? "").replace(/\s+/g, " ").trim();
+      const b = await body(req);
+      const topic = String(b.topic ?? "").replace(/\s+/g, " ").trim(), level = String(b.level ?? "university");
+      const notes = String(b.notes ?? "").replace(/\r/g, "").trim();
       if (topic.length < 3 || topic.length > 200) return send(res, 400, { error: "Write a topic of 3 to 200 characters." });
-      if (!moduleFor(topic)) return send(res, 400, { error: "That topic can't be animated yet. So far the app can teach CPU scheduling: First-Come First-Served, Round-Robin, time quantum, context switches." });
+      if (!Object.hasOwn(LEVELS, level)) return send(res, 400, { error: "Choose a level." });
+      if (notes.length > 30000) return send(res, 400, { error: "Notes can be up to 30,000 characters; paste the part this lesson is about." });
+      if (!b.again) { const id = await sameLesson(topic, level, notes); if (id) return send(res, 200, { existing: id }); }
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a script can't be written." });
-      makeLesson(topic).catch((e) => fail(String(e.message ?? e)));
+      // The job exists before this request is answered, so the reply already describes it.
+      makeLesson(await freeId(topic), topic, level, notes).catch((e) => fail(String(e.message ?? e)));
       return send(res, 202, jobView());
     }
     if (url.pathname === "/api/cancel" && req.method === "POST") {
@@ -210,7 +269,18 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, html, TYPES[".html"]);
       }
       if (parts[2] === "voice.wav") return serveFile(res, path.join(ROOT, "audio", `${id}.wav`), req);
-      if (parts[2] === "video.mp4") { const f = await videoFile(id); return f ? serveFile(res, f, req) : send(res, 404, { error: "no video" }); }
+      if (parts[2] === "video.mp4") {
+        const f = await videoFile(id);
+        if (!f) return send(res, 404, { error: "no video" });
+        if (url.searchParams.has("download")) res.setHeader("content-disposition", `attachment; filename="${id}.mp4"`);
+        return serveFile(res, f, req);
+      }
+      if (parts[2] === "transcript.txt" || parts[2] === "captions.vtt") {
+        const lesson = await readJson(path.join(dir, "lesson.json")).catch(() => null), timing = await readJson(path.join(dir, "timing.json")).catch(() => null);
+        if (!lesson || !timing) return send(res, 404, { error: "not found" });
+        res.setHeader("content-disposition", `${url.searchParams.has("download") ? "attachment" : "inline"}; filename="${id}.${parts[2].split(".")[1]}"`);
+        return parts[2] === "captions.vtt" ? send(res, 200, vtt(timing), "text/vtt; charset=utf-8") : send(res, 200, transcript(lesson, timing), "text/plain; charset=utf-8");
+      }
       return send(res, 404, { error: "not found" });
     }
 

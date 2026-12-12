@@ -1,0 +1,562 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "Why does first gear pull so hard, but go so slowly?",
+    "sub": "The answer is counted in teeth."
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "gearsx",
+   "kind": "gears",
+   "data": {
+    "gears": [
+     {
+      "id": "small",
+      "label": "Engine side",
+      "teeth": 15
+     },
+     {
+      "id": "big",
+      "label": "Wheel side",
+      "teeth": 45
+     }
+    ],
+    "inputRpm": 3000
+   },
+   "cues": [
+    {
+     "show": [
+      "small",
+      "big"
+     ],
+     "focus": "small"
+    },
+    {
+     "show": [],
+     "focus": "big"
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "newton",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "f",
+      "text": "F",
+      "meaning": "net force (newtons)"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "m",
+      "text": "m",
+      "meaning": "mass (kilograms)"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "a",
+      "text": "a",
+      "meaning": "acceleration (m/s²)"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "m",
+       "value": 2,
+       "unit": "kg"
+      },
+      {
+       "symbol": "a",
+       "value": 3,
+       "unit": "m/s²"
+      }
+     ],
+     "expression": "m * a",
+     "result": {
+      "symbol": "F",
+      "unit": "N"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "f",
+      "m",
+      "a"
+     ],
+     "focus": "f"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "push",
+   "kind": "forces",
+   "data": {
+    "object": {
+     "label": "Cart",
+     "mass": 2
+    },
+    "forces": [
+     {
+      "id": "push",
+      "label": "Engine push",
+      "direction": "right",
+      "size": 8
+     },
+     {
+      "id": "fric",
+      "label": "Friction",
+      "direction": "left",
+      "size": 3
+     },
+     {
+      "id": "wt",
+      "label": "Weight",
+      "direction": "down",
+      "size": 6
+     },
+     {
+      "id": "nf",
+      "label": "Ground",
+      "direction": "up",
+      "size": 6
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "push",
+      "wt",
+      "nf"
+     ],
+     "focus": "push"
+    },
+    {
+     "show": [
+      "fric"
+     ],
+     "focus": "fric"
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "leaf",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "chl",
+     "label": "Chloroplast"
+    },
+    "nodes": [
+     {
+      "id": "light",
+      "label": "Sunlight",
+      "note": "energy source"
+     },
+     {
+      "id": "water",
+      "label": "Water",
+      "note": "from the roots"
+     },
+     {
+      "id": "co2",
+      "label": "Carbon dioxide",
+      "note": "through the stomata"
+     },
+     {
+      "id": "sugar",
+      "label": "Glucose"
+     }
+    ],
+    "links": [
+     {
+      "from": "light",
+      "to": "chl",
+      "label": "absorbed"
+     },
+     {
+      "from": "water",
+      "to": "chl"
+     },
+     {
+      "from": "co2",
+      "to": "chl"
+     },
+     {
+      "from": "chl",
+      "to": "sugar",
+      "label": "makes"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "light",
+      "chl"
+     ],
+     "focus": "light"
+    },
+    {
+     "show": [
+      "water"
+     ],
+     "focus": "water"
+    },
+    {
+     "show": [
+      "co2",
+      "sugar"
+     ],
+     "focus": "co2"
+    }
+   ]
+  },
+  {
+   "id": "calvin",
+   "kind": "cycle",
+   "data": {
+    "center": "Calvin cycle",
+    "steps": [
+     {
+      "id": "fix",
+      "label": "Carbon fixation",
+      "note": "CO₂ joins RuBP"
+     },
+     {
+      "id": "red",
+      "label": "Reduction",
+      "note": "ATP and NADPH used"
+     },
+     {
+      "id": "regen",
+      "label": "Regeneration",
+      "note": "RuBP rebuilt"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "fix"
+     ],
+     "focus": "fix"
+    },
+    {
+     "show": [
+      "red"
+     ],
+     "focus": "red"
+    },
+    {
+     "show": [
+      "regen"
+     ],
+     "focus": "regen"
+    }
+   ]
+  },
+  {
+   "id": "steps",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "abs",
+      "label": "Light absorbed",
+      "note": "by chlorophyll"
+     },
+     {
+      "id": "split",
+      "label": "Water split",
+      "note": "oxygen released"
+     },
+     {
+      "id": "store",
+      "label": "Energy stored",
+      "note": "as ATP and NADPH"
+     },
+     {
+      "id": "build",
+      "label": "Sugar built",
+      "note": "in the Calvin cycle"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "abs"
+     ],
+     "focus": "abs"
+    },
+    {
+     "show": [
+      "split"
+     ],
+     "focus": "split"
+    },
+    {
+     "show": [
+      "store"
+     ],
+     "focus": "store"
+    },
+    {
+     "show": [
+      "build"
+     ],
+     "focus": "build"
+    }
+   ]
+  },
+  {
+   "id": "vs",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "First-Come First-Served",
+     "items": [
+      {
+       "id": "l1",
+       "text": "Runs each job to the end"
+      },
+      {
+       "id": "l2",
+       "text": "Short jobs wait behind long ones"
+      }
+     ]
+    },
+    "right": {
+     "title": "Round-Robin",
+     "items": [
+      {
+       "id": "r1",
+       "text": "Gives every job a short turn"
+      },
+      {
+       "id": "r2",
+       "text": "Switching costs a little time"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "l1",
+      "l2"
+     ],
+     "focus": "l1"
+    },
+    {
+     "show": [
+      "r1",
+      "r2"
+     ],
+     "focus": "r1"
+    }
+   ]
+  },
+  {
+   "id": "gantt",
+   "kind": "timeline",
+   "data": {
+    "unit": "ms",
+    "rows": [
+     {
+      "id": "cpu",
+      "label": "CPU"
+     }
+    ],
+    "segments": [
+     {
+      "id": "a",
+      "row": "cpu",
+      "label": "P1",
+      "start": 0,
+      "end": 3
+     },
+     {
+      "id": "b",
+      "row": "cpu",
+      "label": "P2",
+      "start": 3,
+      "end": 5
+     },
+     {
+      "id": "c",
+      "row": "cpu",
+      "label": "P1",
+      "start": 5,
+      "end": 9
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "a"
+     ],
+     "focus": "a"
+    },
+    {
+     "show": [
+      "b"
+     ],
+     "focus": "b"
+    },
+    {
+     "show": [
+      "c"
+     ],
+     "focus": "c"
+    }
+   ]
+  },
+  {
+   "id": "bars",
+   "kind": "chart",
+   "data": {
+    "type": "bar",
+    "title": "Average waiting time",
+    "unit": "ms",
+    "points": [
+     {
+      "id": "fc",
+      "label": "First come",
+      "value": 6
+     },
+     {
+      "id": "rrb",
+      "label": "Round robin",
+      "value": 3
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "fc"
+     ],
+     "focus": "fc"
+    },
+    {
+     "show": [
+      "rrb"
+     ],
+     "focus": "rrb"
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "kind": "network",
+   "data": {
+    "layers": [
+     {
+      "id": "in",
+      "label": "Inputs",
+      "size": 3
+     },
+     {
+      "id": "hid",
+      "label": "Hidden neurons",
+      "size": 4
+     },
+     {
+      "id": "out",
+      "label": "Output answer",
+      "size": 2
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "in"
+     ],
+     "focus": "in"
+    },
+    {
+     "show": [
+      "hid"
+     ],
+     "focus": "hid"
+    },
+    {
+     "show": [
+      "out"
+     ],
+     "focus": "out"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "p1",
+      "text": "Small gear to big gear trades speed for force"
+     },
+     {
+      "id": "p2",
+      "text": "Force equals mass times acceleration"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "p1"
+     ],
+     "focus": "p1"
+    },
+    {
+     "show": [
+      "p2"
+     ],
+     "focus": "p2"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "request": {
+  "topic": "Photosynthesis",
+  "level": "class11",
+  "notes": null
+ },
+ "id": "photosynthesis",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-12T09:51:56.442Z",
+ "calls": 3,
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "seconds": 30.053,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 6988
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "seconds": 22.267,
+   "cached": false,
+   "version": "gemini-4-hydrogen",
+   "tokens": 8829
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "seconds": 225.741,
+   "cached": false,
+   "version": "gemini-3.8-flash",
+   "tokens": 38297
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "structure",
+    "where": "Storyboard scene 'light_reaction' (steps and cues)",
+    "problem": "The flow diagram orders the steps as Photon Absorption -> Photolysis -> Electron Chain -> Oxygen Release, and cue 1 shows Electron Chain before Photolysis. Placing Oxygen Release after Electron Chain falsely implies that oxygen is released at the end of the electron transport chain rather than directly during water splitting.",
+    "fix": "Reorder the diagram so Photolysis feeds replacement electrons into excited chlorophyll (Photon Absorption) and the Electron Chain, while Oxygen Release branches directly from Photolysis as an immediate byproduct."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "Lesson scene 'calvin_cycle' vs Storyboard scene 'calvin_cycle'",
+    "problem": "The storyboard's third step and cue focus on 'Regeneration: Re-forms RuBP acceptor', but the narration only describes carbon fixation and reduction and never mentions regeneration or RuBP.",
+    "fix": "Add a sentence to the 'calvin_cycle' narration explaining that part of the reduced sugar uses ATP to regenerate RuBP (ribulose-1,5-bisphosphate) so the cycle can repeat, and introduce RuBP when describing carbon fixation."
+   },
+   {
+    "severity": "error",
+    "area": "terms",
+    "where": "Storyboard scenes 'energy_transfer' and 'calvin_cycle'",
+    "problem": "The storyboard introduces 'lumen', 'NADP+', and 'RuBP' without defining or mentioning them in the narration or keywords. In addition, 'Electrons reach NADP+' omits the proton (H+) required to form NADPH.",
+    "fix": "Define thylakoid lumen, NADP+, and RuBP in the narration and keywords, and update the storyboard item to state that electrons and H+ reduce NADP+ to NADPH."
+   },
+   {
+    "severity": "warning",
+    "area": "omission",
+    "where": "Lesson overall ('simplifications', 'basics', 'light_reaction', 'calvin_cycle')",
+    "problem": "For Class 11 (NCERT Chapter 13), the lesson omits several expected concepts: the term 'grana' for stacked thylakoids, Photosystem II and Photosystem I (even though the simplifications state they are treated as functional stages within the electron chain), the overall balanced equation (6CO2 + 12H2O -> C6H12O6 + 6H2O + 6O2), and a quantitative accounting of ATP and NADPH per CO2 fixed or glucose formed.",
+    "fix": "Name grana in 'basics', identify PS II (water splitting) and PS I (NADPH formation) in 'light_reaction' and 'energy_transfer', include the overall balanced equation in 'recap', and add the stoichiometry (3 ATP and 2 NADPH per CO2 fixed, or 18 ATP and 12 NADPH per glucose) as a worked summary."
+   }
+  ],
+  "levelFit": 6,
+  "summary": "The core narrative is clear, but the storyboard has a misleading sequence in the light reactions, an un-narrated regeneration step with undefined terms (RuBP, lumen, NADP+), and omits key Class 11 details such as PS I/PS II, grana, the overall equation, and Calvin cycle stoichiometry."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: storyboard hook (title): cues[0].show: \"text\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[0].focus: \"text\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[1].show: \"sub\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[1].focus: \"sub\" is not an id in this scene",
+    "rule: storyboard hook (title): cues[2].focus: \"text\" is not an id in this scene",
+    "rule: storyboard calvin_cycle (cycle): cues[2].focus: \"regeneration\" is highlighted, but sentence 3 (\"ATP and NADPH then supply energy to reduce these fixed carbons into stable sugars.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard recap (list): cues[1].focus: \"item2\" is highlighted, but sentence 2 (\"Light reactions split water to generate ATP and NADPH inside thylakoids.\") doesn't talk about it; focus what the sentence explains",
+    "structure (Storyboard scene 'light_reaction' (steps and cues)): The flow diagram orders the steps as Photon Absorption -> Photolysis -> Electron Chain -> Oxygen Release, and cue 1 shows Electron Chain before Photolysis. Placing Oxygen Release after Electron Chain falsely implies that oxygen is released at the end of the electron transport chain rather than directly during water splitting. Fix: Reorder the diagram so Photolysis feeds replacement electrons into excited chlorophyll (Photon Absorption) and the Electron Chain, while Oxygen Release branches directly from Photolysis as an immediate byproduct.",
+    "picture (Lesson scene 'calvin_cycle' vs Storyboard scene 'calvin_cycle'): The storyboard's third step and cue focus on 'Regeneration: Re-forms RuBP acceptor', but the narration only describes carbon fixation and reduction and never mentions regeneration or RuBP. Fix: Add a sentence to the 'calvin_cycle' narration explaining that part of the reduced sugar uses ATP to regenerate RuBP (ribulose-1,5-bisphosphate) so the cycle can repeat, and introduce RuBP when describing carbon fixation.",
+    "terms (Storyboard scenes 'energy_transfer' and 'calvin_cycle'): The storyboard introduces 'lumen', 'NADP+', and 'RuBP' without defining or mentioning them in the narration or keywords. In addition, 'Electrons reach NADP+' omits the proton (H+) required to form NADPH. Fix: Define thylakoid lumen, NADP+, and RuBP in the narration and keywords, and update the storyboard item to state that electrons and H+ reduce NADP+ to NADPH."
+   ]
+  }
+ ],
+ "finished": "2026-12-12T09:56:34.582Z",
+ "tokens": 54114,
+ "cost": "0 (Gemini free tier, no billing)"
+}

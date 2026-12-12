@@ -1,0 +1,175 @@
+{
+ "voice": "af_heart",
+ "duration": 140.646,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 15.03,
+   "lines": [
+    {
+     "text": "A motorcycle engine spins at nine thousand revolutions per minute.",
+     "start": 0.7,
+     "end": 5.43
+    },
+    {
+     "text": "Connecting it straight to the wheel would fling you into orbit.",
+     "start": 5.43,
+     "end": 8.434
+    },
+    {
+     "text": "How does one spinning crankshaft conquer a steep hill and cruise calmly on the open road?",
+     "start": 8.784,
+     "end": 13.83
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 15.03,
+   "end": 34.598,
+   "lines": [
+    {
+     "text": "An engine produces usable power only within a narrow band of rotational speed.",
+     "start": 15.03,
+     "end": 20.73
+    },
+    {
+     "text": "Gears solve this mismatch by meshing cut teeth along their perimeters.",
+     "start": 20.73,
+     "end": 25.015
+    },
+    {
+     "text": "When a small driving gear rotates a larger driven gear, the output turns slower, but pushes with much greater rotational effort.",
+     "start": 25.365,
+     "end": 33.398
+    }
+   ]
+  },
+  {
+   "id": "ratio",
+   "start": 34.598,
+   "end": 57.846,
+   "lines": [
+    {
+     "text": "The gear ratio equals driven teeth divided by driving teeth.",
+     "start": 34.598,
+     "end": 39.368
+    },
+    {
+     "text": "Rotational power equals torque multiplied by angular velocity.",
+     "start": 39.368,
+     "end": 43.767
+    },
+    {
+     "text": "Conservation of energy means input power equals output power.",
+     "start": 44.117,
+     "end": 48.707
+    },
+    {
+     "text": "Thus, the ratio equals input angular velocity over output angular velocity, and output torque over input torque.",
+     "start": 48.707,
+     "end": 56.646
+    }
+   ]
+  },
+  {
+   "id": "transmission",
+   "start": 57.846,
+   "end": 76.335,
+   "lines": [
+    {
+     "text": "Motorcycles house a constant-mesh gearbox with two parallel shafts.",
+     "start": 57.846,
+     "end": 62.356
+    },
+    {
+     "text": "All gear pairs stay permanently interlocked, spinning freely on bearings until splined dog rings slide across.",
+     "start": 62.356,
+     "end": 69.322
+    },
+    {
+     "text": "When you click the foot lever, dogs lock one specific gear pair firmly onto the output shaft.",
+     "start": 69.672,
+     "end": 75.135
+    }
+   ]
+  },
+  {
+   "id": "stages",
+   "start": 76.335,
+   "end": 95.821,
+   "lines": [
+    {
+     "text": "Power journeys through three distinct steps before reaching tarmac.",
+     "start": 76.335,
+     "end": 80.805
+    },
+    {
+     "text": "First, the primary drive carries rotation from the engine crankshaft to the wet clutch.",
+     "start": 80.805,
+     "end": 86.216
+    },
+    {
+     "text": "Next, the sequential transmission trades speed for torque.",
+     "start": 86.566,
+     "end": 90.476
+    },
+    {
+     "text": "Finally, the secondary chain drives the larger rear wheel sprocket.",
+     "start": 90.476,
+     "end": 94.621
+    }
+   ]
+  },
+  {
+   "id": "calc",
+   "start": 95.821,
+   "end": 120.962,
+   "lines": [
+    {
+     "text": "Because meshing teeth share equal tangential speed, angular velocity drops while torque multiplies.",
+     "start": 95.821,
+     "end": 102.931
+    },
+    {
+     "text": "Consider an engine input torque of thirty newton meters and a gear ratio of three.",
+     "start": 102.931,
+     "end": 107.794
+    },
+    {
+     "text": "Multiplying input torque by three yields ninety newton meters of turning torque at the countershaft.",
+     "start": 108.144,
+     "end": 114.674
+    },
+    {
+     "text": "The output turns three times slower, delivering three times the hill climbing thrust.",
+     "start": 114.674,
+     "end": 119.762
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 120.962,
+   "end": 140.646,
+   "lines": [
+    {
+     "text": "Gears cannot create free energy; they only convert between rotational speed and twisting force.",
+     "start": 120.962,
+     "end": 127.972
+    },
+    {
+     "text": "Shifting gears keeps the engine within its optimal power band as vehicle speed changes.",
+     "start": 127.972,
+     "end": 133.096
+    },
+    {
+     "text": "You trade wheel revolutions for torque whenever you drop into first gear to climb.",
+     "start": 133.446,
+     "end": 138.146
+    }
+   ]
+  }
+ ]
+}
