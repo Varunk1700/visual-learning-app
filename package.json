@@ -7,14 +7,13 @@
     "test": "node --test tests/*.test.mjs",
     "narrate": "node scripts/narrate.mjs",
     "stills": "bash scripts/sheet.sh",
-    "render": "node scripts/render.mjs && node scripts/render.mjs --clean",
+    "render": "node scripts/render.mjs",
     "app": "node scripts/app-assets.mjs --lessons tlb-miss,cpu-scheduling --live cpu-scheduling",
     "generate": "node scripts/generate.mjs"
   },
   "dependencies": {
     "ffmpeg-static": "^5.3.0",
     "kokoro-js": "^1.2.1",
-    "playwright-core": "^1.66.0",
-    "three": "^0.187.0"
+    "playwright-core": "^1.66.0"
   }
 }

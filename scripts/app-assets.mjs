@@ -56,12 +56,18 @@ async function main() {
   const lessons = [];
   for (const id of ids) {
     const [lesson, timing] = [await read(id, "lesson.json"), await read(id, "timing.json")];
-    const source = live.has(id) ? path.join(ROOT, "audio", `${id}.wav`) : path.join(ROOT, "out", `${id}-clean.mp4`);
-    await stat(source).catch(() => {
+    let source = live.has(id) ? path.join(ROOT, "audio", `${id}.wav`) : path.join(ROOT, "out", `${id}-clean.mp4`);
+    // A video lesson that can no longer be rendered (tlb-miss, made with the removed 3D look) keeps the copy already in the app.
+    let shipped = null;
+    if (!live.has(id) && !(await stat(source).catch(() => null))) {
+      shipped = await readFile(path.join(OUT, `${id}.mp4`)).catch(() => null);
+      if (shipped) source = null;
+    }
+    if (source) await stat(source).catch(() => {
       throw new Error(live.has(id) ? `Narrate ${id} first: node scripts/narrate.mjs --lesson ${id}` : `Render ${id} first: node scripts/render.mjs --lesson ${id} --clean`);
     });
     const html = live.has(id) ? await liveHtml({ lesson, timing, board: await read(id, "storyboard.json"), audio: `${id}.m4a` }) : null;
-    lessons.push({ id, source, html, app: appLesson(id, lesson, timing) });
+    lessons.push({ id, source, shipped, html, app: appLesson(id, lesson, timing) });
   }
 
   // Start clean, so a lesson dropped from the list is not left in the app.
@@ -69,13 +75,18 @@ async function main() {
   for (const f of await readdir(OUT)) if (/\.(json|mp4|html|m4a)$/.test(f)) await rm(path.join(OUT, f));
 
   const run = promisify(execFile);
-  for (const { id, source, html, app } of lessons) {
+  for (const { id, source, shipped, html, app } of lessons) {
     await writeFile(path.join(OUT, `${id}.json`), JSON.stringify(app, null, 1) + "\n");
     if (html) {
       await writeFile(path.join(OUT, `${id}.html`), html);
       await run(ffmpeg, ["-y", "-loglevel", "error", "-i", source, "-c:a", "aac", "-b:a", "96k", path.join(OUT, `${id}.m4a`)]);
       const mb = ((await stat(path.join(OUT, `${id}.m4a`))).size + html.length) / 1e6;
       console.log(`  ${id}: ${app.title} (${Math.round(app.duration)} s, live, ${mb.toFixed(1)} MB)`);
+      continue;
+    }
+    if (shipped) {
+      await writeFile(path.join(OUT, `${id}.mp4`), shipped);
+      console.log(`  ${id}: ${app.title} (${Math.round(app.duration)} s, kept the video already in the app)`);
       continue;
     }
     const video = source;
