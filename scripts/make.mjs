@@ -37,7 +37,8 @@ const notesFile = arg("notes");
 const notes = notesFile ? (await readFile(notesFile, "utf8")).replace(/\r/g, "").trim().slice(0, 30000) : "";
 const id = arg("id") ?? topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 if (!/^[a-z0-9-]{1,48}$/.test(id)) throw new Error("Bad lesson id");
-const MAX_CALLS = 5;
+// At most 5 calls; fewer when the web app already spent one reading a PDF of the notes (--max-calls 4).
+const MAX_CALLS = Math.min(5, Math.max(2, Number(arg("max-calls")) || 5));
 
 const craft = await readFile(path.join(ROOT, "docs/craft.md"), "utf8");
 const log = {
@@ -74,7 +75,7 @@ picture shows, up to 300 chars}], "quiz": {"question","options": [{"text" up to 
 "beyondNotes": up to 6 short sentences, each something the lesson says that is NOT in the student's notes (empty if nothing)` : ""}}.
 Rules for the script:
 - 6 to 8 scenes. The first has id "hook" (1-3 sentences, at most 40 words: a specific, surprising situation, question or contradiction about THIS topic,
-  never a greeting or "Today"; avoid: ${CLICHES.slice(0, 12).join(", ")}). The second has id "basics": start from the base of the topic for this level.
+  never a greeting or "Today"; avoid: ${CLICHES.slice(0, 12).join(", ")}). The second has id "basics": start from the bare basics, as if the student has never met this topic: say what the thing is and what it is for in everyday words, before any term or formula.
   The last has id "recap": the takeaway, not a list of definitions. Other ids: short, lowercase, letters, digits or _.
 - 260 to 340 spoken words in all (2 to 2.5 minutes). 2 to 5 sentences per scene; mostly 8 to 15 words, never more than 21. Every sentence ends with . ? or !
 - The narration is read by a voice: no digits, symbols or markup in it. Write numbers and units as words ("forty-five teeth", "six newtons").

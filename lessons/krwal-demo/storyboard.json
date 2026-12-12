@@ -1,0 +1,351 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "circuit",
+   "kind": "circuit",
+   "data": {
+    "voltage": 12,
+    "arrangement": "series",
+    "switch": true,
+    "meters": [
+     "ammeter",
+     "voltmeter"
+    ],
+    "loads": [
+     {
+      "id": "bulb_a",
+      "kind": "bulb",
+      "label": "Bulb A",
+      "ohms": 6
+     },
+     {
+      "id": "bulb_b",
+      "kind": "bulb",
+      "label": "Bulb B",
+      "ohms": 18
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "battery"
+     ],
+     "focus": "battery"
+    },
+    {
+     "show": [
+      "bulb_a",
+      "bulb_b"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "switch"
+     ],
+     "focus": "switch"
+    },
+    {
+     "show": [
+      "ammeter"
+     ],
+     "focus": "ammeter"
+    },
+    {
+     "show": [
+      "voltmeter"
+     ],
+     "focus": "voltmeter"
+    }
+   ]
+  },
+  {
+   "id": "parallel",
+   "kind": "circuit",
+   "data": {
+    "voltage": 6,
+    "arrangement": "parallel",
+    "meters": [
+     "ammeter"
+    ],
+    "loads": [
+     {
+      "id": "r1",
+      "kind": "resistor",
+      "label": "R1",
+      "ohms": 3
+     },
+     {
+      "id": "r2",
+      "kind": "resistor",
+      "label": "R2",
+      "ohms": 6
+     },
+     {
+      "id": "lamp",
+      "kind": "bulb",
+      "label": "Lamp",
+      "ohms": 12
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "battery",
+      "r1",
+      "r2",
+      "lamp"
+     ],
+     "focus": "battery"
+    },
+    {
+     "show": [],
+     "focus": "r1"
+    },
+    {
+     "show": [
+      "ammeter"
+     ],
+     "focus": "ammeter"
+    }
+   ]
+  },
+  {
+   "id": "motor",
+   "kind": "motor",
+   "data": {
+    "mode": "motor",
+    "parts": [
+     {
+      "id": "magnet_n"
+     },
+     {
+      "id": "magnet_s"
+     },
+     {
+      "id": "coil",
+      "note": "carries the current"
+     },
+     {
+      "id": "force"
+     },
+     {
+      "id": "commutator"
+     },
+     {
+      "id": "brushes"
+     },
+     {
+      "id": "battery"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "magnet_n",
+      "magnet_s"
+     ],
+     "focus": "magnet_n"
+    },
+    {
+     "show": [
+      "battery",
+      "brushes",
+      "coil"
+     ],
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "force"
+     ],
+     "focus": "force"
+    },
+    {
+     "show": [
+      "commutator"
+     ],
+     "focus": "commutator"
+    }
+   ]
+  },
+  {
+   "id": "generator",
+   "kind": "motor",
+   "data": {
+    "mode": "generator",
+    "parts": [
+     {
+      "id": "coil"
+     },
+     {
+      "id": "slip_rings"
+     },
+     {
+      "id": "meter",
+      "label": "Galvanometer"
+     },
+     {
+      "id": "field"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "field",
+      "coil"
+     ],
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "slip_rings"
+     ],
+     "focus": "slip_rings"
+    },
+    {
+     "show": [
+      "meter"
+     ],
+     "focus": "meter"
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "kind": "heart",
+   "data": {
+    "bpm": 72,
+    "parts": [
+     {
+      "id": "right_atrium"
+     },
+     {
+      "id": "left_ventricle",
+      "note": "thickest wall"
+     },
+     {
+      "id": "tricuspid_valve"
+     },
+     {
+      "id": "aortic_valve"
+     },
+     {
+      "id": "aorta"
+     },
+     {
+      "id": "vena_cava"
+     }
+    ],
+    "phases": [
+     {
+      "id": "atrial_systole"
+     },
+     {
+      "id": "ventricular_systole"
+     },
+     {
+      "id": "diastole"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "vena_cava",
+      "right_atrium"
+     ],
+     "focus": "right_atrium"
+    },
+    {
+     "show": [
+      "atrial_systole",
+      "tricuspid_valve"
+     ],
+     "focus": "atrial_systole"
+    },
+    {
+     "show": [
+      "ventricular_systole",
+      "left_ventricle"
+     ],
+     "focus": "ventricular_systole"
+    },
+    {
+     "show": [
+      "aortic_valve",
+      "aorta"
+     ],
+     "focus": "aortic_valve"
+    },
+    {
+     "show": [
+      "diastole"
+     ],
+     "focus": "diastole"
+    }
+   ]
+  },
+  {
+   "id": "orbits",
+   "kind": "orbit",
+   "data": {
+    "unit": "AU",
+    "center": {
+     "id": "sun",
+     "label": "Sun",
+     "kind": "star"
+    },
+    "equalAreas": true,
+    "bodies": [
+     {
+      "id": "comet",
+      "label": "Comet",
+      "a": 2.2,
+      "e": 0.6,
+      "size": 0.5
+     },
+     {
+      "id": "earth",
+      "label": "Earth",
+      "a": 1,
+      "e": 0.017,
+      "size": 1
+     },
+     {
+      "id": "mars",
+      "label": "Mars",
+      "a": 1.52,
+      "e": 0.093,
+      "size": 0.6
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "sun",
+      "earth",
+      "mars"
+     ],
+     "focus": "earth"
+    },
+    {
+     "show": [
+      "comet"
+     ],
+     "focus": "comet"
+    },
+    {
+     "show": [],
+     "focus": "mars"
+    }
+   ]
+  }
+ ]
+}

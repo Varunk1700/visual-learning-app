@@ -20,6 +20,8 @@ import { liveHtml } from "../src/live.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { LEVELS } from "../src/levels.mjs";
+import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/accounts.mjs";
+import { askJson, JUDGE } from "../src/gemini.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -28,6 +30,17 @@ const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4321;
 const ID = /^[a-z0-9-]{1,48}$/;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".vtt": "text/vtt; charset=utf-8", ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".svg": "image/svg+xml" };
+
+// Lessons anyone may watch without an account: the demo on the welcome page.
+const PUBLIC = new Set(["krwal-demo"]);
+// KRWAL_DATA points the accounts at another folder (the tests use a temporary one).
+const accounts = await openAccounts(process.env.KRWAL_DATA || path.join(ROOT, "data"));
+const COOKIE = "krwal";
+const me = (req) => accounts.who(cookie(req.headers.cookie, COOKIE));
+const canWatch = (user, id) => PUBLIC.has(id) || (user && accounts.owner(id) === user.id);
+// Only this page may change anything: a request from another site carries its own Origin.
+const sameOrigin = (req) => !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
+const sessionCookie = (token, days = SESSION_DAYS) => `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${days * 86400}`;
 
 const exists = (p) => stat(p).then(() => true, () => false);
 const readJson = async (p) => JSON.parse(await readFile(p, "utf8"));
@@ -45,9 +58,10 @@ async function videoFile(id) {
   return null;
 }
 
-async function listLessons() {
+async function listLessons(ids) {
   const out = [];
-  for (const id of (await readdir(path.join(ROOT, "lessons"))).filter((d) => ID.test(d)).sort()) {
+  for (const id of ids.filter((d) => ID.test(d)).sort()) {
+    if (!(await exists(path.join(ROOT, "lessons", id, "lesson.json")))) continue;
     const media = await mediaOf(id);
     if (!media) continue;
     const lesson = await readJson(path.join(ROOT, "lessons", id, "lesson.json"));
@@ -98,8 +112,8 @@ async function freeId(topic) {
 
 const notesKey = (notes) => (notes ? createHash("sha256").update(notes).digest("hex").slice(0, 16) : null);
 /** A finished lesson made earlier from the same topic, level and notes, if there is one. */
-async function sameLesson(topic, level, notes) {
-  for (const id of (await readdir(path.join(ROOT, "lessons"))).filter((d) => ID.test(d))) {
+async function sameLesson(topic, level, notes, ids) {
+  for (const id of ids.filter((d) => ID.test(d))) {
     const r = (await readJson(path.join(ROOT, "lessons", id, "generation-log.json")).catch(() => null))?.request;
     if (r && r.topic?.toLowerCase() === topic.toLowerCase() && r.level === level && (r.notes?.sha256 ?? null) === notesKey(notes) && (await mediaOf(id))) return id;
   }
@@ -135,8 +149,8 @@ function enter(step) {
   job.stages.push({ name: STEPS[step], at: now, seconds: null });
 }
 
-async function makeLesson(id, topic, level, notes) {
-  job = { id, topic, level, state: "running", step: 0, steps: STEPS, stages: [], log: [], started: Date.now(), watchable: null, finished: null, error: null, child: null };
+async function makeLesson(id, topic, level, notes, owner, maxCalls = 5) {
+  job = { id, topic, level, owner, state: "running", step: 0, steps: STEPS, stages: [], log: [], started: Date.now(), watchable: null, finished: null, error: null, child: null };
   enter(0);
   const note = (line) => {
     const clean = line.replace(/\u001b\[[0-9;]*m/g, "").trimEnd();
@@ -144,7 +158,7 @@ async function makeLesson(id, topic, level, notes) {
     job.log.push(clean);
     if (job.log.length > 400) job.log.shift();
   };
-  const args = ["--topic", topic, "--level", level, "--id", id];
+  const args = ["--topic", topic, "--level", level, "--id", id, "--max-calls", String(maxCalls)];
   if (notes) {
     // The notes go to the generator in a file: they can be long, and are never put on a command line.
     const file = path.join(ROOT, "out", "notes", `${id}.txt`);
@@ -204,6 +218,25 @@ const send = (res, code, body, type = "application/json") =>
   res.writeHead(code, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff" })
     .end(type === "application/json" ? JSON.stringify(body) : body);
 
+/** The raw bytes of a request, up to `max`. */
+async function bytes(req, max) {
+  const chunks = []; let n = 0;
+  for await (const c of req) { n += c.length; if (n > max) throw new Error("too large"); chunks.push(c); }
+  return Buffer.concat(chunks);
+}
+
+// A PDF of the student's notes becomes text with one Gemini call, shown to the student before the lesson is made.
+const PDF_SYSTEM = `You copy study material out of a PDF for a student's lesson. Return {"title": the topic in 3 to 8 words, "text": the material}.
+Copy the text faithfully in reading order: headings, definitions, explanations, formulas (as plain text or Unicode, e.g. v = u + at, x², ∫), worked examples and
+table contents. Describe a diagram in one sentence only when it carries information. Leave out page numbers, headers, footers and decoration. Do not add
+facts, explanations or comments of your own. Write at most 28000 characters; if the PDF is longer, keep the start and the main topic.`;
+async function pdfToText(pdf) {
+  const r = await askJson({ system: PDF_SYSTEM, prompt: "Copy out the study material in this PDF.", temperature: 0.1, thinking: "low", fallback: JUDGE,
+    file: { mimeType: "application/pdf", data: pdf },
+    schema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title", "text"] } });
+  return { title: String(r.data.title ?? "").slice(0, 120), text: String(r.data.text ?? "").slice(0, 30000), seconds: r.seconds };
+}
+
 async function body(req) {
   let text = "";
   for await (const chunk of req) { text += chunk; if (text.length > 80000) throw new Error("too large"); }
@@ -231,32 +264,69 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
 
-    if (url.pathname === "/api/lessons" && req.method === "GET") return send(res, 200, await listLessons());
+    const user = me(req);
+    if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "not allowed" });
+
+    // ---- Accounts ----
+    if (url.pathname === "/api/me" && req.method === "GET") return send(res, 200, { user });
+    if ((url.pathname === "/api/signup" || url.pathname === "/api/signin") && req.method === "POST") {
+      const b = await body(req);
+      try {
+        const r = url.pathname === "/api/signup" ? await accounts.signUp(b.email, b.password) : await accounts.signIn(b.email, b.password, req.socket.remoteAddress);
+        res.setHeader("set-cookie", sessionCookie(r.token));
+        return send(res, 200, { user: r.user });
+      } catch (e) {
+        if (e instanceof AccountError) return send(res, url.pathname === "/api/signup" ? 400 : 401, { error: e.message, field: e.field });
+        throw e;
+      }
+    }
+    if (url.pathname === "/api/signout" && req.method === "POST") {
+      await accounts.signOut(cookie(req.headers.cookie, COOKIE));
+      res.setHeader("set-cookie", sessionCookie("", 0));
+      return send(res, 200, { user: null });
+    }
+    const signedIn = () => (user ? true : (send(res, 401, { error: "Sign in first." }), false));
+
+    if (url.pathname === "/api/lessons" && req.method === "GET") return signedIn() && send(res, 200, await listLessons(accounts.lessonsOf(user.id)));
     if (parts[0] === "api" && parts[1] === "lessons" && ID.test(parts[2] ?? "") && req.method === "GET") {
-      if (!(await mediaOf(parts[2]))) return send(res, 404, { error: "no such lesson" });
+      if (!canWatch(user, parts[2]) || !(await mediaOf(parts[2]))) return send(res, 404, { error: "no such lesson" });
       return send(res, 200, await lessonData(parts[2]));
     }
-    if (url.pathname === "/api/job" && req.method === "GET") return send(res, 200, jobView());
+    // One lesson is made at a time on this computer; each student sees only their own.
+    if (url.pathname === "/api/job" && req.method === "GET") {
+      if (!signedIn()) return;
+      if (job && job.owner === user.id) return send(res, 200, jobView());
+      return send(res, 200, job?.state === "running" ? { state: "busy" } : null);
+    }
+    if (url.pathname === "/api/notes/pdf" && req.method === "POST") {
+      if (!signedIn()) return;
+      if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a PDF can't be read." });
+      const pdf = await bytes(req, 10 * 1024 * 1024).catch(() => null);
+      if (!pdf) return send(res, 413, { error: "That PDF is over 10 MB. Upload the chapter this lesson is about." });
+      if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") return send(res, 400, { error: "That file is not a PDF." });
+      try { return send(res, 200, await pdfToText(pdf)); }
+      catch (e) { return send(res, 502, { error: `The PDF could not be read: ${String(e.message ?? e).slice(0, 200)}` }); }
+    }
     if (url.pathname === "/api/make" && req.method === "POST") {
-      // Only this page may start a lesson: a request from another site would carry its own Origin.
-      const origin = req.headers.origin;
-      if (origin && origin !== `http://${req.headers.host}`) return send(res, 403, { error: "not allowed" });
-      if (job?.state === "running") return send(res, 409, { error: "A lesson is already being made. Wait for it, or cancel it." });
+      if (!signedIn()) return;
+      if (job?.state === "running") return send(res, 409, { error: job.owner === user.id ? "Your lesson is still being made. Wait for it, or cancel it." : "Another lesson is being made on this computer. Try again in a few minutes." });
       const b = await body(req);
       const topic = String(b.topic ?? "").replace(/\s+/g, " ").trim(), level = String(b.level ?? "university");
       const notes = String(b.notes ?? "").replace(/\r/g, "").trim();
       if (topic.length < 3 || topic.length > 200) return send(res, 400, { error: "Write a topic of 3 to 200 characters." });
       if (!Object.hasOwn(LEVELS, level)) return send(res, 400, { error: "Choose a level." });
       if (notes.length > 30000) return send(res, 400, { error: "Notes can be up to 30,000 characters; paste the part this lesson is about." });
-      if (!b.again) { const id = await sameLesson(topic, level, notes); if (id) return send(res, 200, { existing: id }); }
+      if (!b.again) { const id = await sameLesson(topic, level, notes, accounts.lessonsOf(user.id)); if (id) return send(res, 200, { existing: id }); }
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a script can't be written." });
       // The job exists before this request is answered, so the reply already describes it.
-      makeLesson(await freeId(topic), topic, level, notes).catch((e) => fail(String(e.message ?? e)));
+      const id = await freeId(topic);
+      await accounts.setOwner(id, user.id);
+      makeLesson(id, topic, level, notes, user.id, b.fromPdf ? 4 : 5).catch((e) => fail(String(e.message ?? e)));
       return send(res, 202, jobView());
     }
     if (url.pathname === "/api/cancel" && req.method === "POST") {
-      const origin = req.headers.origin;
-      if (origin && origin !== `http://${req.headers.host}`) return send(res, 403, { error: "not allowed" });
+      if (!signedIn()) return;
+      if (job?.owner !== user.id) return send(res, 200, null);
       if (job?.state === "running") { job.state = "cancelled"; job.finished = Date.now(); job.child?.kill(); }
       return send(res, 200, jobView());
     }
@@ -264,6 +334,7 @@ const server = http.createServer(async (req, res) => {
     // The live page and its audio, or the video, for a lesson.
     if (parts[0] === "lesson" && ID.test(parts[1] ?? "")) {
       const id = parts[1], dir = path.join(ROOT, "lessons", id);
+      if (!canWatch(user, id)) return send(res, 404, { error: "not found" });
       if (parts.length === 2 || parts[2] === "live.html") {
         if ((await mediaOf(id)) !== "live") return send(res, 404, { error: "not a live lesson" });
         const html = await liveHtml({ lesson: await readJson(path.join(dir, "lesson.json")), timing: await readJson(path.join(dir, "timing.json")),

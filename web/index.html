@@ -1,20 +1,29 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>Lessons</title>
-<link rel="stylesheet" href="/style.css">
-<header class="top">
-  <div class="top-in">
-    <a href="#/" class="brand">Lessons</a>
-    <nav>
-      <a href="#/" data-nav="create">Create</a>
-      <a href="#/library" data-nav="library">Library</a>
-    </nav>
-    <span class="chip">Free · runs on this PC</span>
-  </div>
-</header>
-<main id="view"></main>
-<script type="module" src="/app.js"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KRWAL: animated video lessons from a topic or your notes</title>
+  <meta name="description" content="Type a topic heading or upload your notes, and KRWAL makes a narrated, animated lesson that starts from the basics.">
+  <meta name="theme-color" content="#F5F2EA">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav__row">
+      <a class="skip-link" href="#view">Skip to content</a>
+      <a class="logo" href="#/" aria-label="KRWAL home"><span class="mark" aria-hidden="true">K</span>KRWAL</a>
+      <nav class="nav__links" id="navLinks" aria-label="Main"></nav>
+    </div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span class="logo logo--small"><span class="mark" aria-hidden="true">K</span>KRWAL</span>
+      <span>Lessons are made on this computer. Scripts by Google Gemini (free tier), voice by Kokoro.</span>
+    </div>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
 </html>

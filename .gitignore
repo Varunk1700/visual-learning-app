@@ -7,3 +7,5 @@ ios/build/
 ios/Payload/
 ios/*.xcodeproj/
 *.ipa
+data/
+.taste-skill/

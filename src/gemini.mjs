@@ -30,12 +30,14 @@ const OLD_KEYS = ["gemini-4-hydrogen", "gemini-3.8-flash"];
 let thinkingRejected = false;
 
 /** Asks for JSON matching `schema`. Returns { data, usage, seconds, version }.
- *  `video` (optional): an MP4 as a Buffer, sent inline (keep it under 20 MB). */
-export async function askJson({ system, prompt, schema, temperature = 0.7, model = MODEL, video, fallback, thinking }) {
+ *  `video` (optional): an MP4 as a Buffer, sent inline (keep it under 20 MB).
+ *  `file` (optional): { mimeType, data: Buffer }, e.g. a PDF of the student's notes, sent inline. */
+export async function askJson({ system, prompt, schema, temperature = 0.7, model = MODEL, video, file, fallback, thinking }) {
   thinking = process.env.GEMINI_THINKING || thinking;
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError("GEMINI_API_KEY is not set. See the README section on Gemini.");
-  const parts = [...(video ? [{ inlineData: { mimeType: "video/mp4", data: video.toString("base64") } }] : []), { text: prompt }];
+  const parts = [...(video ? [{ inlineData: { mimeType: "video/mp4", data: video.toString("base64") } }] : []),
+    ...(file ? [{ inlineData: { mimeType: file.mimeType, data: file.data.toString("base64") } }] : []), { text: prompt }];
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts }],
@@ -60,7 +62,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     const busy = r.status === 429 || r.status === 503 || r.status === 500 || r.status === 0;
     if (r.status === 429 && fallback && fallback !== model && /per day|quota/i.test(j.error?.message ?? "") && (j.error?.details ?? []).some((d) => d.violations?.some((v) => /PerDay/i.test(v.quotaId ?? "")))) {
       console.log(`  ${model} is out of free quota; using ${fallback} instead`);
-      return askJson({ system, prompt, schema, temperature, model: fallback, video, thinking });
+      return askJson({ system, prompt, schema, temperature, model: fallback, video, file, thinking });
     }
     // A used-up daily allowance does not come back by waiting a minute: stop at once.
     const daily = r.status === 429 && (j.error?.details ?? []).some((d) => d.violations?.some((v) => /PerDay/i.test(v.quotaId ?? "")));
@@ -76,7 +78,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     if (r.status === 400 && body.generationConfig.thinkingConfig && /thinking/i.test(j.error?.message ?? "")) {
       console.log(`  ${model} does not take a thinking level; asking without it`);
       thinkingRejected = true;
-      return askJson({ system, prompt, schema, temperature, model, video, fallback });
+      return askJson({ system, prompt, schema, temperature, model, video, file, fallback });
     }
     if (!r.ok) throw new GeminiError(`Gemini said ${r.status}: ${j.error?.status ?? ""} ${(j.error?.message ?? "").slice(0, 300)}${j.error?.details ? ` ${JSON.stringify(j.error.details).slice(0, 600)}` : ""} (request ${JSON.stringify(body).length} characters)`);
     const candidate = j.candidates?.[0];

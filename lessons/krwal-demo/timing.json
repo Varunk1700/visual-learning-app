@@ -1,0 +1,163 @@
+{
+ "voice": "af_heart",
+ "duration": 97.728,
+ "scenes": [
+  {
+   "id": "circuit",
+   "start": 0,
+   "end": 16.715,
+   "lines": [
+    {
+     "text": "The battery pushes charge around the circuit.",
+     "start": 0.7,
+     "end": 3.42
+    },
+    {
+     "text": "Two bulbs sit one after the other, in series.",
+     "start": 3.42,
+     "end": 6.6
+    },
+    {
+     "text": "When the switch closes, current flows and both bulbs light.",
+     "start": 6.6,
+     "end": 9.929
+    },
+    {
+     "text": "The ammeter shows half an ampere of current.",
+     "start": 10.279,
+     "end": 12.979
+    },
+    {
+     "text": "The voltmeter shows three volts across bulb A.",
+     "start": 12.979,
+     "end": 15.515
+    }
+   ]
+  },
+  {
+   "id": "parallel",
+   "start": 16.715,
+   "end": 28.711,
+   "lines": [
+    {
+     "text": "Each resistor in parallel gets the full six volts from the battery.",
+     "start": 16.715,
+     "end": 21.035
+    },
+    {
+     "text": "The smallest resistor, R1, carries the most current.",
+     "start": 21.035,
+     "end": 24.777
+    },
+    {
+     "text": "The ammeter adds the branch currents together.",
+     "start": 25.127,
+     "end": 27.511
+    }
+   ]
+  },
+  {
+   "id": "motor",
+   "start": 28.711,
+   "end": 45.997,
+   "lines": [
+    {
+     "text": "Two magnets, a north pole and a south pole, make a magnetic field.",
+     "start": 28.711,
+     "end": 33.371
+    },
+    {
+     "text": "The battery sends current through the brushes into the coil.",
+     "start": 33.371,
+     "end": 36.213
+    },
+    {
+     "text": "Each side of the coil feels a force, one up and one down, so it turns.",
+     "start": 36.563,
+     "end": 41.583
+    },
+    {
+     "text": "The split ring commutator flips the current every half turn.",
+     "start": 41.583,
+     "end": 44.797
+    }
+   ]
+  },
+  {
+   "id": "generator",
+   "start": 45.997,
+   "end": 59.199,
+   "lines": [
+    {
+     "text": "Now we turn the coil by hand inside the magnetic field.",
+     "start": 45.997,
+     "end": 49.967
+    },
+    {
+     "text": "Slip rings carry the current out without twisting the wires.",
+     "start": 49.967,
+     "end": 53.134
+    },
+    {
+     "text": "The galvanometer needle swings one way, then the other: alternating current.",
+     "start": 53.484,
+     "end": 57.999
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "start": 59.199,
+   "end": 81.418,
+   "lines": [
+    {
+     "text": "Dark blood from the body enters the right atrium through the vena cava.",
+     "start": 59.199,
+     "end": 64.019
+    },
+    {
+     "text": "First the atria contract, pushing blood through the tricuspid valve.",
+     "start": 64.019,
+     "end": 68.059
+    },
+    {
+     "text": "Then the ventricles contract; the left ventricle has the thickest wall.",
+     "start": 68.409,
+     "end": 73.069
+    },
+    {
+     "text": "Blood rushes out through the aortic valve into the aorta.",
+     "start": 73.069,
+     "end": 76.353
+    },
+    {
+     "text": "Finally the heart relaxes in diastole and fills again.",
+     "start": 76.703,
+     "end": 80.218
+    }
+   ]
+  },
+  {
+   "id": "orbits",
+   "start": 81.418,
+   "end": 97.728,
+   "lines": [
+    {
+     "text": "Every planet moves on an ellipse with the Sun at one focus.",
+     "start": 81.418,
+     "end": 85.328
+    },
+    {
+     "text": "A comet on a long ellipse speeds up near the Sun and slows far away.",
+     "start": 85.328,
+     "end": 89.552
+    },
+    {
+     "text": "It sweeps out equal areas in equal times, and Mars takes longer than Earth to go round.",
+     "start": 89.902,
+     "end": 95.228
+    }
+   ]
+  }
+ ]
+}
