@@ -235,13 +235,21 @@ The full notes are in `reference_library/PILOT_SHOT_BY_SHOT.md`, in the research
 - `tests/app-assets.test.mjs` checks every field the Swift code decodes (replaces `tests/app.test.mjs`).
 - Built on GitHub's Mac runner from the branch (`gh workflow run ios.yml --ref app-lesson-list`), because the workflow only builds `main` on its own. Built successfully on 13 Dec (run 48901007995, .ipa 7.4 MB, no Swift warnings). Not merged into main: the owner reviews it first.
 
+## 8e. 13 Dec: live playback (branch `live-playback`, on top of `app-lesson-list`)
+
+- `src/live.mjs` writes one self-contained HTML page per pro lesson: `scheduling.mjs` and `pro.mjs` are pasted in (imports and `export` removed) and the lesson, timing and storyboard are embedded, because a web view on a file:// page cannot load module files. The page draws the frame for the audio's current time on every animation frame and is driven by `window.live` (`play`, `pause`, `seek`). It reports `{ t, playing, ended }` to `webkit.messageHandlers.live`.
+- `npm run app` now ships cpu-scheduling live (`<id>.html` 59 KB + `<id>.m4a` 1.7 MB) instead of a 4.7 MB video. A live lesson needs only Gemini + Kokoro: no render, no encode.
+- In the app, `PlayerModel` plays either an AVPlayer video or a WKWebView live page; live lessons get a play button and a scrubber. Captions, chapters and the transcript work the same for both.
+- Built on GitHub's Mac runner on 13 Dec (run 48948059053, .ipa 4.9 MB, no Swift warnings).
+- Tested in Edge from file:// at 844x390: no errors, 61 frames a second, frames match the video. Audio took about 0.9 s to start in headless Edge. Not yet tried on an iPhone: fonts fall back from Bahnschrift to the system font there, and whether a web view's audio ignores the silent switch is unverified.
+- The Gemini answer cache was already on by default (`out/cache/gemini`, set in `generate.mjs`); a rerun of the same topic replays saved answers for free until a prompt changes.
+
 ## 9. Next steps (in order)
 
-1. Owner: sideload the branch build (the `VisualLearning-ipa` file on the workflow run), try the list, progress and both lessons, then merge `app-lesson-list` into main.
-2. **Live playback in the app** (the speed plan): play `pro.mjs` in a WKWebView from the lesson's storyboard, timing and audio, so no MP4 render is needed. Needs the owner's go-ahead: it changes how lessons ship.
+1. Owner: sideload and try the builds. `app-lesson-list` plays both lessons as videos; `live-playback` plays cpu-scheduling live. If live works on the phone, merge `live-playback` (it contains `app-lesson-list`) into main.
+2. If live works: make live the default for pro lessons, so a new lesson goes from prompt to phone in about 4 minutes (Gemini about 3 min, Kokoro about 1 min).
 3. A second visual module for the next topic family (paging, deadlocks...), so pro generation works beyond CPU scheduling.
-4. Turn the Gemini answer cache on by default in `generate.mjs`, so a rerun after a small local fix costs no calls.
-5. Optionally: a `--draft` mode, and more local auto-repair so call 5 fails less often.
+4. Optionally: a `--draft` mode, and more local auto-repair so call 5 fails less often.
 
 ---
 
