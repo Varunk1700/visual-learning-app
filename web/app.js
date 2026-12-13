@@ -404,7 +404,8 @@ async function showCreate() {
   const ready = new Map();
   api("/api/examples").then((list) => {
     for (const e of list) ready.set(e.topic, e);
-    view.querySelectorAll("[data-example]").forEach((b) => { if (ready.has(b.dataset.example)) b.title = "Ready to watch: uses none of your free lessons"; });
+    // Said once beside the examples, so each button keeps its topic as its name.
+    if (ready.size) view.querySelector(".examples > span").textContent = "Watch a ready example (free)";
   }).catch(() => {});
   view.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => {
     const e = ready.get(b.dataset.example);
