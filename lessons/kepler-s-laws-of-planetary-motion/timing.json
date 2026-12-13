@@ -1,0 +1,153 @@
+{
+ "voice": "af_heart",
+ "duration": 116.207,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 12.023,
+   "lines": [
+    {
+     "text": "Why does Earth speed up when approaching the Sun, yet slow down as it drifts away into deep space?",
+     "start": 0.7,
+     "end": 7.04
+    },
+    {
+     "text": "A simple circle cannot explain this uneven cosmic dance.",
+     "start": 7.04,
+     "end": 10.823
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 12.023,
+   "end": 31.24,
+   "lines": [
+    {
+     "text": "Early astronomers assumed planetary orbits were perfect circles.",
+     "start": 12.023,
+     "end": 16.683
+    },
+    {
+     "text": "Kepler showed that every planet moves along a flattened ellipse instead.",
+     "start": 16.683,
+     "end": 20.583
+    },
+    {
+     "text": "The Sun sits at one focus, while the second focus is empty.",
+     "start": 20.933,
+     "end": 25.503
+    },
+    {
+     "text": "Half of the longest diameter across this oval is the semi-major axis.",
+     "start": 25.503,
+     "end": 30.04
+    }
+   ]
+  },
+  {
+   "id": "law_two",
+   "start": 31.24,
+   "end": 53.29,
+   "lines": [
+    {
+     "text": "Kepler's second law governs orbital speed along this oval path.",
+     "start": 31.24,
+     "end": 35.9
+    },
+    {
+     "text": "A line joining the Sun to the planet sweeps out equal areas in equal times.",
+     "start": 35.9,
+     "end": 40.731
+    },
+    {
+     "text": "This areal velocity equals angular momentum divided by twice the planet's mass.",
+     "start": 41.081,
+     "end": 47.081
+    },
+    {
+     "text": "Because gravity exerts zero net torque, angular momentum remains conserved.",
+     "start": 47.081,
+     "end": 52.09
+    }
+   ]
+  },
+  {
+   "id": "law_three",
+   "start": 53.29,
+   "end": 76.693,
+   "lines": [
+    {
+     "text": "Kepler's third law connects a planet's orbital period to its distance from the central star.",
+     "start": 53.29,
+     "end": 59.72
+    },
+    {
+     "text": "The orbital period squared is directly proportional to the semi-major axis cubed.",
+     "start": 59.72,
+     "end": 64.939
+    },
+    {
+     "text": "Newton proved this constant depends only on the gravitational constant and the solar mass.",
+     "start": 65.289,
+     "end": 71.799
+    },
+    {
+     "text": "In astronomical units and Earth years, the constant equals one.",
+     "start": 71.799,
+     "end": 75.493
+    }
+   ]
+  },
+  {
+   "id": "calculation",
+   "start": 76.693,
+   "end": 97.208,
+   "lines": [
+    {
+     "text": "For an object orbiting the Sun with distance in astronomical units, period squared equals distance cubed.",
+     "start": 76.693,
+     "end": 84.013
+    },
+    {
+     "text": "Consider an asteroid with a semi-major axis of four astronomical units.",
+     "start": 84.013,
+     "end": 89.076
+    },
+    {
+     "text": "Four cubed equals sixty-four.",
+     "start": 89.426,
+     "end": 91.976
+    },
+    {
+     "text": "Taking the square root gives an orbital period of exactly eight Earth years.",
+     "start": 91.976,
+     "end": 96.008
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 97.208,
+   "end": 116.207,
+   "lines": [
+    {
+     "text": "First, planetary paths are ellipses with the Sun at one focus.",
+     "start": 97.208,
+     "end": 101.888
+    },
+    {
+     "text": "Second, areal velocity remains constant because angular momentum is conserved under central gravity.",
+     "start": 101.888,
+     "end": 108.841
+    },
+    {
+     "text": "Third, orbital period squared scales with semi-major axis cubed.",
+     "start": 109.191,
+     "end": 113.707
+    }
+   ]
+  }
+ ]
+}

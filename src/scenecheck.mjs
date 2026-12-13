@@ -394,7 +394,9 @@ export function checkScenes(board, lesson, lines, seen) {
 // Do a label and a sentence share a meaningful word (first five letters, so "gears" matches "gear")?
 const STOP = new Set(["the", "and", "for", "with", "from", "into", "that", "this", "than", "then", "each", "your", "their", "what", "when", "where", "which"]);
 // Words of 3+ letters, and short names with digits such as "p1" or "co2".
-const words = (s) => String(s ?? "").toLowerCase().normalize("NFKD").match(/[a-z0-9]+/g)?.filter((w) => !STOP.has(w) && (w.length >= 3 || /\d/.test(w) && /[a-z]/.test(w))) ?? [];
+// Powers written as signs are said as words: "T²" is "T squared", "a³" is "a cubed".
+const powers = (s) => String(s ?? "").replace(/²/g, " squared ").replace(/³/g, " cubed ");
+const words = (s) => powers(s).toLowerCase().normalize("NFKD").match(/[a-z0-9]+/g)?.filter((w) => !STOP.has(w) && (w.length >= 3 || /\d/.test(w) && /[a-z]/.test(w))) ?? [];
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function shares(label, sentence) {
   // A number in the label is talked about when the sentence says it, in figures or in words ("0.2", "zero point two").
