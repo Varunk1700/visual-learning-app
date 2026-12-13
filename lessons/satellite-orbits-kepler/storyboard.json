@@ -1,0 +1,342 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "cannon",
+     "label": "Cannon on Mountain"
+    },
+    "nodes": [
+     {
+      "id": "orbit_path",
+      "label": "Orbital Trajectory",
+      "note": "Matches Earth's curve"
+     },
+     {
+      "id": "perpetual_fall",
+      "label": "Perpetual Free Fall",
+      "note": "Never strikes ground"
+     }
+    ],
+    "links": [
+     {
+      "from": "cannon",
+      "to": "orbit_path",
+      "label": "fast launch"
+     },
+     {
+      "from": "orbit_path",
+      "to": "perpetual_fall",
+      "label": "continuous curve"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "cannon"
+     ],
+     "focus": "cannon"
+    },
+    {
+     "show": [
+      "orbit_path"
+     ],
+     "focus": "orbit_path"
+    },
+    {
+     "show": [
+      "perpetual_fall"
+     ],
+     "focus": "perpetual_fall"
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "drop",
+      "label": "Fall 5 meters",
+      "note": "Gravity pulls downward"
+     },
+     {
+      "id": "travel",
+      "label": "Travel 8 km sideways",
+      "note": "Horizontal velocity"
+     },
+     {
+      "id": "curve",
+      "label": "Earth curves 5 meters",
+      "note": "Ground drops away"
+     },
+     {
+      "id": "closed_loop",
+      "label": "Stable Orbit",
+      "note": "Constant altitude maintained"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "drop"
+     ],
+     "focus": "drop"
+    },
+    {
+     "show": [
+      "travel",
+      "curve"
+     ],
+     "focus": "curve"
+    },
+    {
+     "show": [
+      "closed_loop"
+     ],
+     "focus": "closed_loop"
+    }
+   ]
+  },
+  {
+   "id": "forces_scene",
+   "kind": "forces",
+   "data": {
+    "object": {
+     "label": "Satellite",
+     "mass": 1000
+    },
+    "forces": [
+     {
+      "id": "f_grav",
+      "label": "Gravity (F_g)",
+      "direction": "down",
+      "size": 8900
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "f_grav"
+     ],
+     "focus": "f_grav"
+    },
+    {
+     "show": [],
+     "focus": "f_grav"
+    }
+   ]
+  },
+  {
+   "id": "velocity_calc",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "vo",
+      "text": "v_o",
+      "meaning": "Orbital velocity"
+     },
+     {
+      "text": "="
+     },
+     {
+      "text": "√("
+     },
+     {
+      "id": "g_const",
+      "text": "G",
+      "meaning": "Gravitational constant"
+     },
+     {
+      "id": "mass_e",
+      "text": "M_E",
+      "meaning": "Mass of Earth"
+     },
+     {
+      "text": "/"
+     },
+     {
+      "id": "rad_r",
+      "text": "r",
+      "meaning": "Orbital radius"
+     },
+     {
+      "text": ")"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "G",
+       "value": 6.674e-11,
+       "unit": "N m²/kg²"
+      },
+      {
+       "symbol": "M_E",
+       "value": 5.972e+24,
+       "unit": "kg"
+      },
+      {
+       "symbol": "r",
+       "value": 6670000,
+       "unit": "m"
+      }
+     ],
+     "expression": "(G * M_E / r) ^ 0.5",
+     "result": {
+      "symbol": "v_o",
+      "unit": "m/s"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "g_const",
+      "mass_e",
+      "rad_r"
+     ],
+     "focus": "mass_e"
+    },
+    {
+     "show": [
+      "vo"
+     ],
+     "focus": "vo"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "vo"
+    }
+   ]
+  },
+  {
+   "id": "kepler_laws",
+   "kind": "orbit",
+   "data": {
+    "center": {
+     "id": "earth",
+     "label": "Earth",
+     "kind": "planet"
+    },
+    "unit": "km",
+    "mass": 1,
+    "bodies": [
+     {
+      "id": "sat",
+      "label": "Satellite",
+      "a": 12000,
+      "e": 0.45,
+      "size": 1.2
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "sat"
+     ],
+     "focus": "sat"
+    },
+    {
+     "show": [
+      "earth"
+     ],
+     "focus": "earth"
+    },
+    {
+     "show": [],
+     "focus": "sat"
+    }
+   ]
+  },
+  {
+   "id": "kepler_areas",
+   "kind": "orbit",
+   "data": {
+    "center": {
+     "id": "earth_center",
+     "label": "Earth",
+     "kind": "planet"
+    },
+    "unit": "km",
+    "mass": 1,
+    "bodies": [
+     {
+      "id": "sat_elliptical",
+      "label": "Sat",
+      "a": 14000,
+      "e": 0.5,
+      "size": 1.1
+     }
+    ],
+    "equalAreas": true
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "sat_elliptical"
+     ],
+     "focus": "sat_elliptical"
+    },
+    {
+     "show": [],
+     "focus": "earth_center"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "p1",
+      "text": "Orbiting is continuous free fall matching Earth's curvature."
+     },
+     {
+      "id": "p2",
+      "text": "Gravity supplies the necessary centripetal acceleration."
+     },
+     {
+      "id": "p3",
+      "text": "Kepler's laws dictate the geometry and speed of the path."
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "p1"
+     ],
+     "focus": "p1"
+    },
+    {
+     "show": [
+      "p2",
+      "p3"
+     ],
+     "focus": "p3"
+    }
+   ]
+  }
+ ]
+}

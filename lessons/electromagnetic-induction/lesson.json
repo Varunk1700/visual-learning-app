@@ -1,0 +1,162 @@
+{
+ "title": "Electromagnetic Induction and Faraday's Law",
+ "objective": "Understand how a changing magnetic flux induces an electromotive force across a circuit, calculated using Faraday's law.",
+ "level": "Class 12",
+ "source": "NCERT Physics Class 12, Chapter 6: Electromagnetic Induction",
+ "simplifications": [
+  "Assumes uniform magnetic fields perpendicular to the loop area.",
+  "Neglects the resistance of connecting wires and internal resistance of meters.",
+  "Treats Lenz's law qualitatively through the negative sign without vector calculus."
+ ],
+ "keywords": [
+  {
+   "term": "magnetic flux",
+   "meaning": "The dot product of magnetic field and area vector, equal to field strength times area times cosine theta."
+  },
+  {
+   "term": "electromotive force",
+   "meaning": "The electrical energy provided per unit charge across an open circuit."
+  },
+  {
+   "term": "electromagnetic induction",
+   "meaning": "Generating an electromotive force across a conductor due to a change in the magnetic flux linked with it."
+  },
+  {
+   "term": "induced current",
+   "meaning": "Electric current generated in a closed circuit by changing magnetic flux."
+  },
+  {
+   "term": "Faraday's law",
+   "meaning": "Induced voltage equals the negative time rate of change of magnetic flux."
+  },
+  {
+   "term": "Lenz's law",
+   "meaning": "The induced current opposes the change in magnetic flux that caused it."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "Current Without a Battery",
+   "narration": "A coil of wire sits connected only to a meter, with no battery anywhere. Yet moving a bar magnet inside the coil makes the needle jump instantly!",
+   "visual": "A bar magnet thrusts toward a stationary copper wire loop connected directly to an ammeter, causing the pointer to swing."
+  },
+  {
+   "id": "basics",
+   "title": "Magnetic Flux",
+   "narration": "To track this push, we measure magnetic flux. Magnetic flux equals field strength times area times the cosine of the angle between them. When the magnet stays still, flux remains constant, so zero voltage appears.",
+   "visual": "A wire loop perpendicular to field lines with formula Phi equals B times A times cosine theta, showing zero angle and steady flux."
+  },
+  {
+   "id": "induction",
+   "title": "Changing the Flux",
+   "narration": "Moving the magnet forces more field lines through the loop. This changing flux creates an electromotive force, driving an induced current. This fundamental phenomenon is called electromagnetic induction. Rotating coils inside generators harness this exact principle to produce continuous electrical current.",
+   "visual": "An electric generator shows a rotating coil between North and South magnetic poles with slip rings transferring the induced current."
+  },
+  {
+   "id": "faraday_law",
+   "title": "Faraday's Law",
+   "narration": "Faraday's law quantifies this effect. The average induced electromotive force equals minus change in flux over change in time. For instantaneous values, we take the calculus derivative d phi by d t. Adding more coil turns multiplies the total induced voltage.",
+   "visual": "Faraday's equations displayed side by side: epsilon equals minus N delta Phi over delta t, and epsilon equals minus N dPhi over dt."
+  },
+  {
+   "id": "worked_example",
+   "title": "Calculating Induced Voltage",
+   "narration": "Let us solve an example with a fifty turn coil. Suppose magnetic flux drops by eight-tenths of a weber in two-tenths of a second. The negative change produces an induced electromotive force of exactly positive two hundred volts.",
+   "visual": "Step-by-step substitution into epsilon equals minus N times delta Phi divided by delta t, evaluating to positive 200 V."
+  },
+  {
+   "id": "lenz_direction",
+   "title": "Opposing the Change",
+   "narration": "The negative sign represents Lenz's law. The induced current creates an opposing magnetic field that resists the magnet's motion. The mechanical work done pushing against this repulsive force converts directly into electrical energy. Thus, electromagnetic induction strictly obeys the conservation of energy.",
+   "visual": "A hand pushes a North pole toward a coil, which sets up a repelling North magnetic pole, illustrating mechanical work turning into electrical energy."
+  },
+  {
+   "id": "recap",
+   "title": "Core Takeaways",
+   "narration": "A static magnetic field produces zero current. Only a changing magnetic flux produces voltage. Faster changes and more coil turns create powerful electrical energy.",
+   "visual": "Summary points showing changing flux, coil turns multiplier, and Lenz's opposing direction."
+  }
+ ],
+ "quiz": {
+  "question": "What happens to the induced electromotive force in a coil if the magnet is moved twice as fast?",
+  "options": [
+   {
+    "text": "It doubles because magnetic flux changes in half the time.",
+    "correct": true,
+    "feedback": "Correct! Doubling the speed halves the time interval delta t, which doubles the rate of flux change."
+   },
+   {
+    "text": "It drops to zero because the coil cannot respond in time.",
+    "correct": false,
+    "feedback": "Incorrect. A faster movement increases the rate of change of flux, which increases the induced EMF."
+   },
+   {
+    "text": "It stays identical because the total magnet strength is constant.",
+    "correct": false,
+    "feedback": "Incorrect. Induced EMF depends strictly on the time rate of change of flux, not just static strength."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Electromagnetic induction and Faraday's law\" at level Class 12, examined by gemini-4-hydrogen (Google Gemini), in 0 call(s)",
+  "date": "2026-12-13",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "terms",
+     "where": "keywords: electromagnetic induction",
+     "problem": "Defines electromagnetic induction only as placing a conductor inside a varying magnetic field, which contradicts the lesson's own example of moving a permanent magnet (whose field strength is constant at its poles) and excludes changing area or orientation.",
+     "fix": "Change the meaning to: Generating an electromotive force across a conductor due to a change in the magnetic flux linked with it."
+    },
+    {
+     "severity": "error",
+     "area": "omission",
+     "where": "keywords (magnetic flux), basics, faraday_law",
+     "problem": "For Class 12 (NCERT Ch. 6), defining magnetic flux merely as a count of field lines and writing only Phi = B * A omits the angle factor cos(theta) in Phi = B * A * cos(theta), as well as the instantaneous calculus form epsilon = -N (dPhi/dt) tested in board exams.",
+     "fix": "Include the standard formula Phi = B * A * cos(theta) in basics (noting theta = 0 degrees under the perpendicular simplification) and mention both instantaneous rate dPhi/dt and average rate Delta Phi / Delta t in faraday_law."
+    },
+    {
+     "severity": "error",
+     "area": "maths",
+     "where": "storyboard: worked_example",
+     "problem": "The storyboard omits the given values Delta Phi = -0.8 Wb and Delta t = 0.2 s specified in the lesson narration and visual, skips straight to rate = 4 Wb/s, and drops the negative sign from Faraday's equation without indicating magnitude |epsilon|.",
+     "fix": "Show the full substitution epsilon = -N * (Delta Phi / Delta t) = -50 * (-0.8 Wb / 0.2 s) = +200 V in the equation tokens and example data."
+    },
+    {
+     "severity": "error",
+     "area": "structure",
+     "where": "storyboard: recap (c3) and lenz_direction",
+     "problem": "The recap storyboard states that Lenz's law enforces conservation of energy via opposition, but conservation of energy is never explained in lenz_direction or anywhere in the narration.",
+     "fix": "Add a brief explanation in lenz_direction narration stating that mechanical work done against the opposing magnetic force is converted into electrical energy, demonstrating conservation of energy."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "storyboard: hook",
+     "problem": "The subtitle calls the wire loop a 'cold coil', which is physically irrelevant and may mislead students into thinking low temperature is required for induction; also, the title slide does not show the magnet, loop, or meter movement described in the narration.",
+     "fix": "Replace 'cold coil' with 'stationary copper coil' and mention the meter needle deflecting when the magnet moves."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "basics (lesson vs storyboard) and hook",
+     "problem": "The basics storyboard introduces the formula 'Phi = B . A' and labels the meter 'Galvanometer', while the narration never mentions 'B . A' and hook calls the meter an 'ammeter'.",
+     "fix": "Use 'galvanometer' consistently in hook and basics, and briefly state 'flux equals magnetic field times area' in the basics narration to match the link label."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "lenz_direction (lesson vs storyboard) and recap narration",
+     "problem": "The storyboard compares a specific North pole entering a coil and inducing an opposing North pole, whereas the narration only speaks abstractly about opposing the change. Also, the recap narration loosely says 'create powerful electrical energy' instead of larger EMF.",
+     "fix": "Add one sentence to the lenz_direction narration explaining the incoming North pole inducing an opposing North pole, and change 'create powerful electrical energy' in recap to 'induce a larger electromotive force'."
+    }
+   ],
+   "levelFit": 6,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

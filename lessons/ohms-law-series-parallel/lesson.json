@@ -1,0 +1,179 @@
+{
+ "title": "Ohm's Law: Series and Parallel Resistors",
+ "objective": "Apply Ohm's law and calculate equivalent resistance for series and parallel resistor networks with real circuit values.",
+ "level": "Class 12",
+ "source": "NCERT Physics Class 12, Chapter 3: Current Electricity, Section 3.4 and Section 3.10",
+ "simplifications": [
+  "Assumes pure ohmic resistors with constant resistance independent of temperature.",
+  "Internal resistance of the power supply and connecting wire resistances are neglected.",
+  "Direct current steady-state conditions are assumed without capacitive or inductive transients."
+ ],
+ "keywords": [
+  {
+   "term": "current",
+   "meaning": "The rate of electric charge flow through a conductor measured in amperes."
+  },
+  {
+   "term": "potential difference",
+   "meaning": "The electrical energy difference per unit charge between two points measured in volts."
+  },
+  {
+   "term": "resistance",
+   "meaning": "The opposition to electric current in a conductor measured in ohms."
+  },
+  {
+   "term": "Ohm's law",
+   "meaning": "Current is proportional to voltage at constant temperature and physical conditions."
+  },
+  {
+   "term": "series",
+   "meaning": "A circuit layout where components form one path carrying identical current."
+  },
+  {
+   "term": "equivalent resistance",
+   "meaning": "A single resistance value that draws identical current under the same voltage."
+  },
+  {
+   "term": "parallel",
+   "meaning": "A circuit layout where components share two identical nodes and same voltage."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "A Circuit Paradox",
+   "narration": "Add a second bulb to a circuit, and the light can drop to a dim glow or stay brilliantly bright. The identical battery powers both, but the layout changes everything.",
+   "visual": "A split display showing two identical batteries: one connects two bulbs in a single loop, the other connects them across independent parallel rungs."
+  },
+  {
+   "id": "basics",
+   "title": "Voltage and Resistance",
+   "narration": "A battery maintains a potential difference across a conductor, establishing an electric field that drives charge. The resulting net drift of electrons constitutes electric current. Lattice ion scattering impedes this motion, defining the electrical resistance of the material.",
+   "visual": "A real simple circuit showing a battery pushing charges through copper wires to light a single bulb, with an ammeter and voltmeter connected."
+  },
+  {
+   "id": "ohms_law",
+   "title": "The Governing Law",
+   "narration": "Ohm's law states that current is proportional to potential difference across a conductor at constant temperature. Across a six ohm resistor, a twelve volt source drives two amperes, sending two coulombs of charge each second.",
+   "visual": "The formula V = I × R displayed alongside tokens and a worked calculation solving for current I = V / R."
+  },
+  {
+   "id": "series_circuit",
+   "title": "Resistors in Series",
+   "narration": "In series, components connect along a single loop carrying identical current. Energy conservation requires the total potential drop to equal individual drops: V equals V one plus V two. Dividing by current yields equivalent resistance as R one plus R two.",
+   "visual": "A series circuit with a twelve volt battery powering two resistors in line, demonstrating the algebraic derivation of equivalent resistance from summed potential drops."
+  },
+  {
+   "id": "series_calc",
+   "title": "Calculating Series Resistance",
+   "narration": "Connecting a four ohm resistor in series with an eight ohm resistor yields a twelve ohm equivalent resistance. Under a twelve volt source, the resulting circuit current is exactly one ampere. By Ohm's law, the potential drops divide proportionally into four volts and eight volts.",
+   "visual": "Formula tokens calculating R_eq = 4 + 8 = 12 Ω, then I = 12 / 12 = 1 A, and branch voltage drops V_1 = 4 V and V_2 = 8 V."
+  },
+  {
+   "id": "parallel_circuit",
+   "title": "Resistors in Parallel",
+   "narration": "In a parallel network, each resistor connects across common junction nodes, subjecting every branch to the same potential difference. Charge conservation dictates that total current splits such that I equals I one plus I two. Substituting Ohm's law proves the reciprocal equivalent resistance equals the sum of individual reciprocals.",
+   "visual": "A parallel circuit showing charges splitting into two parallel branches across a twelve volt supply, demonstrating the derivation of equivalent conductance."
+  },
+  {
+   "id": "parallel_calc",
+   "title": "Parallel Calculation",
+   "narration": "Parallel branches add conductance, so equivalent resistance drops below each branch value. Summing one-sixth and one-third yields zero point five reciprocal ohms. Inverting this reciprocal confirms an equivalent resistance of exactly two ohms.",
+   "visual": "Formula tokens showing 1/R_eq = 1/R_1 + 1/R_2 with 1/6 + 1/3 = 1/2, yielding an equivalent resistance of 2 Ω."
+  },
+  {
+   "id": "recap",
+   "title": "Core Rules of Resistance",
+   "narration": "Series chains add resistance and throttle current along a single loop. Parallel branches create alternate routes, slashing equivalent resistance while keeping full voltage across each component.",
+   "visual": "A summary comparison highlighting series sum versus parallel reciprocal reduction."
+  }
+ ],
+ "quiz": {
+  "question": "Two resistors of 6 Ω and 12 Ω are connected in parallel across a 12 V battery. What is the total current leaving the battery?",
+  "options": [
+   {
+    "text": "3 A, because the equivalent resistance is 4 Ω, and 12 V divided by 4 Ω equals 3 A.",
+    "correct": true,
+    "feedback": "Correct! Parallel equivalent is (6 × 12) / (6 + 12) = 4 Ω. Total current is I = V / R = 12 / 4 = 3 A."
+   },
+   {
+    "text": "0.67 A, because total resistance is 18 Ω, and 12 V divided by 18 Ω equals 0.67 A.",
+    "correct": false,
+    "feedback": "Incorrect. That calculation sums resistances as if they were in series, rather than combining them in parallel."
+   },
+   {
+    "text": "1.5 A, because the branches divide the battery voltage in half to 6 V each.",
+    "correct": false,
+    "feedback": "Incorrect. Parallel branches each experience the full 12 V potential difference, not half."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Ohm's law and resistors in series and parallel\" at level Class 12, examined by gemini-4-hydrogen (Google Gemini), in 4 call(s)",
+  "date": "2026-12-13",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "terms",
+     "where": "Scene ohms_law (narration) and keywords",
+     "problem": "The narration states 'exactly two amperes of charge flow through each second', which confuses current (amperes = coulombs per second) with electric charge (coulombs). Additionally, the keyword definition of Ohm's law omits that physical conditions such as temperature must remain constant.",
+     "fix": "Change the narration to 'a current of two amperes flows, meaning two coulombs of charge pass through each second', and update the Ohm's law definition to specify 'at constant temperature and physical conditions'."
+    },
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "Lesson metadata (source) and quiz/scope",
+     "problem": "The cited source 'NCERT Physics Class 12, Chapter 3: Current Electricity, Section 3.3 to 3.6' covers currents in conductors, Ohm's law, drift of electrons, and limitations of Ohm's law; it does not cover series and parallel combinations of resistors (which was Section 3.10 in older Class 12 NCERT editions and is primarily in Class 10).",
+     "fix": "Cite NCERT Class 12 Chapter 3 Section 3.4 for Ohm's law and the correct section for resistor combinations (Section 3.10 in pre-2023 Class 12 NCERT or Class 10 Chapter 11)."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "Storyboard scene hook",
+     "problem": "The lesson's visual description calls for a split display showing two identical batteries powering two bulbs in series versus parallel, but the storyboard uses a plain 'title' scene with text only and displays no circuits.",
+     "fix": "Replace the title card in the storyboard with a side-by-side visual of two identical batteries powering two bulbs in series (dim) and two bulbs in parallel (bright)."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "Storyboard scene series_calc",
+     "problem": "The formula tokens define 'R_eq' while the example result uses 'R_s', and the storyboard omits the 1 A current calculation and proportional voltage division described in the narration and lesson visual.",
+     "fix": "Use 'R_eq' consistently across both tokens and example, and add the step calculating 'I = V / R_eq = 12 / 12 = 1 A' along with the branch voltages 'V_1 = 4 V' and 'V_2 = 8 V'."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "Storyboard scene parallel_calc",
+     "problem": "The lesson visual specifies calculating equivalent resistance via the reciprocal sum, but the storyboard shows the two-resistor product-over-sum formula '(R_1 × R_2) / (R_1 + R_2)' and uses mismatched variable names 'R_a', 'R_b', and 'R_p' in the example instead of 'R_1', 'R_2', and 'R_eq'.",
+     "fix": "Display '1/R_eq = 1/R_1 + 1/R_2' in the formula tokens, match the symbols 'R_1', 'R_2', and 'R_eq' in the example, and show '1/6 + 1/3 = 1/2' yielding 'R_eq = 2 Ω'."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "Storyboard scene parallel_circuit",
+     "problem": "The narration highlights that total current splits across the parallel branches, yet the storyboard includes only a voltmeter (no ammeters to show current splitting), and the first cue sets 'focus: \"voltmeter\"' even though 'voltmeter' is not in its 'show' array.",
+     "fix": "Include 'voltmeter' in the first cue's 'show' array and add ammeters in the main path and branches to illustrate current division."
+    },
+    {
+     "severity": "warning",
+     "area": "structure",
+     "where": "Storyboard scene recap",
+     "problem": "The recap displays the reciprocal formula '1/R_eq = 1/R_1 + 1/R_2', which was never shown or explained in scene parallel_calc.",
+     "fix": "Introduce and use '1/R_eq = 1/R_1 + 1/R_2' in parallel_calc before summarizing it in recap."
+    },
+    {
+     "severity": "error",
+     "area": "level",
+     "where": "Overall lesson (basics, series_circuit, parallel_circuit, series_calc, parallel_calc, ohms_law_visual_mismatch_in_ohms_law_too: wait no, keep clean) -> Overall lesson",
+     "problem": "The lesson is pitched at a middle-school level ('electrical push', 'charges squeeze through') and states equivalent resistance formulas without deriving them from V = V_1 + V_2 (series) and I = I_1 + I_2 (parallel), falling short of Class 12 board-exam depth.",
+     "fix": "Replace informal analogies with precise Class 12 explanations and show the brief algebraic derivations of R_eq = R_1 + R_2 from V = V_1 + V_2 and 1/R_eq = 1/R_1 + 1/R_2 from I = I_1 + I_2."
+    }
+   ],
+   "levelFit": 4,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

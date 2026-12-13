@@ -1,0 +1,170 @@
+{
+ "voice": "af_heart",
+ "duration": 121.482,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 11.277,
+   "lines": [
+    {
+     "text": "A coil of wire sits connected only to a meter, with no battery anywhere.",
+     "start": 0.7,
+     "end": 5.86
+    },
+    {
+     "text": "Yet moving a bar magnet inside the coil makes the needle jump instantly!",
+     "start": 5.86,
+     "end": 10.077
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 11.277,
+   "end": 26.511,
+   "lines": [
+    {
+     "text": "To track this push, we measure magnetic flux.",
+     "start": 11.277,
+     "end": 14.637
+    },
+    {
+     "text": "Magnetic flux equals field strength times area times the cosine of the angle between them.",
+     "start": 14.637,
+     "end": 20.199
+    },
+    {
+     "text": "When the magnet stays still, flux remains constant, so zero voltage appears.",
+     "start": 20.549,
+     "end": 25.311
+    }
+   ]
+  },
+  {
+   "id": "induction",
+   "start": 26.511,
+   "end": 48.406,
+   "lines": [
+    {
+     "text": "Moving the magnet forces more field lines through the loop.",
+     "start": 26.511,
+     "end": 30.261
+    },
+    {
+     "text": "This changing flux creates an electromotive force, driving an induced current.",
+     "start": 30.261,
+     "end": 35.144
+    },
+    {
+     "text": "This fundamental phenomenon is called electromagnetic induction.",
+     "start": 35.494,
+     "end": 40.264
+    },
+    {
+     "text": "Rotating coils inside generators harness this exact principle to produce continuous electrical current.",
+     "start": 40.264,
+     "end": 47.206
+    }
+   ]
+  },
+  {
+   "id": "faraday_law",
+   "start": 48.406,
+   "end": 68.486,
+   "lines": [
+    {
+     "text": "Faraday's law quantifies this effect.",
+     "start": 48.406,
+     "end": 51.196
+    },
+    {
+     "text": "The average induced electromotive force equals minus change in flux over change in time.",
+     "start": 51.196,
+     "end": 57.191
+    },
+    {
+     "text": "For instantaneous values, we take the calculus derivative d phi by d t.",
+     "start": 57.541,
+     "end": 63.451
+    },
+    {
+     "text": "Adding more coil turns multiplies the total induced voltage.",
+     "start": 63.451,
+     "end": 67.286
+    }
+   ]
+  },
+  {
+   "id": "worked_example",
+   "start": 68.486,
+   "end": 84.957,
+   "lines": [
+    {
+     "text": "Let us solve an example with a fifty turn coil.",
+     "start": 68.486,
+     "end": 71.796
+    },
+    {
+     "text": "Suppose magnetic flux drops by eight-tenths of a weber in two-tenths of a second.",
+     "start": 71.796,
+     "end": 76.642
+    },
+    {
+     "text": "The negative change produces an induced electromotive force of exactly positive two hundred volts.",
+     "start": 76.992,
+     "end": 83.757
+    }
+   ]
+  },
+  {
+   "id": "lenz_direction",
+   "start": 84.957,
+   "end": 107.13,
+   "lines": [
+    {
+     "text": "The negative sign represents Lenz's law.",
+     "start": 84.957,
+     "end": 87.977
+    },
+    {
+     "text": "The induced current creates an opposing magnetic field that resists the magnet's motion.",
+     "start": 87.977,
+     "end": 93.294
+    },
+    {
+     "text": "The mechanical work done pushing against this repulsive force converts directly into electrical energy.",
+     "start": 93.644,
+     "end": 100.694
+    },
+    {
+     "text": "Thus, electromagnetic induction strictly obeys the conservation of energy.",
+     "start": 100.694,
+     "end": 105.93
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 107.13,
+   "end": 121.482,
+   "lines": [
+    {
+     "text": "A static magnetic field produces zero current.",
+     "start": 107.13,
+     "end": 110.7
+    },
+    {
+     "text": "Only a changing magnetic flux produces voltage.",
+     "start": 110.7,
+     "end": 114.37
+    },
+    {
+     "text": "Faster changes and more coil turns create powerful electrical energy.",
+     "start": 114.37,
+     "end": 118.982
+    }
+   ]
+  }
+ ]
+}

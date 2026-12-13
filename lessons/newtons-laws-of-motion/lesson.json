@@ -1,0 +1,166 @@
+{
+ "title": "Newton's Laws of Motion",
+ "objective": "Understand how balanced and unbalanced forces govern inertia, acceleration, and interactive pairs.",
+ "level": "Class 11",
+ "source": "NCERT Physics Class 11, Chapter 5: Laws of Motion",
+ "simplifications": [
+  "Frictional resistance and air drag are neglected in the numerical demonstrations.",
+  "Objects are treated as point masses moving in one dimension.",
+  "Relativistic corrections near the speed of light are not considered."
+ ],
+ "keywords": [
+  {
+   "term": "inertia",
+   "meaning": "The natural tendency of an object to resist any change in its velocity."
+  },
+  {
+   "term": "net force",
+   "meaning": "The vector sum of all individual forces acting upon an object."
+  },
+  {
+   "term": "momentum",
+   "meaning": "The quantity of motion equal to an object's mass multiplied by its velocity."
+  },
+  {
+   "term": "acceleration",
+   "meaning": "The rate at which an object changes its velocity over time."
+  },
+  {
+   "term": "action-reaction pair",
+   "meaning": "Two equal and opposite forces exerted simultaneously on two interacting bodies."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The Cosmic Drift",
+   "narration": "Kick a soccer ball in deep space, and it drifts endlessly through the void. It never slows down, never veers off course, yet no engine pushes it forward. Why does motion continue without any push?",
+   "visual": "A soccer ball gliding steadily along a straight trajectory through empty space against a backdrop of distant stars with zero thrust."
+  },
+  {
+   "id": "basics",
+   "title": "First Law: Inertia",
+   "narration": "On Earth, friction and air drag quietly bleed away kinetic energy. But matter naturally maintains its state of rest or uniform motion in a straight line through inertia. Unless an unbalanced net force disturbs it, a stationary rock stays put and a moving mass glides forward with constant velocity.",
+   "visual": "A block sliding on rough ground stops quickly, contrasting with an identical block on frictionless ice that glides in a straight line with constant velocity."
+  },
+  {
+   "id": "second_law",
+   "title": "Second Law: Changing Momentum",
+   "narration": "To change how an object moves, you must apply an unbalanced push. Newton defined net force as the rate of change of momentum over time. Because momentum equals mass times velocity, a steady mass pushed by a constant net force undergoes a steady acceleration.",
+   "visual": "A cart with mass four kilograms subjected to a constant forward force arrow labeled F_net, visibly accelerating."
+  },
+  {
+   "id": "worked_example",
+   "title": "Calculating Acceleration",
+   "narration": "Consider a cart of mass four kilograms pushed along a track by a net force of twelve newtons. Newton's equation rearranges acceleration to net force divided by mass. Dividing twelve newtons by four kilograms yields an acceleration of three meters per second squared.",
+   "visual": "The formula F equals m times a displayed clearly, rearranged to a equals F divided by m, with values twelve and four yielding three."
+  },
+  {
+   "id": "third_law",
+   "title": "Third Law: Interactive Pairs",
+   "narration": "Forces never exist in lonely isolation. Whenever skater A shoves skater B across the ice, skater A feels an identical push backward. Every interaction forms an action-reaction pair of equal size and opposite direction acting on two distinct bodies.",
+   "visual": "Two ice skaters pushing against each other's hands, with equal and opposite force vectors pointing outward as both slide away in opposite directions."
+  },
+  {
+   "id": "recap",
+   "title": "The Three Rules of Motion",
+   "narration": "Inertia preserves constant velocity unless disrupted. A net force produces an acceleration that is directly proportional to the force and inversely proportional to mass. Every physical interaction generates equal and opposite forces across two separate bodies.",
+   "visual": "A three-item list summarizing Newton's three laws: inertia, force-mass-acceleration proportionality, and action-reaction pairs."
+  }
+ ],
+ "quiz": {
+  "question": "If a rocket in deep space fires its engines with a constant net force, how does its motion change?",
+  "options": [
+   {
+    "text": "It moves at a constant speed because force keeps it going.",
+    "correct": false,
+    "feedback": "A constant net force causes continuous acceleration, not constant speed."
+   },
+   {
+    "text": "It speeds up at a constant acceleration in the direction of the force.",
+    "correct": true,
+    "feedback": "By Newton's second law, a steady net force produces a steady acceleration."
+   },
+   {
+    "text": "It instantly decelerates once it reaches the speed of the exhaust gases.",
+    "correct": false,
+    "feedback": "Exhaust gases push the rocket continuously regardless of relative ground speed."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Newton's laws of motion\" at level Class 11, examined by gemini-4-hydrogen (Google Gemini), in 3 call(s)",
+  "date": "2026-12-13",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "scenes[recap].narration",
+     "problem": "The narration states 'Forces cause acceleration proportional to mass.' This is false: for a given net force, acceleration is inversely proportional to mass (a = F / m), not directly proportional to mass.",
+     "fix": "Change the sentence to 'A net force causes acceleration directly proportional to the force and inversely proportional to the object's mass' (or 'Net force equals mass multiplied by acceleration')."
+    },
+    {
+     "severity": "error",
+     "area": "maths",
+     "where": "storyboard.scenes[third_law].data.links",
+     "problem": "Node body_b states 'Exerts force F_BA', while the link from body_b to body_a is labeled 'Reaction: -F_BA'. If F_BA is the force exerted by B on A, adding a minus sign reverses its direction and contradicts F_BA = -F_AB.",
+     "fix": "Relabel the reaction link as 'Reaction: F_BA = -F_AB' (or 'Reaction: -F_AB')."
+    },
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "scenes[basics].narration and storyboard.scenes[basics].data.right",
+     "problem": "Newton's First Law is described only as a moving object keeping 'steady speed' and 'Constant speed forever', omitting both the state of rest and the requirement of a straight-line path (constant velocity). Speed alone can remain constant during accelerated circular motion.",
+     "fix": "State that an object at rest remains at rest and a moving object continues with constant velocity (constant speed in a straight line) unless acted upon by a net force, and change 'Constant speed forever' in the storyboard to 'Constant velocity in a straight line'."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "storyboard.scenes[hook]",
+     "problem": "The narration and visual describe kicking a soccer ball in deep space and watching it drift endlessly, whereas the storyboard is a text-only title card ('Why do objects keep moving without an engine?') with no soccer ball or space scene.",
+     "fix": "Update the hook storyboard to depict a soccer ball drifting across deep space alongside the title text, or change the title slide into an animated space visual matching the narration."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "storyboard.scenes[third_law].cues",
+     "problem": "The storyboard cues only reference 'body_a' and 'body_b' and never include the action and reaction links in 'show' or 'focus', and it omits the two pushing ice skaters described in the visual.",
+     "fix": "Add the action and reaction links to the storyboard cues so the opposite force arrows appear when explained, and depict two skaters pushing off each other instead of abstract boxes."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "quiz.question and quiz.options[1]",
+     "problem": "A rocket firing its engines expels exhaust mass, so its mass decreases over time. With a constant net force and decreasing mass, its acceleration would actually increase rather than remain constant.",
+     "fix": "Replace 'a rocket in deep space fires its engines' with 'a spacecraft of constant mass experiences a constant net force' (or explicitly state 'assuming its mass remains constant')."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard.scenes[basics]",
+     "problem": "The visual describes comparing a sliding block on a rough floor with one on frictionless ice, whereas the storyboard compares 'On Earth' with 'In Deep Space' and shows only text lists without sliding blocks.",
+     "fix": "Align the storyboard labels and visuals with the lesson (either show sliding blocks on rough floor vs. frictionless ice, or update the visual description to match Earth vs. deep space)."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard.scenes[second_law]",
+     "problem": "The narration explains that net force is the rate of change of momentum and simplifies to mass times acceleration, while the storyboard shows only a static cart with F_net = 12 and m = 4 (numbers belonging to the next scene) and never shows momentum or acceleration.",
+     "fix": "Show the momentum relation F_net = delta p / delta t simplifying to F_net = m * a in the second_law storyboard, and animate the cart accelerating under a generic growing force vector before introducing the numbers 4 kg and 12 N in worked_example."
+    },
+    {
+     "severity": "warning",
+     "area": "omission",
+     "where": "scenes[second_law] and scenes[worked_example]",
+     "problem": "For Class 11 (NCERT Chapter 5), Newton's Second Law requires the explicit momentum equation (p = mv, F = dp/dt) and recognition of force, momentum, and acceleration as vector quantities; neither the momentum formula nor the direction of acceleration in the worked example is shown.",
+     "fix": "Display p = m * v and F_net = delta p / delta t in the second_law storyboard, and state the direction of the 3 m/s^2 acceleration (in the direction of the 12 N net force) in worked_example."
+    }
+   ],
+   "levelFit": 6,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "request": {
+  "topic": "Newton's laws of motion",
+  "level": "class11",
+  "notes": null,
+  "cache": "shared",
+  "prompts": "2026-12-13"
+ },
+ "id": "newtons-laws-of-motion",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-13T10:26:17.842Z",
+ "calls": 3,
+ "attempts": 3,
+ "outcome": "ok",
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "role": "writer",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 51.775,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 6635,
+   "inputTokens": 3987,
+   "outputTokens": 2648,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "role": "examiner",
+   "model": "gemini-4-hydrogen",
+   "version": "gemini-4-hydrogen",
+   "seconds": 23.537,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 9498,
+   "inputTokens": 3304,
+   "outputTokens": 1384,
+   "thinkingTokens": 4810,
+   "thinking": "default"
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 34.783,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 9704,
+   "inputTokens": 7419,
+   "outputTokens": 2285,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "scenes[recap].narration",
+    "problem": "The narration states 'Forces cause acceleration proportional to mass.' This is false: for a given net force, acceleration is inversely proportional to mass (a = F / m), not directly proportional to mass.",
+    "fix": "Change the sentence to 'A net force causes acceleration directly proportional to the force and inversely proportional to the object's mass' (or 'Net force equals mass multiplied by acceleration')."
+   },
+   {
+    "severity": "error",
+    "area": "maths",
+    "where": "storyboard.scenes[third_law].data.links",
+    "problem": "Node body_b states 'Exerts force F_BA', while the link from body_b to body_a is labeled 'Reaction: -F_BA'. If F_BA is the force exerted by B on A, adding a minus sign reverses its direction and contradicts F_BA = -F_AB.",
+    "fix": "Relabel the reaction link as 'Reaction: F_BA = -F_AB' (or 'Reaction: -F_AB')."
+   },
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "scenes[basics].narration and storyboard.scenes[basics].data.right",
+    "problem": "Newton's First Law is described only as a moving object keeping 'steady speed' and 'Constant speed forever', omitting both the state of rest and the requirement of a straight-line path (constant velocity). Speed alone can remain constant during accelerated circular motion.",
+    "fix": "State that an object at rest remains at rest and a moving object continues with constant velocity (constant speed in a straight line) unless acted upon by a net force, and change 'Constant speed forever' in the storyboard to 'Constant velocity in a straight line'."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "storyboard.scenes[hook]",
+    "problem": "The narration and visual describe kicking a soccer ball in deep space and watching it drift endlessly, whereas the storyboard is a text-only title card ('Why do objects keep moving without an engine?') with no soccer ball or space scene.",
+    "fix": "Update the hook storyboard to depict a soccer ball drifting across deep space alongside the title text, or change the title slide into an animated space visual matching the narration."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "storyboard.scenes[third_law].cues",
+    "problem": "The storyboard cues only reference 'body_a' and 'body_b' and never include the action and reaction links in 'show' or 'focus', and it omits the two pushing ice skaters described in the visual.",
+    "fix": "Add the action and reaction links to the storyboard cues so the opposite force arrows appear when explained, and depict two skaters pushing off each other instead of abstract boxes."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "quiz.question and quiz.options[1]",
+    "problem": "A rocket firing its engines expels exhaust mass, so its mass decreases over time. With a constant net force and decreasing mass, its acceleration would actually increase rather than remain constant.",
+    "fix": "Replace 'a rocket in deep space fires its engines' with 'a spacecraft of constant mass experiences a constant net force' (or explicitly state 'assuming its mass remains constant')."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard.scenes[basics]",
+    "problem": "The visual describes comparing a sliding block on a rough floor with one on frictionless ice, whereas the storyboard compares 'On Earth' with 'In Deep Space' and shows only text lists without sliding blocks.",
+    "fix": "Align the storyboard labels and visuals with the lesson (either show sliding blocks on rough floor vs. frictionless ice, or update the visual description to match Earth vs. deep space)."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard.scenes[second_law]",
+    "problem": "The narration explains that net force is the rate of change of momentum and simplifies to mass times acceleration, while the storyboard shows only a static cart with F_net = 12 and m = 4 (numbers belonging to the next scene) and never shows momentum or acceleration.",
+    "fix": "Show the momentum relation F_net = delta p / delta t simplifying to F_net = m * a in the second_law storyboard, and animate the cart accelerating under a generic growing force vector before introducing the numbers 4 kg and 12 N in worked_example."
+   },
+   {
+    "severity": "warning",
+    "area": "omission",
+    "where": "scenes[second_law] and scenes[worked_example]",
+    "problem": "For Class 11 (NCERT Chapter 5), Newton's Second Law requires the explicit momentum equation (p = mv, F = dp/dt) and recognition of force, momentum, and acceleration as vector quantities; neither the momentum formula nor the direction of acceleration in the worked example is shown.",
+    "fix": "Display p = m * v and F_net = delta p / delta t in the second_law storyboard, and state the direction of the 3 m/s^2 acceleration (in the direction of the 12 N net force) in worked_example."
+   }
+  ],
+  "levelFit": 6,
+  "summary": "The core concepts and worked example match the requested simple-algebra level, but there are factual errors in the recap ('acceleration proportional to mass') and First Law ('constant speed' without rest or straight-line direction), a sign contradiction in the Third Law storyboard ('-F_BA' on a force already defined as F_BA), a constant-mass oversight in the rocket quiz question, and multiple storyboard-to-narration mismatches."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: scenes: the narration is 162 words; aim for 200-340 words (about 69 s now)",
+    "rule: storyboard second_law (forces): cues[0].show: \"Cart\" is not an id in this scene",
+    "rule: storyboard second_law (forces): cues[0].focus: \"Cart\" is not an id in this scene",
+    "facts (scenes[recap].narration): The narration states 'Forces cause acceleration proportional to mass.' This is false: for a given net force, acceleration is inversely proportional to mass (a = F / m), not directly proportional to mass. Fix: Change the sentence to 'A net force causes acceleration directly proportional to the force and inversely proportional to the object's mass' (or 'Net force equals mass multiplied by acceleration').",
+    "maths (storyboard.scenes[third_law].data.links): Node body_b states 'Exerts force F_BA', while the link from body_b to body_a is labeled 'Reaction: -F_BA'. If F_BA is the force exerted by B on A, adding a minus sign reverses its direction and contradicts F_BA = -F_AB. Fix: Relabel the reaction link as 'Reaction: F_BA = -F_AB' (or 'Reaction: -F_AB').",
+    "facts (scenes[basics].narration and storyboard.scenes[basics].data.right): Newton's First Law is described only as a moving object keeping 'steady speed' and 'Constant speed forever', omitting both the state of rest and the requirement of a straight-line path (constant velocity). Speed alone can remain constant during accelerated circular motion. Fix: State that an object at rest remains at rest and a moving object continues with constant velocity (constant speed in a straight line) unless acted upon by a net force, and change 'Constant speed forever' in the storyboard to 'Constant velocity in a straight line'.",
+    "picture (storyboard.scenes[hook]): The narration and visual describe kicking a soccer ball in deep space and watching it drift endlessly, whereas the storyboard is a text-only title card ('Why do objects keep moving without an engine?') with no soccer ball or space scene. Fix: Update the hook storyboard to depict a soccer ball drifting across deep space alongside the title text, or change the title slide into an animated space visual matching the narration.",
+    "picture (storyboard.scenes[third_law].cues): The storyboard cues only reference 'body_a' and 'body_b' and never include the action and reaction links in 'show' or 'focus', and it omits the two pushing ice skaters described in the visual. Fix: Add the action and reaction links to the storyboard cues so the opposite force arrows appear when explained, and depict two skaters pushing off each other instead of abstract boxes."
+   ]
+  }
+ ],
+ "finished": "2026-12-13T10:28:08.014Z",
+ "tokens": 25837,
+ "cost": "0 (Gemini free tier, no billing)"
+}

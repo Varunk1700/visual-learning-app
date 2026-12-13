@@ -1,0 +1,480 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Two Bulbs in Series",
+     "items": [
+      {
+       "id": "h_s1",
+       "text": "Single continuous loop"
+      },
+      {
+       "id": "h_s2",
+       "text": "Shared voltage (6 V each)"
+      },
+      {
+       "id": "h_s3",
+       "text": "Dim glow: high total resistance"
+      }
+     ]
+    },
+    "right": {
+     "title": "Two Bulbs in Parallel",
+     "items": [
+      {
+       "id": "h_p1",
+       "text": "Independent branches"
+      },
+      {
+       "id": "h_p2",
+       "text": "Full voltage (12 V each)"
+      },
+      {
+       "id": "h_p3",
+       "text": "Bright blaze: lower resistance"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "h_s1",
+      "h_s2",
+      "h_s3"
+     ],
+     "focus": "h_s3"
+    },
+    {
+     "show": [
+      "h_p1",
+      "h_p2",
+      "h_p3"
+     ],
+     "focus": "h_p3"
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "circuit",
+   "data": {
+    "voltage": 12,
+    "arrangement": "series",
+    "loads": [
+     {
+      "id": "bulb1",
+      "kind": "bulb",
+      "label": "Lamp",
+      "ohms": 6
+     }
+    ],
+    "switch": true,
+    "meters": [
+     "ammeter",
+     "voltmeter"
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "battery",
+      "voltmeter"
+     ],
+     "focus": "battery"
+    },
+    {
+     "show": [
+      "ammeter"
+     ],
+     "focus": "ammeter"
+    },
+    {
+     "show": [
+      "bulb1"
+     ],
+     "focus": "bulb1"
+    }
+   ]
+  },
+  {
+   "id": "ohms_law",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "i",
+      "text": "I",
+      "meaning": "Current in amperes"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "v",
+      "text": "V",
+      "meaning": "Potential difference in volts"
+     },
+     {
+      "text": "/"
+     },
+     {
+      "id": "r",
+      "text": "R",
+      "meaning": "Resistance in ohms"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "V",
+       "value": 12,
+       "unit": "V"
+      },
+      {
+       "symbol": "R",
+       "value": 6,
+       "unit": "Ω"
+      }
+     ],
+     "expression": "V / R",
+     "result": {
+      "symbol": "I",
+      "unit": "A"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "i",
+      "v",
+      "r"
+     ],
+     "focus": "i"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "series_circuit",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "source",
+     "label": "12 V Battery"
+    },
+    "nodes": [
+     {
+      "id": "v_drop",
+      "label": "V = V_1 + V_2",
+      "note": "Energy conservation"
+     },
+     {
+      "id": "sub_ohm",
+      "label": "I×R_eq = I×R_1 + I×R_2",
+      "note": "Substitute Ohm's law"
+     },
+     {
+      "id": "res_eq",
+      "label": "R_eq = R_1 + R_2",
+      "note": "Divide across by common I"
+     }
+    ],
+    "links": [
+     {
+      "from": "source",
+      "to": "v_drop",
+      "label": "Total V"
+     },
+     {
+      "from": "v_drop",
+      "to": "sub_ohm",
+      "label": "Substitute"
+     },
+     {
+      "from": "sub_ohm",
+      "to": "res_eq",
+      "label": "Cancel I"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "source"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "v_drop"
+     ],
+     "focus": "v_drop"
+    },
+    {
+     "show": [
+      "sub_ohm",
+      "res_eq"
+     ],
+     "focus": "res_eq"
+    }
+   ]
+  },
+  {
+   "id": "series_calc",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "r_eq",
+      "text": "R_eq",
+      "meaning": "Series equivalent resistance"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "r_1",
+      "text": "R_1",
+      "meaning": "First resistor"
+     },
+     {
+      "text": "+"
+     },
+     {
+      "id": "r_2",
+      "text": "R_2",
+      "meaning": "Second resistor"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "R_1",
+       "value": 4,
+       "unit": "Ω"
+      },
+      {
+       "symbol": "R_2",
+       "value": 8,
+       "unit": "Ω"
+      }
+     ],
+     "expression": "R_1 + R_2",
+     "result": {
+      "symbol": "R_eq",
+      "unit": "Ω"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "r_eq",
+      "r_1",
+      "r_2"
+     ],
+     "focus": "r_eq"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "parallel_circuit",
+   "kind": "circuit",
+   "data": {
+    "voltage": 12,
+    "arrangement": "parallel",
+    "loads": [
+     {
+      "id": "p1",
+      "kind": "resistor",
+      "label": "R1 = 6 Ω",
+      "ohms": 6
+     },
+     {
+      "id": "p2",
+      "kind": "resistor",
+      "label": "R2 = 3 Ω",
+      "ohms": 3
+     }
+    ],
+    "meters": [
+     "voltmeter"
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "battery",
+      "p1",
+      "p2"
+     ],
+     "focus": "p1"
+    },
+    {
+     "show": [
+      "p1",
+      "p2"
+     ],
+     "focus": "p2"
+    },
+    {
+     "show": [
+      "voltmeter"
+     ],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "parallel_calc",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "recip_req",
+      "text": "1/R_eq",
+      "meaning": "Reciprocal equivalent resistance"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "recip_r1",
+      "text": "1/R_1",
+      "meaning": "First branch reciprocal"
+     },
+     {
+      "text": "+"
+     },
+     {
+      "id": "recip_r2",
+      "text": "1/R_2",
+      "meaning": "Second branch reciprocal"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "R_1",
+       "value": 6,
+       "unit": "Ω"
+      },
+      {
+       "symbol": "R_2",
+       "value": 3,
+       "unit": "Ω"
+      }
+     ],
+     "expression": "(1 / R_1) + (1 / R_2)",
+     "result": {
+      "symbol": "1/R_eq",
+      "unit": "S"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "recip_req",
+      "recip_r1",
+      "recip_r2"
+     ],
+     "focus": "recip_req"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Series Circuit",
+     "items": [
+      {
+       "id": "s1",
+       "text": "Single current path"
+      },
+      {
+       "id": "s2",
+       "text": "R_eq = R_1 + R_2"
+      },
+      {
+       "id": "s3",
+       "text": "Total resistance increases"
+      }
+     ]
+    },
+    "right": {
+     "title": "Parallel Circuit",
+     "items": [
+      {
+       "id": "p1",
+       "text": "Independent branches"
+      },
+      {
+       "id": "p2",
+       "text": "1/R_eq = 1/R_1 + 1/R_2"
+      },
+      {
+       "id": "p3",
+       "text": "Total resistance decreases"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "s1",
+      "s2",
+      "s3"
+     ],
+     "focus": "s2"
+    },
+    {
+     "show": [
+      "p1",
+      "p2",
+      "p3"
+     ],
+     "focus": "p2"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "entries": [
+  {
+   "id": "physics-class12-ohm-s-law-series-and-parallel-resistors",
+   "title": "Ohm's Law: Series and Parallel Resistors",
+   "subject": "physics",
+   "level": "class12",
+   "syllabus": "NCERT/CBSE",
+   "unit": "Current Electricity",
+   "aliases": [
+    "ohm's law",
+    "resistors in series",
+    "resistors in parallel",
+    "series and parallel circuits",
+    "Ohm's law and resistors in series and parallel"
+   ],
+   "lessonId": "ohms-law-series-parallel",
+   "review": {
+    "status": "unreviewed"
+   },
+   "history": [
+    {
+     "status": "unreviewed",
+     "at": "2026-12-13T10:44:57.426Z",
+     "notes": "added"
+    }
+   ]
+  },
+  {
+   "id": "physics-class11-newton-s-laws-of-motion",
+   "title": "Newton's Laws of Motion",
+   "subject": "physics",
+   "level": "class11",
+   "syllabus": "NCERT/CBSE",
+   "unit": "Laws of Motion",
+   "aliases": [
+    "newton's three laws",
+    "laws of motion",
+    "inertia",
+    "Newton's laws of motion"
+   ],
+   "lessonId": "newtons-laws-of-motion",
+   "review": {
+    "status": "unreviewed"
+   },
+   "history": [
+    {
+     "status": "unreviewed",
+     "at": "2026-12-13T10:44:57.512Z",
+     "notes": "added"
+    }
+   ]
+  },
+  {
+   "id": "physics-class11-how-satellites-orbit-earth",
+   "title": "How Satellites Orbit Earth",
+   "subject": "physics",
+   "level": "class11",
+   "syllabus": "NCERT/CBSE",
+   "unit": "Gravitation",
+   "aliases": [
+    "kepler's laws",
+    "satellite orbits",
+    "orbital motion",
+    "How satellites orbit the Earth and Kepler's laws"
+   ],
+   "lessonId": "satellite-orbits-kepler",
+   "review": {
+    "status": "unreviewed"
+   },
+   "history": [
+    {
+     "status": "unreviewed",
+     "at": "2026-12-13T10:44:57.583Z",
+     "notes": "added"
+    }
+   ]
+  },
+  {
+   "id": "physics-class12-electromagnetic-induction-and-faraday-s-law",
+   "title": "Electromagnetic Induction and Faraday's Law",
+   "subject": "physics",
+   "level": "class12",
+   "syllabus": "NCERT/CBSE",
+   "unit": "Electromagnetic Induction",
+   "aliases": [
+    "faraday's law",
+    "lenz's law",
+    "induced emf",
+    "Electromagnetic induction and Faraday's law"
+   ],
+   "lessonId": "electromagnetic-induction",
+   "review": {
+    "status": "unreviewed"
+   },
+   "history": [
+    {
+     "status": "unreviewed",
+     "at": "2026-12-13T10:44:57.656Z",
+     "notes": "added"
+    }
+   ]
+  },
+  {
+   "id": "biology-class12-how-dna-replication-works",
+   "title": "How DNA Replication Works",
+   "subject": "biology",
+   "level": "class12",
+   "syllabus": "NCERT/CBSE",
+   "unit": "Molecular Basis of Inheritance",
+   "aliases": [
+    "dna replication",
+    "semiconservative replication",
+    "How DNA replication works"
+   ],
+   "lessonId": "dna-replication",
+   "review": {
+    "status": "unreviewed"
+   },
+   "history": [
+    {
+     "status": "unreviewed",
+     "at": "2026-12-13T10:44:57.726Z",
+     "notes": "added"
+    }
+   ]
+  }
+ ]
+}

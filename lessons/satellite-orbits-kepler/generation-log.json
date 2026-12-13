@@ -1,0 +1,162 @@
+{
+ "request": {
+  "topic": "How satellites orbit the Earth and Kepler's laws",
+  "level": "class11",
+  "notes": null,
+  "cache": "shared",
+  "prompts": "2026-12-13"
+ },
+ "id": "satellite-orbits-kepler",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-13T10:29:51.602Z",
+ "calls": 4,
+ "attempts": 4,
+ "outcome": "ok",
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "role": "writer",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 79.045,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 7223,
+   "inputTokens": 3991,
+   "outputTokens": 3232,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "role": "examiner",
+   "model": "gemini-4-hydrogen",
+   "version": "gemini-4-hydrogen",
+   "seconds": 20.287,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 9408,
+   "inputTokens": 3890,
+   "outputTokens": 1058,
+   "thinkingTokens": 4460,
+   "thinking": "default"
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 85.233,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 9909,
+   "inputTokens": 7864,
+   "outputTokens": 2045,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "4. Fixing the remaining rule problems",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 38.431,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 8591,
+   "inputTokens": 7617,
+   "outputTokens": 974,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  }
+ ],
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "storyboard scenes[0] (hook) and lesson scenes[0]",
+    "problem": "The lesson visual calls for a mountain launching cannonballs at increasing speeds until one orbits Earth, and the storyboard cues reference cannon, orbit_path, and perpetual_fall, but the storyboard scene kind is title, which only renders text and a subtitle.",
+    "fix": "Change hook in the storyboard to a visual diagram or animation scene containing the mountain, cannonball trajectories, and orbital path matching the cue IDs."
+   },
+   {
+    "severity": "error",
+    "area": "structure",
+    "where": "lesson scenes[3] (velocity_calc) and storyboard scenes[3]",
+    "problem": "The narration says setting gravitational force equal to centripetal force yields the formula and that the satellite's mass cancels out, but neither the narration nor the storyboard shows the intermediate equation GM_E*m/r^2 = m*v_o^2/r before jumping to v_o = sqrt(GM_E/r).",
+    "fix": "Present the force-balance equation GM_E*m/r^2 = m*v_o^2/r first and explicitly show m cancelling on both sides before introducing v_o = sqrt(GM_E/r)."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard scenes[3] (velocity_calc) and lesson scenes[3]",
+    "problem": "The storyboard defines and cues a numerical worked example (G = 6.674e-11, M_E = 5.972e+24, r = 6670000, giving v_o around 7730 m/s), but the narration never mentions or explains this worked example, and the numbers are cumbersome for mental calculation.",
+    "fix": "Add narration walking through the worked example (ideally using simpler rounded values or surface values v_o = sqrt(g*R_E)) or remove the unnarrated example from the storyboard."
+   },
+   {
+    "severity": "warning",
+    "area": "omission",
+    "where": "storyboard scenes[5] (kepler_areas) and quiz",
+    "problem": "Kepler's third law (T^2 proportional to a^3) is only mentioned verbally in kepler_areas and is required quantitatively in the quiz, but the storyboard never displays the mathematical relation or compares orbits of different semi-major axes.",
+    "fix": "Display the relation T^2 proportional to a^3 visually (for example, alongside a second orbit of larger semi-major axis and longer period) before the quiz."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard scenes[2] (forces_scene) and lesson scenes[2]",
+    "problem": "The cues in forces_scene reference orbital_speed and satellite, which are missing or lack IDs in the scene data, and the force arrow points straight down rather than toward the center of a curved Earth/orbit as described in the narration.",
+    "fix": "Add id: satellite to the object, include the tangential velocity element orbital_speed and Earth's center, and align the gravitational force arrow radially inward toward Earth's center."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "storyboard scenes[1] (basics) and lesson scenes[1]",
+    "problem": "The lesson visual specifies showing Earth's curved surface with an 8 km horizontal vector and a 5 m vertical drop, whereas the storyboard uses a text-only flow chart.",
+    "fix": "Replace or pair the flow boxes with a geometric diagram illustrating the 8 km horizontal distance, 5 m drop, and Earth's curvature."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "lesson scenes[5] (kepler_areas) narration",
+    "problem": "The narration says Kepler's second law proves that areal velocity remains strictly constant, whereas Kepler's second law states this empirical observation (it is proved by conservation of angular momentum).",
+    "fix": "Change 'proves' to 'states' and optionally note that constant areal velocity follows from conservation of angular momentum."
+   },
+   {
+    "severity": "warning",
+    "area": "terms",
+    "where": "lesson keywords (gravitational force) ",
+    "problem": "The definition says 'proportional to their mass and inverse distance squared', which is imprecise because gravitational force is proportional to the product of the two masses.",
+    "fix": "Update the meaning to 'The attractive force between two masses, proportional to the product of their masses and inversely proportional to the square of the distance between them.'"
+   }
+  ],
+  "levelFit": 7,
+  "summary": "The physics concepts and calculations (8 km/s, 5 m drop per 8 km, F_g around 8900 N, v_o around 7730 m/s, and the quiz factor of 8) are factually sound and appropriate for Class 11, but the lesson needs visual/structural fixes: the hook is a title card despite animation cues, the derivation of v_o skips the force-balance equation where mass cancels, the worked example in the storyboard is not narrated, and Kepler's third law is not shown visually before the quiz."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: storyboard forces_scene (forces): cues[0].show: \"satellite\" is not an id in this scene",
+    "rule: storyboard forces_scene (forces): cues[0].focus: \"satellite\" is not an id in this scene",
+    "rule: storyboard forces_scene (forces): cues[2].show: \"orbital_speed\" is not an id in this scene",
+    "rule: storyboard velocity_calc (equation): the worked example works out to 7730 m/s; the narration of this scene must say that result (as words, e.g. \"seven thousand seven hundred thirty\")",
+    "rule: storyboard kepler_areas (orbit): cues[0].focus: \"sat_elliptical\" is highlighted, but sentence 1 (\"Kepler's second law proves that areal velocity remains strictly constant.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard kepler_areas (orbit): cues[1].show: \"equalAreas\" is not an id in this scene",
+    "picture (storyboard scenes[0] (hook) and lesson scenes[0]): The lesson visual calls for a mountain launching cannonballs at increasing speeds until one orbits Earth, and the storyboard cues reference cannon, orbit_path, and perpetual_fall, but the storyboard scene kind is title, which only renders text and a subtitle. Fix: Change hook in the storyboard to a visual diagram or animation scene containing the mountain, cannonball trajectories, and orbital path matching the cue IDs.",
+    "structure (lesson scenes[3] (velocity_calc) and storyboard scenes[3]): The narration says setting gravitational force equal to centripetal force yields the formula and that the satellite's mass cancels out, but neither the narration nor the storyboard shows the intermediate equation GM_E*m/r^2 = m*v_o^2/r before jumping to v_o = sqrt(GM_E/r). Fix: Present the force-balance equation GM_E*m/r^2 = m*v_o^2/r first and explicitly show m cancelling on both sides before introducing v_o = sqrt(GM_E/r)."
+   ]
+  },
+  {
+   "step": "4. Fixing the remaining rule problems",
+   "problems": [
+    "rule: scenes[3]: this sentence has 27 words; keep every sentence to 21 words or fewer: \"We equate gravity to centripetal force: big G times Earth mass times satellite mass divided by radius squared equals satellite mass times velocity squared divided by radius.\""
+   ]
+  }
+ ],
+ "finished": "2026-12-13T10:33:34.695Z",
+ "tokens": 35131,
+ "cost": "0 (Gemini free tier, no billing)"
+}

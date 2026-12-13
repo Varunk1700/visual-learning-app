@@ -1,0 +1,245 @@
+{
+ "request": {
+  "topic": "Ohm's law and resistors in series and parallel",
+  "level": "class12",
+  "notes": null,
+  "cache": "shared",
+  "prompts": "2026-12-13"
+ },
+ "id": "ohms-law-series-parallel",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-13T10:21:14.943Z",
+ "calls": 4,
+ "attempts": 5,
+ "outcome": "ok",
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "role": "writer",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 48.93,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 7918,
+   "inputTokens": 3992,
+   "outputTokens": 3926,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "role": "examiner",
+   "model": "gemini-4-hydrogen",
+   "version": "gemini-4-hydrogen",
+   "seconds": 29.721,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 11890,
+   "inputTokens": 4588,
+   "outputTokens": 1193,
+   "thinkingTokens": 6109,
+   "thinking": "default"
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 37.985,
+   "cached": false,
+   "attempts": 1,
+   "tokens": 12016,
+   "inputTokens": 9032,
+   "outputTokens": 2984,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "4. Fixing the remaining rule problems",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 52.227,
+   "cached": false,
+   "attempts": 2,
+   "tokens": 10901,
+   "inputTokens": 9025,
+   "outputTokens": 1876,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  }
+ ],
+ "localRepair": {
+  "problemsBefore": 25,
+  "problemsAfter": 3,
+  "repairs": [
+   {
+    "scene": "ohms_law",
+    "kind": "id-format",
+    "from": "I",
+    "to": "i",
+    "references": 2
+   },
+   {
+    "scene": "ohms_law",
+    "kind": "id-format",
+    "from": "V",
+    "to": "v",
+    "references": 1
+   },
+   {
+    "scene": "ohms_law",
+    "kind": "id-format",
+    "from": "R",
+    "to": "r",
+    "references": 1
+   },
+   {
+    "scene": "series_calc",
+    "kind": "id-format",
+    "from": "R_s",
+    "to": "r_s",
+    "references": 2
+   },
+   {
+    "scene": "series_calc",
+    "kind": "id-format",
+    "from": "R_1",
+    "to": "r_1",
+    "references": 1
+   },
+   {
+    "scene": "series_calc",
+    "kind": "id-format",
+    "from": "R_2",
+    "to": "r_2",
+    "references": 1
+   },
+   {
+    "scene": "parallel_calc",
+    "kind": "id-format",
+    "from": "R_p",
+    "to": "r_p",
+    "references": 2
+   },
+   {
+    "scene": "parallel_calc",
+    "kind": "id-format",
+    "from": "R_a",
+    "to": "r_a",
+    "references": 1
+   },
+   {
+    "scene": "parallel_calc",
+    "kind": "id-format",
+    "from": "R_b",
+    "to": "r_b",
+    "references": 1
+   },
+   {
+    "scene": "basics",
+    "kind": "focus-moved",
+    "cue": 0,
+    "from": "voltmeter",
+    "to": "battery"
+   }
+  ],
+  "firstDraft": "out/drafts/ohms-law-series-parallel-first-draft.json"
+ },
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "terms",
+    "where": "Scene ohms_law (narration) and keywords",
+    "problem": "The narration states 'exactly two amperes of charge flow through each second', which confuses current (amperes = coulombs per second) with electric charge (coulombs). Additionally, the keyword definition of Ohm's law omits that physical conditions such as temperature must remain constant.",
+    "fix": "Change the narration to 'a current of two amperes flows, meaning two coulombs of charge pass through each second', and update the Ohm's law definition to specify 'at constant temperature and physical conditions'."
+   },
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "Lesson metadata (source) and quiz/scope",
+    "problem": "The cited source 'NCERT Physics Class 12, Chapter 3: Current Electricity, Section 3.3 to 3.6' covers currents in conductors, Ohm's law, drift of electrons, and limitations of Ohm's law; it does not cover series and parallel combinations of resistors (which was Section 3.10 in older Class 12 NCERT editions and is primarily in Class 10).",
+    "fix": "Cite NCERT Class 12 Chapter 3 Section 3.4 for Ohm's law and the correct section for resistor combinations (Section 3.10 in pre-2023 Class 12 NCERT or Class 10 Chapter 11)."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "Storyboard scene hook",
+    "problem": "The lesson's visual description calls for a split display showing two identical batteries powering two bulbs in series versus parallel, but the storyboard uses a plain 'title' scene with text only and displays no circuits.",
+    "fix": "Replace the title card in the storyboard with a side-by-side visual of two identical batteries powering two bulbs in series (dim) and two bulbs in parallel (bright)."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "Storyboard scene series_calc",
+    "problem": "The formula tokens define 'R_eq' while the example result uses 'R_s', and the storyboard omits the 1 A current calculation and proportional voltage division described in the narration and lesson visual.",
+    "fix": "Use 'R_eq' consistently across both tokens and example, and add the step calculating 'I = V / R_eq = 12 / 12 = 1 A' along with the branch voltages 'V_1 = 4 V' and 'V_2 = 8 V'."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "Storyboard scene parallel_calc",
+    "problem": "The lesson visual specifies calculating equivalent resistance via the reciprocal sum, but the storyboard shows the two-resistor product-over-sum formula '(R_1 × R_2) / (R_1 + R_2)' and uses mismatched variable names 'R_a', 'R_b', and 'R_p' in the example instead of 'R_1', 'R_2', and 'R_eq'.",
+    "fix": "Display '1/R_eq = 1/R_1 + 1/R_2' in the formula tokens, match the symbols 'R_1', 'R_2', and 'R_eq' in the example, and show '1/6 + 1/3 = 1/2' yielding 'R_eq = 2 Ω'."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "Storyboard scene parallel_circuit",
+    "problem": "The narration highlights that total current splits across the parallel branches, yet the storyboard includes only a voltmeter (no ammeters to show current splitting), and the first cue sets 'focus: \"voltmeter\"' even though 'voltmeter' is not in its 'show' array.",
+    "fix": "Include 'voltmeter' in the first cue's 'show' array and add ammeters in the main path and branches to illustrate current division."
+   },
+   {
+    "severity": "warning",
+    "area": "structure",
+    "where": "Storyboard scene recap",
+    "problem": "The recap displays the reciprocal formula '1/R_eq = 1/R_1 + 1/R_2', which was never shown or explained in scene parallel_calc.",
+    "fix": "Introduce and use '1/R_eq = 1/R_1 + 1/R_2' in parallel_calc before summarizing it in recap."
+   },
+   {
+    "severity": "error",
+    "area": "level",
+    "where": "Overall lesson (basics, series_circuit, parallel_circuit, series_calc, parallel_calc, ohms_law_visual_mismatch_in_ohms_law_too: wait no, keep clean) -> Overall lesson",
+    "problem": "The lesson is pitched at a middle-school level ('electrical push', 'charges squeeze through') and states equivalent resistance formulas without deriving them from V = V_1 + V_2 (series) and I = I_1 + I_2 (parallel), falling short of Class 12 board-exam depth.",
+    "fix": "Replace informal analogies with precise Class 12 explanations and show the brief algebraic derivations of R_eq = R_1 + R_2 from V = V_1 + V_2 and 1/R_eq = 1/R_1 + 1/R_2 from I = I_1 + I_2."
+   }
+  ],
+  "levelFit": 4,
+  "summary": "The calculations and quiz are mathematically accurate, but the lesson has an incorrect unit statement ('two amperes ... each second'), an inaccurate NCERT section citation, multiple storyboard mismatches (missing hook circuits, mismatched formula symbols, omitted current calculation, and product-over-sum instead of reciprocal sum), and lacks the derivations and textbook rigor expected at Class 12."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: scenes[1]: title: up to 30 characters",
+    "rule: scenes[6]: title: up to 30 characters",
+    "rule: storyboard parallel_circuit (circuit): cues[0].focus: \"voltmeter\" is highlighted, but sentence 1 (\"Connect resistors in parallel, and each path joins the same battery terminals directly.\") doesn't talk about it; focus what the sentence explains",
+    "terms (Scene ohms_law (narration) and keywords): The narration states 'exactly two amperes of charge flow through each second', which confuses current (amperes = coulombs per second) with electric charge (coulombs). Additionally, the keyword definition of Ohm's law omits that physical conditions such as temperature must remain constant. Fix: Change the narration to 'a current of two amperes flows, meaning two coulombs of charge pass through each second', and update the Ohm's law definition to specify 'at constant temperature and physical conditions'.",
+    "facts (Lesson metadata (source) and quiz/scope): The cited source 'NCERT Physics Class 12, Chapter 3: Current Electricity, Section 3.3 to 3.6' covers currents in conductors, Ohm's law, drift of electrons, and limitations of Ohm's law; it does not cover series and parallel combinations of resistors (which was Section 3.10 in older Class 12 NCERT editions and is primarily in Class 10). Fix: Cite NCERT Class 12 Chapter 3 Section 3.4 for Ohm's law and the correct section for resistor combinations (Section 3.10 in pre-2023 Class 12 NCERT or Class 10 Chapter 11).",
+    "picture (Storyboard scene hook): The lesson's visual description calls for a split display showing two identical batteries powering two bulbs in series versus parallel, but the storyboard uses a plain 'title' scene with text only and displays no circuits. Fix: Replace the title card in the storyboard with a side-by-side visual of two identical batteries powering two bulbs in series (dim) and two bulbs in parallel (bright).",
+    "picture (Storyboard scene series_calc): The formula tokens define 'R_eq' while the example result uses 'R_s', and the storyboard omits the 1 A current calculation and proportional voltage division described in the narration and lesson visual. Fix: Use 'R_eq' consistently across both tokens and example, and add the step calculating 'I = V / R_eq = 12 / 12 = 1 A' along with the branch voltages 'V_1 = 4 V' and 'V_2 = 8 V'.",
+    "picture (Storyboard scene parallel_calc): The lesson visual specifies calculating equivalent resistance via the reciprocal sum, but the storyboard shows the two-resistor product-over-sum formula '(R_1 × R_2) / (R_1 + R_2)' and uses mismatched variable names 'R_a', 'R_b', and 'R_p' in the example instead of 'R_1', 'R_2', and 'R_eq'. Fix: Display '1/R_eq = 1/R_1 + 1/R_2' in the formula tokens, match the symbols 'R_1', 'R_2', and 'R_eq' in the example, and show '1/6 + 1/3 = 1/2' yielding 'R_eq = 2 Ω'.",
+    "level (Overall lesson (basics, series_circuit, parallel_circuit, series_calc, parallel_calc, ohms_law_visual_mismatch_in_ohms_law_too: wait no, keep clean) -> Overall lesson): The lesson is pitched at a middle-school level ('electrical push', 'charges squeeze through') and states equivalent resistance formulas without deriving them from V = V_1 + V_2 (series) and I = I_1 + I_2 (parallel), falling short of Class 12 board-exam depth. Fix: Replace informal analogies with precise Class 12 explanations and show the brief algebraic derivations of R_eq = R_1 + R_2 from V = V_1 + V_2 and 1/R_eq = 1/R_1 + 1/R_2 from I = I_1 + I_2."
+   ]
+  },
+  {
+   "step": "4. Fixing the remaining rule problems",
+   "problems": [
+    "rule: scenes[2]: this sentence has 25 words; keep every sentence to 21 words or fewer: \"For a twelve volt source across a six ohm resistor, a current of two amperes flows, meaning two coulombs of charge pass through each second.\"",
+    "rule: scenes[3]: this sentence has 22 words; keep every sentence to 21 words or fewer: \"Conservation of energy requires the total potential drop to equal the sum of individual drops: V equals V one plus V two.\"",
+    "rule: storyboard series_circuit (parts): cues[0].focus: \"source\" is highlighted, but sentence 1 (\"In series, components link consecutively along a single loop, ensuring an identical current flows through each resistor.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard parallel_circuit (circuit): cues[0].focus: \"battery\" is highlighted, but sentence 1 (\"In a parallel network, each resistor connects across common junction nodes, subjecting every branch to the same potential difference.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard parallel_circuit (circuit): cues[2].focus: \"voltmeter\" is highlighted, but sentence 3 (\"Substituting Ohm's law proves the reciprocal equivalent resistance equals the sum of individual reciprocals.\") doesn't talk about it; focus what the sentence explains",
+    "rule: storyboard parallel_calc (equation): the worked example works out to 0.5 S; the narration of this scene must say that result (as words, e.g. \"zero point five\")"
+   ]
+  }
+ ],
+ "finished": "2026-12-13T10:24:15.369Z",
+ "tokens": 42725,
+ "cost": "0 (Gemini free tier, no billing)"
+}
