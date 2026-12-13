@@ -78,7 +78,7 @@ switch (command) {
     console.log(JSON.stringify({ ...e, changedSinceApproval: e.review?.status === "approved" && !library.live(e) }, null, 1));
     console.log(`\nObjective: ${lesson?.objective}\nSource: ${lesson?.source}`);
     for (const p of lesson?.generated?.examiner?.problems ?? []) console.log(`  examiner ${p.severity} (${p.area}): ${p.problem}`);
-    console.log(`\nWatch it at http://127.0.0.1:4321/#/lesson/${lessonId} (signed in as the account that made it).`);
+    console.log(`\nWatch it before deciding: out/${lessonId}.mp4 (or in the web app, signed in as the account that made it).`);
     break;
   }
   case "approve": decide("approved"); break;
