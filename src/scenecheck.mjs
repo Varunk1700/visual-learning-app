@@ -126,7 +126,10 @@ export function sayings(x) {
     const th = Math.floor(whole / 1000), rest = whole % 1000;
     let w = (th ? `${under1000(th)} thousand` : "") + (rest || !th ? `${th ? " " : ""}${under1000(rest)}` : "");
     if (frac) w += " point " + String(frac).padStart(2, "0").replace(/0$/, "").split("").map((d) => ONES[+d]).join(" ");
-    out.add(w); out.add(w.replace(/-/g, " ")); out.add(w.replace(/ and /g, " ")); out.add(w.replace(/ and /g, " ").replace(/-/g, " "));
+    const forms = [w];
+    // "five thousand and forty": a narrator may join the thousands and a number under a hundred with "and".
+    if (th && rest && rest < 100) forms.push(w.replace(` thousand `, " thousand and "));
+    for (const f of forms) { out.add(f); out.add(f.replace(/-/g, " ")); out.add(f.replace(/ and /g, " ")); out.add(f.replace(/ and /g, " ").replace(/-/g, " ")); }
   }
   return [...out];
 }
@@ -218,7 +221,11 @@ export function checkScenes(board, lesson, lines, seen) {
       case "compare":
         for (const side of ["left", "right"]) {
           if (!str(d[side]?.title, 26)) bad(at, `${side}.title up to 26 characters`);
-          list(d[side]?.items, 1, 5, `${side}.items`).forEach((x, i) => item(`${side}.items[${i}]`, x, 60, "text"));
+          list(d[side]?.items, 1, 5, `${side}.items`).forEach((x, i) => {
+            item(`${side}.items[${i}]`, x, 60, "text");
+            // A sentence naming the side ("round robin ...") talks about that side's items too.
+            if (items.has(x?.id) && typeof d[side]?.title === "string") items.set(x.id, `${items.get(x.id)} ${d[side].title}`);
+          });
         }
         break;
       case "equation": {
@@ -386,7 +393,12 @@ export function checkScenes(board, lesson, lines, seen) {
 const STOP = new Set(["the", "and", "for", "with", "from", "into", "that", "this", "than", "then", "each", "your", "their", "what", "when", "where", "which"]);
 // Words of 3+ letters, and short names with digits such as "p1" or "co2".
 const words = (s) => String(s ?? "").toLowerCase().normalize("NFKD").match(/[a-z0-9]+/g)?.filter((w) => !STOP.has(w) && (w.length >= 3 || /\d/.test(w) && /[a-z]/.test(w))) ?? [];
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function shares(label, sentence) {
+  // A number in the label is talked about when the sentence says it, in figures or in words ("0.2", "zero point two").
+  const said = String(sentence ?? "").toLowerCase().replace(/-/g, " ");
+  for (const n of String(label ?? "").match(/\d+(?:\.\d+)?/g) ?? [])
+    if (sayings(Number(n)).some((s) => new RegExp(`(^|[^a-z0-9.])${escapeRe(s.replace(/-/g, " "))}($|[^a-z0-9])`).test(said))) return true;
   const a = words(label);
   if (!a.length) return true; // a pure symbol such as "F": nothing to compare
   const b = words(sentence);

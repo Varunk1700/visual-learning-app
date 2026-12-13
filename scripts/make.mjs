@@ -188,7 +188,9 @@ const rules = (l, b) => {
   const p = [...checkLesson(l, { hook: true })];
   if (l.scenes[1]?.id !== "basics") p.push('scenes[1]: the second scene must have id "basics" and start from the base of the topic');
   if (notes && !Array.isArray(l.beyondNotes)) p.push("beyondNotes: a list (can be empty) of what the lesson adds beyond the student's notes");
-  if (!p.some((x) => x.startsWith("scenes"))) p.push(...checkBoard(b, l));
+  // The storyboard is checked even when the script has problems, so one fix sees them all; only a script
+  // too broken to compare against (no narration to split) leaves the storyboard for the next round.
+  try { p.push(...checkBoard(b, l)); } catch (e) { if (!p.length) p.push(`storyboard: could not be checked (${e.message})`); }
   const kinds = new Set((b?.scenes ?? []).map((s) => s?.kind));
   for (const [re, kind, msg] of MADE_FOR) if (re.test(topic) && !kinds.has(kind)) p.push(`storyboard: ${msg}`);
   return p;

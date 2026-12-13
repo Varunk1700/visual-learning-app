@@ -126,3 +126,20 @@ test("science kinds: the code does the circuit and orbit arithmetic", () => {
   assert.match(iss.periodText[0], /^9[0-9](\.\d+)? minutes$/); // the ISS: about 92 minutes
   assert.match(iss.periodText[1], /^23\.9\d* hours$/); // geostationary: one sidereal day
 });
+
+test("a number is accepted however a narrator says it: with 'and', or as words for a label's number", () => {
+  assert.ok(sayings(5040).includes("five thousand and forty"));
+  assert.ok(sayings(1050).includes("one thousand and fifty"));
+  // A highlighted label "0.2" is what a sentence saying "zero point two" talks about.
+  const b = copy(), vs = sceneOf(b, "vs");
+  vs.data.right.items[0].text = "Each turn: 0.2 s";
+  const l = structuredClone(lesson);
+  l.scenes.find((s) => s.id === "vs").narration = l.scenes.find((s) => s.id === "vs").narration.replace("Round robin gives every job a short turn.", "Here every job runs for zero point two seconds at a go.");
+  assert.deepEqual(checkScenes(b, l, linesOf(l)).filter((p) => p.includes("doesn't talk about")), []);
+});
+
+test("an item in a comparison is named by its side's title too", () => {
+  const b = copy();
+  sceneOf(b, "vs").data.right.items[0].text = "Fair to all";
+  assert.deepEqual(problems(b), [], "\"Round robin\" in the sentence names the Round-Robin side");
+});

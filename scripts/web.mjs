@@ -22,7 +22,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { LEVELS } from "../src/levels.mjs";
 import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/accounts.mjs";
 import { askJson, MODEL, JUDGE, pacificDay } from "../src/gemini.mjs";
-import { checkQuota, lessonNeeds } from "../src/quota.mjs";
+import { checkQuota, lessonNeeds, LIMIT_NOTE } from "../src/quota.mjs";
 import { extractionVersion, readPdfText, savePdfText } from "../src/pdfcache.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,8 +70,10 @@ async function listLessons(ids) {
     if (!(await exists(path.join(ROOT, "lessons", id, "lesson.json")))) continue;
     const media = await mediaOf(id);
     if (!media) continue;
-    const lesson = await readJson(path.join(ROOT, "lessons", id, "lesson.json"));
-    const timing = await readJson(path.join(ROOT, "lessons", id, "timing.json"));
+    // One damaged lesson file hides that lesson, not the whole list.
+    const lesson = await readJson(path.join(ROOT, "lessons", id, "lesson.json")).catch(() => null);
+    const timing = await readJson(path.join(ROOT, "lessons", id, "timing.json")).catch(() => null);
+    if (!lesson || !timing) continue;
     const made = (await stat(path.join(ROOT, "lessons", id, "lesson.json"))).mtimeMs;
     const times = await readJson(path.join(ROOT, "lessons", id, "made.json")).catch(() => null);
     out.push({ id, title: lesson.title, objective: lesson.objective, level: lesson.level, duration: timing.duration, media, made, generated: Boolean(lesson.generated),
@@ -204,7 +206,7 @@ function friendly(message) {
   if (/free requests for today|out of free quota|quota/i.test(m))
     return `Today's free Gemini limit is used up${hours ? `; it resets in about ${hours} hours (midnight Pacific time)` : ""}.`
       + `${/stay independent/.test(m) ? " KRWAL does not switch to another model, so the lesson is still checked by a different model than the one that wrote it." : ""}`
-      + " Your notes are kept on this page, so try again then.";
+      + " Your notes are kept on this page, so try again then. " + LIMIT_NOTE;
   if (/429|rate|too many requests/i.test(m)) return "Gemini is busy right now. Wait a minute, then try again.";
   return m;
 }
@@ -290,10 +292,12 @@ async function pdfToText(pdf, account) {
   return { ...out, seconds: r.seconds, cached: false };
 }
 
+/** An error that is the request's fault: answered with its status and message. */
+const bad = (status, message) => Object.assign(new Error(message), { status });
+/** A request's JSON body. Bytes are joined before decoding, so a character split between chunks stays whole. */
 async function body(req) {
-  let text = "";
-  for await (const chunk of req) { text += chunk; if (text.length > 80000) throw new Error("too large"); }
-  return JSON.parse(text || "{}");
+  const raw = await bytes(req, 200_000).catch(() => { throw bad(413, "That request is too large."); });
+  try { return JSON.parse(raw.toString("utf8") || "{}") ?? {}; } catch { throw bad(400, "That request is not valid JSON."); }
 }
 
 async function serveFile(res, file, req) {
@@ -303,7 +307,10 @@ async function serveFile(res, file, req) {
   // Audio and video need byte ranges, so the browser can seek.
   const range = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
   if (range) {
-    const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), info.size - 1) : info.size - 1;
+    // "bytes=-500" asks for the last 500 bytes.
+    const suffix = !range[1] && range[2];
+    const start = suffix ? Math.max(0, info.size - Number(range[2])) : range[1] ? Number(range[1]) : 0;
+    const end = suffix || !range[2] ? info.size - 1 : Math.min(Number(range[2]), info.size - 1);
     if (start > end || start >= info.size) return res.writeHead(416, { "content-range": `bytes */${info.size}` }).end();
     res.writeHead(206, { "content-type": type, "content-range": `bytes ${start}-${end}/${info.size}`, "accept-ranges": "bytes", "content-length": end - start + 1 });
     return createReadStream(file, { start, end }).pipe(res);
@@ -315,7 +322,8 @@ async function serveFile(res, file, req) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
-    const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    let parts;
+    try { parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch { return send(res, 400, { error: "bad address" }); }
 
     const user = me(req);
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "not allowed" });
@@ -381,8 +389,10 @@ const server = http.createServer(async (req, res) => {
       if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
       // The job exists before this request is answered, so the reply already describes it.
       const id = await freeId(topic);
-      await accounts.setOwner(id, user.id);
+      // Another request may have started a lesson while this one waited: check again, then start with no wait in between.
+      if (job?.state === "running") return send(res, 409, { error: job.owner === user.id ? "Your lesson is still being made. Wait for it, or cancel it." : "Another lesson is being made on this computer. Try again in a few minutes." });
       makeLesson(id, topic, level, notes, user.id, b.fromPdf ? 4 : 5).catch((e) => fail(String(e.message ?? e)));
+      await accounts.setOwner(id, user.id);
       return send(res, 202, jobView());
     }
     if (url.pathname === "/api/cancel" && req.method === "POST") {
@@ -423,7 +433,7 @@ const server = http.createServer(async (req, res) => {
     if (!file.startsWith(WEB + path.sep)) return send(res, 403, { error: "not allowed" });
     return serveFile(res, file, req);
   } catch (e) {
-    send(res, 500, { error: String(e.message ?? e) });
+    send(res, e.status ?? 500, { error: String(e.message ?? e) });
   }
 });
 
