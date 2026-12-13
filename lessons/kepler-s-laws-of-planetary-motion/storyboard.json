@@ -1,5 +1,6 @@
 {
  "style": "scenes",
+ "theme": "ink",
  "scenes": [
   {
    "id": "hook",

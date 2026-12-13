@@ -16,6 +16,16 @@ const STROKE_IDS = ["intake", "compression", "power", "exhaust"];
 export const MOTOR_PARTS = ["magnet_n", "magnet_s", "field", "coil", "commutator", "slip_rings", "brushes", "battery", "meter", "force", "axle"];
 export const HEART_PARTS = ["right_atrium", "right_ventricle", "left_atrium", "left_ventricle", "tricuspid_valve", "mitral_valve", "pulmonary_valve", "aortic_valve", "vena_cava", "aorta", "pulmonary_artery", "pulmonary_vein", "septum"];
 const HEART_PHASES = ["atrial_systole", "ventricular_systole", "diastole"];
+export const DNA_PARTS = ["backbone", "base_pairs", "hydrogen_bonds", "adenine", "thymine", "guanine", "cytosine", "template", "helicase", "polymerase", "leading_strand", "lagging_strand", "nucleotides", "fork"];
+const DNA_REPLICATION_ONLY = ["template", "helicase", "polymerase", "leading_strand", "lagging_strand", "nucleotides", "fork"];
+export const MOLECULE_PARTS = { gas: ["particles", "container", "collisions", "pressure", "temperature", "speed"], diffusion: ["particles", "container", "collisions"], reaction: ["reactants", "products", "collisions", "container"] };
+export const WAVE_PARTS = { transverse: ["crest", "trough", "wavelength", "amplitude", "source", "direction", "medium"], longitudinal: ["compression", "rarefaction", "wavelength", "source", "direction", "medium"] };
+export const PENDULUM_PARTS = ["pivot", "string", "bob", "amplitude", "period", "equilibrium", "potential_energy", "kinetic_energy"];
+// Kinds that draw the real thing moving, and kinds that are boxes and lines.
+// The looks in src/scenes.mjs THEMES; a storyboard may name one, otherwise one is picked from the title.
+export const THEME_NAMES = ["ink", "graphite", "chalk", "ember", "plum", "slate"];
+export const REAL_KINDS = ["gears", "forces", "engine", "motorcycle", "circuit", "motor", "heart", "orbit", "dna", "molecules", "wave", "pendulum", "network", "timeline"];
+export const BOX_KINDS = ["list", "parts", "flow", "cycle", "compare"];
 const NOT_FOR = { motor: ["slip_rings", "meter"], generator: ["commutator", "battery", "force"] };
 export const KINDS_GUIDE = `Scene kinds (pick the one whose picture best shows what that scene's narration explains; ids: lowercase letters, digits, _):
 - title: a big question or statement on screen. data {"text": up to 110 chars, "sub": optional, up to 80}. Good for the hook.
@@ -59,15 +69,28 @@ export const KINDS_GUIDE = `Scene kinds (pick the one whose picture best shows w
   {"id","label" up to 16,"kind": "star" or "planet"}, "unit": "AU" (around a star, a in AU, mass in Suns) or "km" (around a planet, a in km from its
   centre, mass in Earths), "mass" optional number, "bodies": [{"id","label" up to 16,"a" number,"e" optional 0-0.9,"size" optional 0.1-20}] 1-5,
   "equalAreas" optional true (shades equal areas swept in equal times on the first body's orbit; give it e of at least 0.3)}. Use real values.
-Use gears, engine, motorcycle, circuit, motor, heart and orbit whenever the topic has those things: they look real, unlike boxes.
+- dna: a real DNA double helix turning in 3D, base pairs coloured A-T and G-C; "replication" opens it at a moving fork with helicase, polymerase and
+  new strands being built. data {"mode": "structure" or "replication", "parts": [{"id": ${DNA_PARTS.join(", ")},"label" optional up to 26,
+  "note" optional up to 40}] 1-7}. template, helicase, polymerase, leading_strand, lagging_strand, nucleotides and fork are for replication only.
+- molecules: real particles bouncing in a glass container: "gas" (speed from temperature, a pressure gauge), "diffusion" (two kinds mixing) or
+  "reaction" (A and B collide and join). data {"mode", "temperature" optional kelvin 20-3000, "molarMass" optional g/mol, "labels" optional {"a","b","product"} up to 16 each,
+  "parts": [{"id","label" optional up to 20,"note" optional up to 40}] 1-5}; ids for gas: ${MOLECULE_PARTS.gas.join(", ")}; diffusion: ${MOLECULE_PARTS.diffusion.join(", ")}; reaction: ${MOLECULE_PARTS.reaction.join(", ")}.
+- wave: a real wave travelling along a rope (transverse) or a long spring (longitudinal) from a vibrating source; the code calculates v = f λ.
+  data {"type": "transverse" or "longitudinal", "wavelength" metres, "frequency" Hz, "parts": [{"id","label" optional up to 22,"note" optional up to 40}] 1-6};
+  ids for transverse: ${WAVE_PARTS.transverse.join(", ")}; longitudinal: ${WAVE_PARTS.longitudinal.join(", ")}.
+- pendulum: a real brass pendulum swinging from a stand, with energy bars; the code calculates T = 2π√(L/g). data {"length" metres 0.05-100,
+  "amplitude" degrees 2-60, "parts": [{"id": ${PENDULUM_PARTS.join(", ")},"label" optional up to 22,"note" optional up to 40}] 1-6}.
+Real kinds (gears, forces, engine, motorcycle, circuit, motor, heart, orbit, dna, molecules, wave, pendulum, network, timeline) draw the real thing
+moving. Every lesson needs at least one real-kind scene, and should use one for every scene whose narration is about that thing; a real kind can be
+used for several scenes, each focusing a different part. Boxes and lines (list, parts, flow, cycle, compare) look cheap: at most 3 scenes.
 Every scene also has "cues": one per sentence of its narration, in order: {"show": [ids that appear as this sentence starts], "focus": an id to highlight, or ""}.
 Make the picture follow the words: show or focus the thing each sentence talks about.`;
 
-export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network", "engine", "motorcycle", "circuit", "motor", "heart", "orbit"];
+export const KINDS = ["title", "list", "parts", "flow", "cycle", "compare", "equation", "chart", "timeline", "gears", "forces", "network", "engine", "motorcycle", "circuit", "motor", "heart", "orbit", "dna", "molecules", "wave", "pendulum"];
 export const ID = /^[a-z0-9_]{1,24}$/;
 const DIRS = ["left", "right", "up", "down"];
 // The word a sentence may use for any item of a kind ("the big gear", "this layer").
-const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage", engine: "engine stroke part", motorcycle: "motorcycle bike part", circuit: "circuit bulb resistor resistance load lamp", motor: "motor generator part", heart: "heart blood phase", orbit: "orbit planet moon body" };
+const NOUN = { gears: "gear teeth", forces: "force push pull", network: "layer neurons nodes", timeline: "time", chart: "value", flow: "step", cycle: "step stage", engine: "engine stroke part", motorcycle: "motorcycle bike part", circuit: "circuit bulb resistor resistance load lamp", motor: "motor generator part", heart: "heart blood phase", orbit: "orbit planet moon body", dna: "dna strand helix", molecules: "particle particles molecule molecules", wave: "wave", pendulum: "pendulum swing" };
 
 // ---- Arithmetic for worked examples: a small parser, never eval ----
 /** Evaluates `expr` (numbers, symbols, + - * / ^, brackets) with `values` { symbol: number }. Throws on anything else. */
@@ -160,6 +183,12 @@ export function computed(scene) {
     const say = (T) => (!km ? `${formatNumber(T)} ${formatNumber(T) === "1" ? "year" : "years"}` : T < 7200 ? `${formatNumber(T / 60)} minutes` : T < 172800 ? `${formatNumber(T / 3600)} hours` : `${formatNumber(T / 86400)} days`);
     return { periods, periodText: periods.map(say), unit: km ? "km" : "AU" };
   }
+  if (scene.kind === "molecules") {
+    const T = d.temperature ?? 300, M = (d.molarMass ?? 28) / 1000;
+    return { T, vrms: Math.sqrt((3 * 8.314 * T) / M) };
+  }
+  if (scene.kind === "wave") return { speed: d.frequency * d.wavelength, period: 1 / d.frequency };
+  if (scene.kind === "pendulum") return { period: 2 * Math.PI * Math.sqrt(d.length / 9.81) };
   if (scene.kind === "forces") {
     const sum = (dir) => d.forces.filter((f) => f.direction === dir).reduce((n, f) => n + f.size, 0);
     const x = sum("right") - sum("left"), y = sum("up") - sum("down");
@@ -176,6 +205,7 @@ export function checkScenes(board, lesson, lines, seen) {
   const str = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
   const num = (v, lo = -Infinity, hi = Infinity) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
   if (!board || typeof board !== "object" || board.style !== "scenes") return ['storyboard: must be an object with "style": "scenes"'];
+  if (board.theme !== undefined && !THEME_NAMES.includes(board.theme)) return [`storyboard.theme: one of ${THEME_NAMES.join(", ")}, or leave it out`];
   const scenes = Array.isArray(board.scenes) ? board.scenes : [];
   const ids = lesson.scenes.map((s) => s.id);
   if (scenes.map((s) => s?.id).join() !== ids.join()) return [`storyboard.scenes: one per scene of the script, same ids, same order (${ids.join(", ")})`];
@@ -359,6 +389,51 @@ export function checkScenes(board, lesson, lines, seen) {
           if (x?.size !== undefined && !num(x.size, 0.1, 20)) bad(at, `bodies[${i}]: size is a number from 0.1 to 20`);
         });
         if (d.equalAreas !== undefined && typeof d.equalAreas !== "boolean") bad(at, "equalAreas is true or left out");
+        break;
+      }
+      case "dna": {
+        if (!["structure", "replication"].includes(d.mode)) bad(at, 'mode is "structure" or "replication"');
+        list(d.parts, 1, 7, "parts").forEach((x, i) => {
+          if (!DNA_PARTS.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${DNA_PARTS.join(", ")}`);
+          if (d.mode !== "replication" && DNA_REPLICATION_ONLY.includes(x.id)) return bad(at, `parts[${i}]: ${x.id} is shown only in "replication" mode`);
+          item(`parts[${i}]`, x, 26, "label", true);
+          if (x.note !== undefined && !str(x.note, 40)) bad(at, `parts[${i}]: note up to 40 characters`);
+        });
+        break;
+      }
+      case "molecules": {
+        const ok = MOLECULE_PARTS[d.mode];
+        if (!ok) { bad(at, 'mode is "gas", "diffusion" or "reaction"'); break; }
+        if (d.temperature !== undefined && !num(d.temperature, 20, 3000)) bad(at, "temperature is kelvin from 20 to 3000");
+        if (d.molarMass !== undefined && !num(d.molarMass, 1, 1000)) bad(at, "molarMass is g/mol from 1 to 1000");
+        if (d.labels !== undefined) for (const k of ["a", "b", "product"]) if (d.labels?.[k] !== undefined && !str(d.labels[k], 16)) bad(at, `labels.${k} up to 16 characters`);
+        list(d.parts, 1, 5, "parts").forEach((x, i) => {
+          if (!ok.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${ok.join(", ")}`);
+          item(`parts[${i}]`, x, 20, "label", true);
+          if (x.note !== undefined && !str(x.note, 40)) bad(at, `parts[${i}]: note up to 40 characters`);
+        });
+        break;
+      }
+      case "wave": {
+        const ok = WAVE_PARTS[d.type];
+        if (!ok) { bad(at, 'type is "transverse" or "longitudinal"'); break; }
+        if (!num(d.wavelength, 1e-12, 1e7)) bad(at, "wavelength is a positive number of metres");
+        if (!num(d.frequency, 1e-3, 1e20)) bad(at, "frequency is a positive number of hertz");
+        list(d.parts, 1, 6, "parts").forEach((x, i) => {
+          if (!ok.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${ok.join(", ")}`);
+          item(`parts[${i}]`, x, 22, "label", true);
+          if (x.note !== undefined && !str(x.note, 40)) bad(at, `parts[${i}]: note up to 40 characters`);
+        });
+        break;
+      }
+      case "pendulum": {
+        if (!num(d.length, 0.05, 100)) bad(at, "length is metres from 0.05 to 100");
+        if (!num(d.amplitude, 2, 60)) bad(at, "amplitude is degrees from 2 to 60");
+        list(d.parts, 1, 6, "parts").forEach((x, i) => {
+          if (!PENDULUM_PARTS.includes(x?.id)) return bad(at, `parts[${i}]: id is one of ${PENDULUM_PARTS.join(", ")}`);
+          item(`parts[${i}]`, x, 22, "label", true);
+          if (x.note !== undefined && !str(x.note, 40)) bad(at, `parts[${i}]: note up to 40 characters`);
+        });
         break;
       }
       case "network":

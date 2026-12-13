@@ -1,5 +1,6 @@
 {
  "style": "scenes",
+ "theme": "chalk",
  "scenes": [
   {
    "id": "hook",
@@ -25,126 +26,73 @@
   },
   {
    "id": "basics",
-   "kind": "compare",
+   "kind": "dna",
    "data": {
-    "left": {
-     "title": "Antiparallel Template",
-     "items": [
-      {
-       "id": "p1",
-       "text": "Parent Strand 3' to 5'"
-      },
-      {
-       "id": "p2",
-       "text": "Parent Strand 5' to 3'"
-      }
-     ]
-    },
-    "right": {
-     "title": "Semiconservative Output",
-     "items": [
-      {
-       "id": "d1",
-       "text": "3'-5' Parent + 5'-3' New"
-      },
-      {
-       "id": "d2",
-       "text": "5'-3' Parent + 3'-5' New"
-      }
-     ]
-    }
-   },
-   "cues": [
-    {
-     "show": [
-      "p1"
-     ],
-     "focus": "p1"
-    },
-    {
-     "show": [
-      "p2"
-     ],
-     "focus": "p2"
-    },
-    {
-     "show": [
-      "d1",
-      "d2"
-     ],
-     "focus": "d1"
-    }
-   ]
-  },
-  {
-   "id": "unwinding",
-   "kind": "parts",
-   "data": {
-    "center": {
-     "id": "ori",
-     "label": "Origin of Replication"
-    },
-    "nodes": [
+    "mode": "structure",
+    "parts": [
      {
-      "id": "dsdna",
-      "label": "Parent Double Helix",
-      "note": "Hydrogen-bonded base pairs"
+      "id": "backbone",
+      "label": "Two antiparallel strands",
+      "note": "Running in opposite directions"
      },
      {
-      "id": "helicase",
-      "label": "Helicase",
-      "note": "Unzips base pairs"
-     },
-     {
-      "id": "fork",
-      "label": "Replication Fork",
-      "note": "Y-shaped unwound region"
-     },
-     {
-      "id": "template_strands",
-      "label": "Single Strands",
-      "note": "Exposed template bases"
-     }
-    ],
-    "links": [
-     {
-      "from": "ori",
-      "to": "helicase",
-      "label": "initiates"
-     },
-     {
-      "from": "dsdna",
-      "to": "helicase",
-      "label": "unwinds"
-     },
-     {
-      "from": "helicase",
-      "to": "fork"
-     },
-     {
-      "from": "fork",
-      "to": "template_strands"
+      "id": "base_pairs",
+      "note": "Each strand templates its partner"
      }
     ]
    },
    "cues": [
     {
-     "show": [
-      "ori",
-      "dsdna"
-     ],
-     "focus": "ori"
+     "show": [],
+     "focus": ""
     },
     {
      "show": [
-      "helicase"
+      "backbone"
+     ],
+     "focus": "backbone"
+    },
+    {
+     "show": [
+      "base_pairs"
+     ],
+     "focus": "base_pairs"
+    }
+   ]
+  },
+  {
+   "id": "unwinding",
+   "kind": "dna",
+   "data": {
+    "mode": "replication",
+    "parts": [
+     {
+      "id": "helicase"
+     },
+     {
+      "id": "hydrogen_bonds"
+     },
+     {
+      "id": "fork",
+      "label": "Y-shaped replication fork"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "helicase",
+      "hydrogen_bonds"
      ],
      "focus": "helicase"
     },
     {
      "show": [
-      "fork",
-      "template_strands"
+      "fork"
      ],
      "focus": "fork"
     }
@@ -152,109 +100,97 @@
   },
   {
    "id": "leading",
-   "kind": "flow",
+   "kind": "dna",
    "data": {
-    "steps": [
+    "mode": "replication",
+    "parts": [
      {
-      "id": "dntp_supply",
+      "id": "polymerase",
+      "label": "DNA polymerase"
+     },
+     {
+      "id": "nucleotides",
       "label": "dNTPs",
-      "note": "Dual role: monomer & energy"
+      "note": "Building blocks and energy"
      },
      {
-      "id": "primase_lead",
-      "label": "RNA Primer",
-      "note": "3' to 5' template"
+      "id": "template",
+      "label": "3′→5′ template"
      },
      {
-      "id": "pol_lead",
-      "label": "DNA Polymerase",
-      "note": "Synthesizes 5' to 3'"
-     },
-     {
-      "id": "lead_strand",
-      "label": "Leading Strand",
-      "note": "Continuous to fork"
+      "id": "leading_strand"
      }
     ]
    },
    "cues": [
     {
      "show": [
-      "pol_lead"
+      "polymerase"
      ],
-     "focus": "pol_lead"
+     "focus": "polymerase"
     },
     {
      "show": [
-      "dntp_supply"
+      "nucleotides"
      ],
-     "focus": "dntp_supply"
+     "focus": "nucleotides"
     },
     {
      "show": [
-      "primase_lead"
+      "template"
      ],
-     "focus": "primase_lead"
+     "focus": "template"
     },
     {
      "show": [
-      "lead_strand"
+      "leading_strand"
      ],
-     "focus": "lead_strand"
+     "focus": "leading_strand"
     }
    ]
   },
   {
    "id": "lagging",
-   "kind": "flow",
+   "kind": "dna",
    "data": {
-    "steps": [
+    "mode": "replication",
+    "parts": [
      {
-      "id": "lag_template",
-      "label": "5' to 3' Template",
-      "note": "Antiparallel orientation"
+      "id": "template",
+      "label": "5′→3′ template"
      },
      {
-      "id": "primase_lag",
-      "label": "Periodic Primers",
-      "note": "Repeated RNA placement"
+      "id": "polymerase"
      },
      {
-      "id": "okazaki",
-      "label": "Okazaki Pieces",
-      "note": "5' to 3' away from fork"
-     },
-     {
-      "id": "lag_strand",
-      "label": "Lagging Strand",
-      "note": "Discontinuous assembly"
+      "id": "lagging_strand",
+      "label": "Okazaki fragments",
+      "note": "Short pieces, built backwards"
      }
     ]
    },
    "cues": [
     {
      "show": [
-      "lag_template"
+      "template"
      ],
-     "focus": "lag_template"
+     "focus": "template"
     },
     {
      "show": [
-      "primase_lag"
+      "polymerase"
      ],
-     "focus": "primase_lag"
+     "focus": "polymerase"
+    },
+    {
+     "show": [],
+     "focus": ""
     },
     {
      "show": [
-      "okazaki"
+      "lagging_strand"
      ],
-     "focus": "okazaki"
-    },
-    {
-     "show": [
-      "lag_strand"
-     ],
-     "focus": "lag_strand"
+     "focus": "lagging_strand"
     }
    ]
   },

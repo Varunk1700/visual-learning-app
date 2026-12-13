@@ -144,3 +144,21 @@ test("an item in a comparison is named by its side's title too", () => {
   sceneOf(b, "vs").data.right.items[0].text = "Fair to all";
   assert.deepEqual(problems(b), [], "\"Round robin\" in the sentence names the Round-Robin side");
 });
+
+test("real-kind rules: nature kinds validate, themes are checked, and every THEMES name is listed", async () => {
+  const { checkScenes, THEME_NAMES, REAL_KINDS, BOX_KINDS, KINDS, computed } = await import("../src/scenecheck.mjs");
+  const { THEMES, themeOf } = await import("../src/scenes.mjs");
+  assert.deepEqual(Object.keys(THEMES).sort(), [...THEME_NAMES].sort());
+  for (const k of [...REAL_KINDS, ...BOX_KINDS]) assert.ok(KINDS.includes(k), k);
+  const r = (f) => JSON.parse(readFileSync(`lessons/nature-demo/${f}`, "utf8"));
+  const lesson = r("lesson.json"), board = r("storyboard.json");
+  const lines = linesOf;
+  assert.deepEqual(checkScenes(board, lesson, lines(lesson)), []);
+  assert.match(checkScenes({ ...board, theme: "neon" }, lesson, lines(lesson))[0], /storyboard.theme/);
+  const bad = structuredClone(board); bad.scenes[0].data.parts.push({ id: "helicase" });
+  assert.ok(checkScenes(bad, lesson, lines(lesson)).some((p) => /only in "replication"/.test(p)));
+  assert.equal(Math.round(computed({ kind: "pendulum", data: { length: 1, amplitude: 10 } }).period * 100) / 100, 2.01);
+  assert.equal(computed({ kind: "wave", data: { frequency: 500, wavelength: 0.68 } }).speed, 340);
+  assert.equal(themeOf({ theme: "ember" }, {}).name, "ember");
+  assert.equal(themeOf({}, { title: "Same title" }).name, themeOf({}, { title: "Same title" }).name);
+});

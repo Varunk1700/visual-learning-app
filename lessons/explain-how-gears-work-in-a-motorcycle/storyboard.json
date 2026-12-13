@@ -1,5 +1,6 @@
 {
  "style": "scenes",
+ "theme": "plum",
  "scenes": [
   {
    "id": "hook",
@@ -124,120 +125,98 @@
   },
   {
    "id": "transmission",
-   "kind": "parts",
+   "kind": "motorcycle",
    "data": {
-    "center": {
-     "id": "dogs",
-     "label": "Dog Rings"
-    },
-    "nodes": [
+    "gear": 2,
+    "parts": [
      {
-      "id": "in_shaft",
-      "label": "Main Shaft",
-      "note": "Driven by clutch"
+      "id": "gearbox",
+      "label": "Constant-mesh gearbox",
+      "note": "Two parallel shafts, gears always meshed"
      },
      {
-      "id": "out_shaft",
-      "label": "Countershaft",
-      "note": "Drives chain sprocket"
+      "id": "engine"
      },
      {
-      "id": "drum",
-      "label": "Shift Drum",
-      "note": "Rotates with shift pedal"
-     }
-    ],
-    "links": [
-     {
-      "from": "in_shaft",
-      "to": "dogs",
-      "label": "constant mesh"
-     },
-     {
-      "from": "drum",
-      "to": "dogs",
-      "label": "slides fork"
-     },
-     {
-      "from": "dogs",
-      "to": "out_shaft",
-      "label": "locks output"
+      "id": "rear_wheel"
      }
     ]
    },
    "cues": [
     {
      "show": [
-      "in_shaft",
-      "out_shaft",
-      "drum"
+      "gearbox",
+      "engine"
      ],
-     "focus": "in_shaft"
-    },
-    {
-     "show": [
-      "dogs"
-     ],
-     "focus": "dogs"
+     "focus": "gearbox"
     },
     {
      "show": [],
-     "focus": "out_shaft"
+     "focus": "gearbox"
+    },
+    {
+     "show": [
+      "rear_wheel"
+     ],
+     "focus": "gearbox"
     }
    ]
   },
   {
    "id": "stages",
-   "kind": "cycle",
+   "kind": "motorcycle",
    "data": {
-    "center": "Drive Train",
-    "steps": [
+    "gear": 1,
+    "parts": [
      {
-      "id": "crank",
-      "label": "Crankshaft",
-      "note": "Engine rotation"
+      "id": "engine",
+      "label": "Engine crankshaft"
      },
      {
-      "id": "primary",
-      "label": "Primary Drive",
-      "note": "Speed reduction"
+      "id": "clutch",
+      "label": "Wet clutch",
+      "note": "Primary drive ends here"
      },
      {
-      "id": "trans",
-      "label": "Sequential Box",
-      "note": "Selected gear pair"
+      "id": "gearbox",
+      "label": "Transmission",
+      "note": "Trades speed for torque"
      },
      {
-      "id": "final",
-      "label": "Rear Sprocket",
-      "note": "Spins rear wheel"
+      "id": "chain",
+      "label": "Secondary chain"
+     },
+     {
+      "id": "rear_sprocket",
+      "label": "Rear wheel sprocket"
      }
     ]
    },
    "cues": [
     {
      "show": [
-      "crank"
+      "engine"
      ],
-     "focus": "crank"
+     "focus": "engine"
     },
     {
      "show": [
-      "primary"
+      "clutch"
      ],
-     "focus": "primary"
+     "focus": "clutch"
     },
     {
      "show": [
-      "trans"
+      "gearbox"
      ],
-     "focus": "trans"
+     "focus": "gearbox"
     },
     {
      "show": [
-      "final"
+      "chain",
+      "rear_sprocket"
      ],
-     "focus": "final"
+     "focus": "chain"
     }
    ]
   },
