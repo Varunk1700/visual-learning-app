@@ -75,3 +75,23 @@ test("normal ids", () => {
   assert.equal(normalId("  CO2 (gas) "), "co2_gas");
   assert.equal(normalId("---"), "");
 });
+
+test("powers written as signs count as their words: T² is 'squared', a³ is 'cubed'", async () => {
+  const { shares } = await import("../src/scenecheck.mjs");
+  assert.ok(shares("3. T² = (4π²/GM)a³", "Orbital period squared scales directly with the semi-major axis cubed."));
+  assert.ok(!shares("3. T² = (4π²/GM)a³", "Planets sweep equal areas in equal times."));
+});
+
+test("as a last step, a highlight that still doesn't match is taken off and its item shown instead", () => {
+  const lesson = { scenes: [{ id: "recap", narration: "Planets move on ellipses. Their speed changes along the way. Bigger orbits take longer." }] };
+  const board = { style: "scenes", scenes: [{ id: "recap", kind: "list", data: { items: [
+    { id: "a", text: "Ellipses" }, { id: "b", text: "Speed" }, { id: "c", text: "Zeta factor" }] },
+    cues: [{ show: ["a"], focus: "a" }, { show: ["b"], focus: "b" }, { focus: "c" }] }] };
+  const lines = linesOf(lesson);
+  assert.ok(checkScenes(board, lesson, lines).some((p) => p.includes('"c" is highlighted')));
+  assert.equal(repairCues(structuredClone(board), lesson).length, 0, "not without dropFocus");
+  const r = repairCues(board, lesson, { dropFocus: true });
+  assert.deepEqual(r, [{ scene: "recap", kind: "focus-dropped", cue: 2, from: "c" }]);
+  assert.deepEqual(board.scenes[0].cues[2], { show: ["c"] });
+  assert.deepEqual(checkScenes(board, lesson, lines), []);
+});

@@ -283,6 +283,17 @@ if (left.length && log.calls < MAX_CALLS) {
   await fix("4. Fixing the remaining rule problems", left.map((p) => `rule: ${p}`));
   left = rules(lesson, board);
 }
+// Before giving up: fix the bookkeeping slips again, and take off highlights that still don't match their sentence.
+if (left.some((p) => p.startsWith("storyboard "))) {
+  const repairs = repairCues(board, lesson, { dropFocus: true });
+  if (repairs.length) {
+    const before = left.length;
+    left = rules(lesson, board);
+    log.finalRepair = { problemsBefore: before, problemsAfter: left.length, repairs };
+    console.log(`  Fixed ${repairs.length} cue slip(s) here: ${before} rule problem(s) became ${left.length}.`);
+    drafts.storyboard = board;
+  }
+}
 if (left.length) await stop("the lesson still breaks the rules", left);
 
 // ---- Save ----

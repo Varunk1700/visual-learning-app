@@ -10,6 +10,9 @@
 //      of the scene's ids.
 //   3. focus-moved: a highlighted item the sentence doesn't talk about, when exactly one item in the scene is
 //      named by that sentence (by the same word test the rules use); the highlight moves to that item.
+//   4. focus-dropped (only with { dropFocus: true }, the last step before a lesson would be stopped): a highlight
+//      that still doesn't match its sentence is taken off; the item is shown at that sentence instead, so the
+//      picture still moves. A missing highlight is better than no lesson.
 import { checkScenes, ID, shares } from "./scenecheck.mjs";
 import { linesOf } from "./storyboard.mjs";
 
@@ -37,7 +40,7 @@ function renameLinks(v, old, nu) {
 }
 
 /** Repairs `board` in place. Returns the list of repairs made: { scene, kind, cue?, from, to }. */
-export function repairCues(board, lesson) {
+export function repairCues(board, lesson, { dropFocus = false } = {}) {
   const repairs = [];
   if (board?.style !== "scenes" || !Array.isArray(board.scenes) || !Array.isArray(lesson?.scenes)) return repairs;
 
@@ -85,7 +88,15 @@ export function repairCues(board, lesson) {
       if (sc.cues.length !== said.length || !c.focus || c.focus === "example" || !items.has(c.focus)) return;
       if (shares(items.get(c.focus), [said[i - 1], said[i], said[i + 1]].join(" "))) return;
       const named = [...items.keys()].filter((k) => k !== "example" && shares(items.get(k), said[i] ?? ""));
-      if (named.length === 1) { repairs.push({ scene: sc.id, kind: "focus-moved", cue: i, from: c.focus, to: named[0] }); c.focus = named[0]; }
+      if (named.length === 1) { repairs.push({ scene: sc.id, kind: "focus-moved", cue: i, from: c.focus, to: named[0] }); c.focus = named[0]; return; }
+      // 4. Last resort: no highlight here, but the item still appears.
+      if (dropFocus) {
+        const from = c.focus;
+        delete c.focus;
+        c.show = Array.isArray(c.show) ? c.show : [];
+        if (!c.show.includes(from)) c.show.push(from);
+        repairs.push({ scene: sc.id, kind: "focus-dropped", cue: i, from });
+      }
     });
   }
   return repairs;
