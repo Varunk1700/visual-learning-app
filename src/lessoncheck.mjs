@@ -71,7 +71,8 @@ export function checkLesson(l, { hook = false } = {}) {
   if (hook) for (const c of CLICHES) if (spokenText.replace(/’/g, "'").includes(c)) bad("narration", `"${c}" is stock filler of generic AI videos; say something specific instead`);
   if (!Array.isArray(l.keywords) || l.keywords.length < 4 || l.keywords.length > 14) bad("keywords", "4-14 keywords");
   (l.keywords ?? []).forEach((k, i) => {
-    if (!str(k?.term, 32) || !str(k?.meaning, 140)) return bad(`keywords[${i}]`, "needs a term and a one-sentence meaning");
+    // Say the limits, so a fix can meet them (a real term such as "deoxyribonucleoside triphosphates" is long).
+    if (!str(k?.term, 40) || !str(k?.meaning, 140)) return bad(`keywords[${i}]`, `needs a term (up to 40 characters; this one has ${String(k?.term ?? "").length}) and a one-sentence meaning (up to 140 characters; this one has ${String(k?.meaning ?? "").length})`);
     if (!spokenText.includes(k.term.toLowerCase())) bad(`keywords[${i}]`, `"${k.term}" is never said in the narration; say it, or drop the keyword`);
   });
 

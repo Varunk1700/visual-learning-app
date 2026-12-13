@@ -34,3 +34,12 @@ test("codes spelled with spaces are read one character at a time", () => {
   assert.equal(spoken("A program wants page E."), "A program wants page E.");
   assert.equal(spoken("Process P 1 runs."), "Process P, 1 runs.");
 });
+
+test("a long real term is allowed, and a keyword problem says the limits", async () => {
+  const { checkLesson } = await import("../src/lessoncheck.mjs");
+  const l = JSON.parse((await import("node:fs")).readFileSync("lessons/kinds-demo/lesson.json", "utf8"));
+  l.keywords[0] = { term: "deoxyribonucleoside triphosphates", meaning: "The building blocks of DNA." };
+  assert.ok(!checkLesson(l).some((p) => p.startsWith("keywords[0]: needs a term")));
+  l.keywords[0].term = "x".repeat(41);
+  assert.match(checkLesson(l).join("\n"), /up to 40 characters; this one has 41/);
+});

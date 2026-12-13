@@ -127,6 +127,8 @@ export function sayings(x) {
     let w = (th ? `${under1000(th)} thousand` : "") + (rest || !th ? `${th ? " " : ""}${under1000(rest)}` : "");
     if (frac) w += " point " + String(frac).padStart(2, "0").replace(/0$/, "").split("").map((d) => ONES[+d]).join(" ");
     const forms = [w];
+    // "eight-tenths" for 0.8, "one-tenth" for 0.1.
+    if (!whole && frac && frac % 10 === 0) forms.push(frac === 10 ? "one-tenth" : `${ONES[frac / 10]}-tenths`);
     // "five thousand and forty": a narrator may join the thousands and a number under a hundred with "and".
     if (th && rest && rest < 100) forms.push(w.replace(` thousand `, " thousand and "));
     for (const f of forms) { out.add(f); out.add(f.replace(/-/g, " ")); out.add(f.replace(/ and /g, " ")); out.add(f.replace(/ and /g, " ").replace(/-/g, " ")); }

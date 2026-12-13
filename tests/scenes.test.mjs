@@ -130,6 +130,7 @@ test("science kinds: the code does the circuit and orbit arithmetic", () => {
 test("a number is accepted however a narrator says it: with 'and', or as words for a label's number", () => {
   assert.ok(sayings(5040).includes("five thousand and forty"));
   assert.ok(sayings(1050).includes("one thousand and fifty"));
+  assert.ok(sayings(0.8).includes("eight-tenths") && sayings(-0.8).includes("eight tenths") && sayings(0.1).includes("one-tenth"));
   // A highlighted label "0.2" is what a sentence saying "zero point two" talks about.
   const b = copy(), vs = sceneOf(b, "vs");
   vs.data.right.items[0].text = "Each turn: 0.2 s";
