@@ -1,0 +1,155 @@
+{
+ "voice": "af_heart",
+ "duration": 114.014,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 13.246,
+   "lines": [
+    {
+     "text": "Fire a cannon horizontally and the ball curves toward the ground.",
+     "start": 0.7,
+     "end": 4.91
+    },
+    {
+     "text": "Fire it fast enough, and the curve matches Earth's curvature.",
+     "start": 4.91,
+     "end": 8.428
+    },
+    {
+     "text": "The cannonball is perpetually falling, yet it never lands!",
+     "start": 8.778,
+     "end": 12.046
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 13.246,
+   "end": 31.422,
+   "lines": [
+    {
+     "text": "An orbit is not defying gravity, but falling continuously around an obstacle.",
+     "start": 13.246,
+     "end": 18.826
+    },
+    {
+     "text": "Earth curves downward by five meters every eight kilometers.",
+     "start": 18.826,
+     "end": 22.569
+    },
+    {
+     "text": "To stay in orbit, an object must travel eight kilometers sideways in the single second it takes to fall five meters.",
+     "start": 22.919,
+     "end": 30.222
+    }
+   ]
+  },
+  {
+   "id": "forces_scene",
+   "start": 31.422,
+   "end": 49.045,
+   "lines": [
+    {
+     "text": "What holds the satellite in this circular path?",
+     "start": 31.422,
+     "end": 34.302
+    },
+    {
+     "text": "Earth's inward gravitational force provides the exact centripetal force required for circular motion.",
+     "start": 34.302,
+     "end": 41.07
+    },
+    {
+     "text": "At low altitudes, this balance demands an orbital velocity of roughly eight kilometers per second.",
+     "start": 41.42,
+     "end": 47.845
+    }
+   ]
+  },
+  {
+   "id": "velocity_calc",
+   "start": 49.045,
+   "end": 65.825,
+   "lines": [
+    {
+     "text": "We set gravitational pull equal to centripetal force.",
+     "start": 49.045,
+     "end": 53.325
+    },
+    {
+     "text": "The satellite's mass cancels out completely from both sides of the relation!",
+     "start": 53.325,
+     "end": 57.678
+    },
+    {
+     "text": "Taking the square root gives an orbital velocity of about seven thousand seven hundred thirty meters per second.",
+     "start": 58.028,
+     "end": 64.625
+    }
+   ]
+  },
+  {
+   "id": "kepler_laws",
+   "start": 65.825,
+   "end": 79.789,
+   "lines": [
+    {
+     "text": "Orbits are rarely perfect circles.",
+     "start": 65.825,
+     "end": 68.365
+    },
+    {
+     "text": "Johannes Kepler showed every satellite follows an ellipse, with Earth resting at one focus.",
+     "start": 68.365,
+     "end": 73.686
+    },
+    {
+     "text": "As a satellite draws nearer, gravitational pull strengthens, speeding it up.",
+     "start": 74.036,
+     "end": 78.589
+    }
+   ]
+  },
+  {
+   "id": "kepler_areas",
+   "start": 79.789,
+   "end": 97.625,
+   "lines": [
+    {
+     "text": "Kepler's second law proves that areal velocity remains strictly constant.",
+     "start": 79.789,
+     "end": 84.879
+    },
+    {
+     "text": "A line joining the satellite to Earth sweeps out equal areas in equal times.",
+     "start": 84.879,
+     "end": 89.845
+    },
+    {
+     "text": "His third law dictates that the square of orbital period scales with the cube of the semi major axis.",
+     "start": 90.195,
+     "end": 96.425
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 97.625,
+   "end": 114.014,
+   "lines": [
+    {
+     "text": "Orbiting is simply projectile motion on a vast planetary scale.",
+     "start": 97.625,
+     "end": 102.215
+    },
+    {
+     "text": "High horizontal velocity prevents collision, gravity bends the trajectory, and Kepler's geometric laws govern the rhythm of the cosmos.",
+     "start": 102.215,
+     "end": 111.514
+    }
+   ]
+  }
+ ]
+}

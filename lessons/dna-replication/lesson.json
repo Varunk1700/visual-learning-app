@@ -1,0 +1,185 @@
+{
+ "title": "How DNA Replication Works",
+ "objective": "Understand the semiconservative replication of DNA and how enzymes coordinate leading and lagging strand synthesis.",
+ "level": "Class 12",
+ "source": "NCERT Biology Class 12, Chapter 6: Molecular Basis of Inheritance",
+ "simplifications": [
+  "Topoisomerase and single-strand binding proteins are omitted to focus on core replication machinery.",
+  "The multi-subunit eukaryotic polymerase complex is simplified to generic DNA-dependent DNA polymerase.",
+  "The exonuclease activity of polymerase that removes RNA primers is mentioned without detailing the distinct bacterial polymerase types."
+ ],
+ "keywords": [
+  {
+   "term": "semiconservative",
+   "meaning": "Each new DNA double helix retains one original template strand."
+  },
+  {
+   "term": "origin of replication",
+   "meaning": "A specific sequence where DNA unwinding and duplication begins."
+  },
+  {
+   "term": "helicase",
+   "meaning": "The enzyme that unwinds and separates parental DNA strands."
+  },
+  {
+   "term": "replication fork",
+   "meaning": "The Y-shaped active region where DNA strands unwind."
+  },
+  {
+   "term": "primase",
+   "meaning": "An enzyme that synthesizes short RNA primers to initiate synthesis."
+  },
+  {
+   "term": "deoxyribonucleoside triphosphates",
+   "meaning": "Activated monomers that serve as both building blocks and energy sources."
+  },
+  {
+   "term": "leading strand",
+   "meaning": "The DNA strand synthesized continuously toward the replication fork."
+  },
+  {
+   "term": "lagging strand",
+   "meaning": "The DNA strand synthesized discontinuously away from the fork."
+  },
+  {
+   "term": "Okazaki fragments",
+   "meaning": "Short segments of newly formed DNA on the lagging strand."
+  },
+  {
+   "term": "ligase",
+   "meaning": "The enzyme that joins adjacent DNA fragments together."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "Copying Two Metres of Code",
+   "narration": "Every human cell contains two metres of tightly packed genetic code. Yet before a cell divides, it copies six billion base pairs in mere hours with almost zero errors.",
+   "visual": "A microscopic view zooms from a dividing cell down to a tightly wound double helix unraveling."
+  },
+  {
+   "id": "basics",
+   "title": "The Semiconservative Rule",
+   "narration": "DNA replication is semiconservative. The two antiparallel strands run in opposite directions: three prime to five prime, and five prime to three prime. Each strand acts as a physical template to assemble a complementary partner.",
+   "visual": "A parental double helix with antiparallel 5' and 3' ends marked separates into two template strands."
+  },
+  {
+   "id": "unwinding",
+   "title": "Opening the Fork",
+   "narration": "Replication starts at a specific site called the origin of replication. The enzyme helicase breaks hydrogen bonds between base pairs. This unzips the double helix, creating a Y-shaped replication fork where synthesis machinery docks.",
+   "visual": "Helicase binds at the origin of replication and moves forward, separating paired bases into a Y-shaped fork."
+  },
+  {
+   "id": "leading",
+   "title": "Continuous Synthesis",
+   "narration": "DNA-dependent DNA polymerase only adds nucleotides in the five prime to three prime direction. Deoxyribonucleoside triphosphates act as both substrate building blocks and energy sources for polymerisation. First, primase lays an RNA primer on the three prime to five prime template. Then polymerase synthesizes the leading strand continuously toward the advancing fork.",
+   "visual": "Primase lays an RNA primer; polymerase uses dNTPs to continuously assemble the leading strand along the 3' to 5' template."
+  },
+  {
+   "id": "lagging",
+   "title": "Lagging Strand Backstitching",
+   "narration": "The opposite template has five prime to three prime polarity. Because synthesis must proceed five prime to three prime, polymerase must build backwards away from the fork. Primase lays a new primer repeatedly as new template opens. Polymerase extends each primer into short pieces called Okazaki fragments, creating the lagging strand.",
+   "visual": "Primase deposits multiple primers along the 5' to 3' template, and polymerase copies backwards in disconnected Okazaki fragments."
+  },
+  {
+   "id": "sealing",
+   "title": "Replacing Primers and Sealing",
+   "narration": "DNA polymerase removes the temporary RNA primers and fills the gaps with DNA nucleotides. Finally, the enzyme ligase seals the phosphodiester nicks between adjacent fragments. Both new daughter strands are now unbroken.",
+   "visual": "RNA primers are excavated and replaced with DNA nucleotides, then DNA ligase covalently seals the remaining backbone nicks."
+  },
+  {
+   "id": "recap",
+   "title": "Symmetric Perfection",
+   "narration": "By unwinding at the origin, reading antiparallel templates, and joining Okazaki fragments, replication produces two identical daughter duplexes. Each daughter duplex faithfully preserves one parent strand and one newly formed strand.",
+   "visual": "Two completed semiconservative double helices shown side by side, each with one parental and one new strand."
+  }
+ ],
+ "quiz": {
+  "question": "Why is the lagging strand synthesized in discontinuous Okazaki fragments?",
+  "options": [
+   {
+    "text": "DNA polymerase can only synthesize in the 5' to 3' direction, away from the opening fork.",
+    "correct": true,
+    "feedback": "Correct! Because DNA polymerase only adds nucleotides from 5' to 3', the antiparallel strand must be copied in backward segments."
+   },
+   {
+    "text": "Helicase stops periodically, forcing polymerase to pause and detach.",
+    "correct": false,
+    "feedback": "Helicase unwinds continuously; the discontinuity is due to strand antiparallel polarity."
+   },
+   {
+    "text": "Primase runs out of RNA nucleotides and must reload repeatedly.",
+    "correct": false,
+    "feedback": "Primase lays multiple primers because synthesis must restart repeatedly as new template is exposed."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"How DNA replication works\" at level Class 12, examined by gemini-4-hydrogen (Google Gemini), in 1 call(s)",
+  "date": "2026-12-13",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "simplifications and scene 'sealing'",
+     "problem": "Summarizing RNA primer removal and replacement as ligation and stating that ligase seals nicks so both strands are complete is misleading; DNA ligase cannot remove or replace RNA primers with DNA, so daughter strands would still contain RNA.",
+     "fix": "Revise the third simplification and update the 'sealing' narration and storyboard to note that RNA primers are first removed and replaced with DNA nucleotides before DNA ligase seals the remaining phosphodiester nicks."
+    },
+    {
+     "severity": "error",
+     "area": "structure",
+     "where": "storyboard scene 'unwinding'",
+     "problem": "The 'unwinding' storyboard labels '3' to 5' Template (Leading template)' and '5' to 3' Template (Lagging template)' before 3'/5' strand polarity or leading/lagging strands have been introduced in the narration.",
+     "fix": "Either explain DNA's antiparallel 3' to 5' and 5' to 3' strands in 'basics' before 'unwinding', or remove the leading/lagging template labels from 'unwinding' and introduce them in 'leading' and 'lagging'."
+    },
+    {
+     "severity": "error",
+     "area": "omission",
+     "where": "scenes 'unwinding', 'leading', and 'lagging'",
+     "problem": "Essential Class 12 NCERT Chapter 6 concepts are missing from the narration: the origin of replication (ori) where unwinding starts, the dual role of dNTPs as both substrates and energy donors for polymerisation, and explicit template strand polarities (3' to 5' template for continuous synthesis vs 5' to 3' template for discontinuous synthesis).",
+     "fix": "Mention the origin of replication in 'unwinding', explain dNTPs (substrate plus energy source) in 'leading', and explicitly state the 3' to 5' and 5' to 3' template polarities in 'leading' and 'lagging'."
+    },
+    {
+     "severity": "error",
+     "area": "level",
+     "where": "overall lesson",
+     "problem": "At Class 12 board-exam level, the lesson lacks precise textbook definitions (such as DNA-dependent DNA polymerase and antiparallel polarity) and has no worked example (such as deriving daughter strand sequence/polarity from a template or calculating hybrid vs light DNA proportions across generations).",
+     "fix": "Add one worked example scene, such as determining the complementary strand sequence and polarity from a short template (e.g., 3'-TACGGT-5' to 5'-ATGCCA-3') or calculating Meselson-Stahl strand ratios after two replication rounds, and use precise NCERT terminology."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "storyboard scenes 'leading' and 'lagging'",
+     "problem": "In 'leading', cue 2 shows 'pol_lead' while focus stays on 'primase_lead', and the card mentions 'dNTPs' which is absent from the narration. In 'lagging', the storyboard shows 'Multiple Primers - RNA placed periodically', which is not mentioned in the 'lagging' narration even though the quiz feedback relies on it.",
+     "fix": "Set focus to 'pol_lead' in cue 2 of 'leading', explain dNTPs in the 'leading' narration, and explicitly state in the 'lagging' narration that primase lays a new RNA primer for each Okazaki fragment."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "scene 'hook'",
+     "problem": "Stating that 'Every human cell' contains two metres of DNA and copies six billion base pairs is imprecise, as mature red blood cells lack nuclear DNA, gametes are haploid (~3.3 billion bp), and diploid human cells contain ~6.6 billion bp (~2.2 m).",
+     "fix": "Change 'Every human cell' to 'A typical dividing human cell' and state approximately 6.6 billion base pairs."
+    },
+    {
+     "severity": "warning",
+     "area": "terms",
+     "where": "scene 'lagging' and quiz option 1",
+     "problem": "Saying the opposite template 'faces the wrong way' is imprecise instead of stating antiparallel polarity. Also, the correct quiz option ('DNA polymerase can only synthesize in the 5' to 3' direction, away from the opening fork') can be misread as meaning polymerase always synthesizes away from the fork.",
+     "fix": "In 'lagging', state that the opposite template runs in the antiparallel 5' to 3' direction toward the fork; in the quiz option, clarify that 5' to 3' synthesis on this antiparallel template proceeds away from the opening fork."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard scene 'hook'",
+     "problem": "Cue 1 in 'hook' specifies show: ['title'], whereas the data object uses the keys 'text' and 'sub'.",
+     "fix": "Change cue 1 in 'hook' to show: ['text'] so the cue identifier matches the data key."
+    }
+   ],
+   "levelFit": 6,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

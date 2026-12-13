@@ -1,0 +1,167 @@
+{
+ "voice": "af_heart",
+ "duration": 143.301,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 12.33,
+   "lines": [
+    {
+     "text": "Add a second bulb to a circuit, and the light can drop to a dim glow or stay brilliantly bright.",
+     "start": 0.7,
+     "end": 6.94
+    },
+    {
+     "text": "The identical battery powers both, but the layout changes everything.",
+     "start": 6.94,
+     "end": 11.13
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 12.33,
+   "end": 31.753,
+   "lines": [
+    {
+     "text": "A battery maintains a potential difference across a conductor, establishing an electric field that drives charge.",
+     "start": 12.33,
+     "end": 19.231
+    },
+    {
+     "text": "The resulting net drift of electrons constitutes electric current.",
+     "start": 19.581,
+     "end": 24.571
+    },
+    {
+     "text": "Lattice ion scattering impedes this motion, defining the electrical resistance of the material.",
+     "start": 24.571,
+     "end": 30.553
+    }
+   ]
+  },
+  {
+   "id": "ohms_law",
+   "start": 31.753,
+   "end": 47.173,
+   "lines": [
+    {
+     "text": "Ohm's law states that current is proportional to potential difference across a conductor at constant temperature.",
+     "start": 31.753,
+     "end": 38.586
+    },
+    {
+     "text": "Across a six ohm resistor, a twelve volt source drives two amperes, sending two coulombs of charge each second.",
+     "start": 38.936,
+     "end": 45.973
+    }
+   ]
+  },
+  {
+   "id": "series_circuit",
+   "start": 47.173,
+   "end": 66.791,
+   "lines": [
+    {
+     "text": "In series, components connect along a single loop carrying identical current.",
+     "start": 47.173,
+     "end": 52.723
+    },
+    {
+     "text": "Energy conservation requires the total potential drop to equal individual drops: V equals V one plus V two.",
+     "start": 52.723,
+     "end": 60.544
+    },
+    {
+     "text": "Dividing by current yields equivalent resistance as R one plus R two.",
+     "start": 60.894,
+     "end": 65.591
+    }
+   ]
+  },
+  {
+   "id": "series_calc",
+   "start": 66.791,
+   "end": 86.219,
+   "lines": [
+    {
+     "text": "Connecting a four ohm resistor in series with an eight ohm resistor yields a twelve ohm equivalent resistance.",
+     "start": 66.791,
+     "end": 73.874
+    },
+    {
+     "text": "Under a twelve volt source, the resulting circuit current is exactly one ampere.",
+     "start": 74.224,
+     "end": 79.624
+    },
+    {
+     "text": "By Ohm's law, the potential drops divide proportionally into four volts and eight volts.",
+     "start": 79.624,
+     "end": 85.019
+    }
+   ]
+  },
+  {
+   "id": "parallel_circuit",
+   "start": 86.219,
+   "end": 109.883,
+   "lines": [
+    {
+     "text": "In a parallel network, each resistor connects across common junction nodes, subjecting every branch to the same potential difference.",
+     "start": 86.219,
+     "end": 94.325
+    },
+    {
+     "text": "Charge conservation dictates that total current splits such that I equals I one plus I two.",
+     "start": 94.675,
+     "end": 101.555
+    },
+    {
+     "text": "Substituting Ohm's law proves the reciprocal equivalent resistance equals the sum of individual reciprocals.",
+     "start": 101.555,
+     "end": 108.683
+    }
+   ]
+  },
+  {
+   "id": "parallel_calc",
+   "start": 109.883,
+   "end": 128.102,
+   "lines": [
+    {
+     "text": "Parallel branches add conductance, so equivalent resistance drops below each branch value.",
+     "start": 109.883,
+     "end": 116.253
+    },
+    {
+     "text": "Summing one-sixth and one-third yields zero point five reciprocal ohms.",
+     "start": 116.253,
+     "end": 121.061
+    },
+    {
+     "text": "Inverting this reciprocal confirms an equivalent resistance of exactly two ohms.",
+     "start": 121.411,
+     "end": 126.902
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 128.102,
+   "end": 143.301,
+   "lines": [
+    {
+     "text": "Series chains add resistance and throttle current along a single loop.",
+     "start": 128.102,
+     "end": 133.132
+    },
+    {
+     "text": "Parallel branches create alternate routes, slashing equivalent resistance while keeping full voltage across each component.",
+     "start": 133.132,
+     "end": 140.801
+    }
+   ]
+  }
+ ]
+}

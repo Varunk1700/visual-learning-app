@@ -1,0 +1,160 @@
+{
+ "voice": "af_heart",
+ "duration": 133.623,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 13.094,
+   "lines": [
+    {
+     "text": "Every human cell contains two metres of tightly packed genetic code.",
+     "start": 0.7,
+     "end": 5.3
+    },
+    {
+     "text": "Yet before a cell divides, it copies six billion base pairs in mere hours with almost zero errors.",
+     "start": 5.3,
+     "end": 11.894
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 13.094,
+   "end": 29.97,
+   "lines": [
+    {
+     "text": "DNA replication is semiconservative.",
+     "start": 13.094,
+     "end": 16.454
+    },
+    {
+     "text": "The two antiparallel strands run in opposite directions: three prime to five prime, and five prime to three prime.",
+     "start": 16.454,
+     "end": 23.772
+    },
+    {
+     "text": "Each strand acts as a physical template to assemble a complementary partner.",
+     "start": 24.122,
+     "end": 28.77
+    }
+   ]
+  },
+  {
+   "id": "unwinding",
+   "start": 29.97,
+   "end": 47.024,
+   "lines": [
+    {
+     "text": "Replication starts at a specific site called the origin of replication.",
+     "start": 29.97,
+     "end": 35.18
+    },
+    {
+     "text": "The enzyme helicase breaks hydrogen bonds between base pairs.",
+     "start": 35.18,
+     "end": 39.035
+    },
+    {
+     "text": "This unzips the double helix, creating a Y-shaped replication fork where synthesis machinery docks.",
+     "start": 39.385,
+     "end": 45.824
+    }
+   ]
+  },
+  {
+   "id": "leading",
+   "start": 47.024,
+   "end": 75.08,
+   "lines": [
+    {
+     "text": "DNA-dependent DNA polymerase only adds nucleotides in the five prime to three prime direction.",
+     "start": 47.024,
+     "end": 54.664
+    },
+    {
+     "text": "Deoxyribonucleoside triphosphates act as both substrate building blocks and energy sources for polymerisation.",
+     "start": 54.664,
+     "end": 61.989
+    },
+    {
+     "text": "First, primase lays an RNA primer on the three prime to five prime template.",
+     "start": 62.339,
+     "end": 68.369
+    },
+    {
+     "text": "Then polymerase synthesizes the leading strand continuously toward the advancing fork.",
+     "start": 68.369,
+     "end": 73.88
+    }
+   ]
+  },
+  {
+   "id": "lagging",
+   "start": 75.08,
+   "end": 98.877,
+   "lines": [
+    {
+     "text": "The opposite template has five prime to three prime polarity.",
+     "start": 75.08,
+     "end": 79.43
+    },
+    {
+     "text": "Because synthesis must proceed five prime to three prime, polymerase must build backwards away from the fork.",
+     "start": 79.43,
+     "end": 85.931
+    },
+    {
+     "text": "Primase lays a new primer repeatedly as new template opens.",
+     "start": 86.281,
+     "end": 90.861
+    },
+    {
+     "text": "Polymerase extends each primer into short pieces called Okazaki fragments, creating the lagging strand.",
+     "start": 90.861,
+     "end": 97.677
+    }
+   ]
+  },
+  {
+   "id": "sealing",
+   "start": 98.877,
+   "end": 115.756,
+   "lines": [
+    {
+     "text": "DNA polymerase removes the temporary RNA primers and fills the gaps with DNA nucleotides.",
+     "start": 98.877,
+     "end": 106.477
+    },
+    {
+     "text": "Finally, the enzyme ligase seals the phosphodiester nicks between adjacent fragments.",
+     "start": 106.477,
+     "end": 111.789
+    },
+    {
+     "text": "Both new daughter strands are now unbroken.",
+     "start": 112.139,
+     "end": 114.556
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 115.756,
+   "end": 133.623,
+   "lines": [
+    {
+     "text": "By unwinding at the origin, reading antiparallel templates, and joining Okazaki fragments, replication produces two identical daughter duplexes.",
+     "start": 115.756,
+     "end": 125.54
+    },
+    {
+     "text": "Each daughter duplex faithfully preserves one parent strand and one newly formed strand.",
+     "start": 125.89,
+     "end": 131.123
+    }
+   ]
+  }
+ ]
+}

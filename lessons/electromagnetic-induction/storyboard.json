@@ -1,0 +1,400 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "Current Without a Battery?",
+    "sub": "Thrusting a magnet through a cold coil produces instant electricity"
+   },
+   "cues": [
+    {
+     "show": [
+      "hook"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "hook"
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "loop",
+     "label": "Conducting Loop"
+    },
+    "nodes": [
+     {
+      "id": "b_field",
+      "label": "B Field",
+      "note": "Perpendicular to loop"
+     },
+     {
+      "id": "flux",
+      "label": "Flux Φ = BA cos(θ)",
+      "note": "θ = 0°, cos(0°) = 1"
+     },
+     {
+      "id": "meter",
+      "label": "Galvanometer",
+      "note": "Reads zero when flux is constant"
+     }
+    ],
+    "links": [
+     {
+      "from": "b_field",
+      "to": "flux",
+      "label": "Φ = B·A·cos θ"
+     },
+     {
+      "from": "flux",
+      "to": "loop"
+     },
+     {
+      "from": "loop",
+      "to": "meter"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "loop",
+      "b_field"
+     ],
+     "focus": "b_field"
+    },
+    {
+     "show": [
+      "flux"
+     ],
+     "focus": "flux"
+    },
+    {
+     "show": [
+      "meter"
+     ],
+     "focus": "meter"
+    }
+   ]
+  },
+  {
+   "id": "induction",
+   "kind": "motor",
+   "data": {
+    "mode": "generator",
+    "parts": [
+     {
+      "id": "magnet_n",
+      "label": "North Pole"
+     },
+     {
+      "id": "magnet_s",
+      "label": "South Pole"
+     },
+     {
+      "id": "field",
+      "label": "Magnetic Field Lines"
+     },
+     {
+      "id": "coil",
+      "label": "Rotating Loop"
+     },
+     {
+      "id": "slip_rings",
+      "label": "Slip Rings"
+     },
+     {
+      "id": "brushes",
+      "label": "Brushes"
+     },
+     {
+      "id": "axle",
+      "label": "Drive Shaft"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "magnet_n",
+      "magnet_s",
+      "field"
+     ],
+     "focus": "field"
+    },
+    {
+     "show": [
+      "coil"
+     ],
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "slip_rings",
+      "brushes"
+     ],
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "axle"
+     ],
+     "focus": "axle"
+    }
+   ]
+  },
+  {
+   "id": "faraday_law",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "emf_sym",
+      "text": "ε",
+      "meaning": "Induced EMF"
+     },
+     {
+      "text": " = -"
+     },
+     {
+      "id": "turns",
+      "text": "N",
+      "meaning": "Number of turns"
+     },
+     {
+      "text": " ("
+     },
+     {
+      "id": "dphi",
+      "text": "ΔΦ/Δt",
+      "meaning": "Average flux rate"
+     },
+     {
+      "text": ") = -"
+     },
+     {
+      "id": "deriv",
+      "text": "N dΦ/dt",
+      "meaning": "Instantaneous rate"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "emf_sym"
+     ],
+     "focus": "emf_sym"
+    },
+    {
+     "show": [
+      "dphi"
+     ],
+     "focus": "dphi"
+    },
+    {
+     "show": [
+      "deriv"
+     ],
+     "focus": "deriv"
+    },
+    {
+     "show": [
+      "turns"
+     ],
+     "focus": "turns"
+    }
+   ]
+  },
+  {
+   "id": "worked_example",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "emf_tok",
+      "text": "ε",
+      "meaning": "Induced EMF"
+     },
+     {
+      "text": " = -"
+     },
+     {
+      "id": "n_tok",
+      "text": "N",
+      "meaning": "50 turns"
+     },
+     {
+      "text": " × ("
+     },
+     {
+      "id": "dphi_tok",
+      "text": "ΔΦ",
+      "meaning": "-0.8 Wb"
+     },
+     {
+      "text": " / "
+     },
+     {
+      "id": "dt_tok",
+      "text": "Δt",
+      "meaning": "0.2 s"
+     },
+     {
+      "text": ")"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "N",
+       "value": 50
+      },
+      {
+       "symbol": "ΔΦ",
+       "value": -0.8,
+       "unit": "Wb"
+      },
+      {
+       "symbol": "Δt",
+       "value": 0.2,
+       "unit": "s"
+      }
+     ],
+     "expression": "-N * (ΔΦ / Δt)",
+     "result": {
+      "symbol": "ε",
+      "unit": "V"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "emf_tok",
+      "n_tok"
+     ],
+     "focus": "n_tok"
+    },
+    {
+     "show": [
+      "dphi_tok",
+      "dt_tok"
+     ],
+     "focus": "dphi_tok"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "emf_tok"
+    }
+   ]
+  },
+  {
+   "id": "lenz_direction",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Magnet Movement",
+     "items": [
+      {
+       "id": "in_n",
+       "text": "North pole pushed into coil"
+      },
+      {
+       "id": "mech_work",
+       "text": "Mechanical work done against repulsion"
+      }
+     ]
+    },
+    "right": {
+     "title": "Induced Reaction",
+     "items": [
+      {
+       "id": "induced_n",
+       "text": "Induced North pole opposes entry"
+      },
+      {
+       "id": "elec_energy",
+       "text": "Conserves energy as electrical output"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "in_n"
+     ],
+     "focus": "in_n"
+    },
+    {
+     "show": [
+      "induced_n"
+     ],
+     "focus": "induced_n"
+    },
+    {
+     "show": [
+      "mech_work"
+     ],
+     "focus": "mech_work"
+    },
+    {
+     "show": [
+      "elec_energy"
+     ],
+     "focus": "elec_energy"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "c1",
+      "text": "Constant flux yields zero induced electromotive force"
+     },
+     {
+      "id": "c2",
+      "text": "EMF is proportional to the rate of flux change: ε = -N(ΔΦ/Δt)"
+     },
+     {
+      "id": "c3",
+      "text": "Lenz's law enforces conservation of energy via opposition"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "c1"
+     ],
+     "focus": "c1"
+    },
+    {
+     "show": [
+      "c2"
+     ],
+     "focus": "c2"
+    },
+    {
+     "show": [
+      "c3"
+     ],
+     "focus": "c3"
+    }
+   ]
+  }
+ ]
+}

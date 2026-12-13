@@ -83,3 +83,19 @@ test("a lesson whose request may have counted stops and asks for a decision inst
     assert.equal(run.usage.find((l) => l.event === "result").outcome, "unknown");
   } finally { await run.cleanup(); }
 });
+
+test("the storyboard is checked even when the script itself has a problem, so one fix sees both", async () => {
+  const lesson = JSON.parse(await readFile(path.join(ROOT, "lessons", "kinds-demo", "lesson.json"), "utf8"));
+  const storyboard = JSON.parse(await readFile(path.join(ROOT, "lessons", "kinds-demo", "storyboard.json"), "utf8"));
+  const vs = lesson.scenes.find((s) => s.id === "vs");
+  vs.narration = vs.narration.replace("Round robin gives every job a short turn.", "Round robin gives every single job in the waiting queue a short and equal turn on the processor before it moves to the next.");
+  storyboard.scenes.find((s) => s.id === "vs").data.left.title = "First-Come First-Served, in arrival order";
+  const { ok } = await import("./helpers/gemini-answers.mjs");
+  const run = await runMake([ok({ lesson, storyboard }), ok({ problems: [], levelFit: 8 }), dailyQuota("gemini-3.8-flash")]);
+  try {
+    const log = await run.draft("log");
+    const asked = log.fixes[0].problems.join("\n");
+    assert.match(asked, /24 words/, "the script problem");
+    assert.match(asked, /left\.title up to 26 characters/, "the storyboard problem, in the same fix");
+  } finally { await run.cleanup(); }
+});

@@ -468,6 +468,20 @@ async function showCreate() {
         });
         return;
       }
+      if (r.library) {
+        // Reviewed lessons from the library: free to watch. Nothing plays until the student picks one.
+        const pick = (e) => `<a href="#/lesson/${esc(e.lessonId)}">${esc(e.title)}</a> <span class="muted">(${esc(levelName(e.level))})</span>`;
+        const { exact, suggestions } = r.library;
+        error.innerHTML = (exact ? `There is a reviewed lesson on this: ${pick(exact)}. It uses none of your free lessons.`
+          : `These reviewed lessons may be what you need: ${suggestions.map(pick).join(", ")}.`)
+          + ` Or <button type="button" class="linkish" id="again">make a new one</button>.`;
+        error.hidden = false;
+        $("again").addEventListener("click", async () => {
+          error.hidden = true;
+          try { await send(true); poll(); } catch (err) { fail(err.message); }
+        });
+        return;
+      }
       poll();
     } catch (err) { fail(err.message); }
   });
@@ -611,7 +625,7 @@ async function showLesson(id) {
             ${l.made ? `<div><dt>Made in</dt><dd>${clock(l.made.total)} (ready to watch after ${clock(l.made.watchableAfter)})</dd></div>` : ""}
             ${l.beyondNotes?.length ? `<div><dt>Not in your notes</dt><dd><ul>${l.beyondNotes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></dd></div>` : ""}
             ${l.simplifications.length ? `<div><dt>To keep it short, it assumes</dt><dd><ul>${l.simplifications.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></dd></div>` : ""}
-            <div><dt>Made with</dt><dd>Voice: Kokoro-82M (synthetic). ${l.generated ? `Script by Google Gemini, checked by KRWAL's rules${l.generated.humanReview === "not yet" ? "; not yet reviewed by a person" : ""}.` : "Written with help from an AI assistant and checked against the source."}</dd></div>
+            <div><dt>Made with</dt><dd>Voice: Kokoro-82M (synthetic). ${l.generated ? `Script by Google Gemini, checked by KRWAL's rules${l.review === "approved" ? "; reviewed and approved by a person for the KRWAL library" : "; not yet reviewed by a person"}.` : "Written with help from an AI assistant and checked against the source."}</dd></div>
           </dl>
         </section>
       </div>

@@ -1,0 +1,273 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "A soccer ball glides forever in deep space",
+    "sub": "Why does motion continue without any push?"
+   },
+   "cues": [
+    {
+     "show": [
+      "text"
+     ],
+     "focus": "text"
+    },
+    {
+     "show": [
+      "sub"
+     ],
+     "focus": "sub"
+    },
+    {
+     "show": [],
+     "focus": "sub"
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "On Earth",
+     "items": [
+      {
+       "id": "friction",
+       "text": "Friction opposes motion"
+      },
+      {
+       "id": "stop",
+       "text": "Sliding object comes to rest"
+      }
+     ]
+    },
+    "right": {
+     "title": "In Deep Space",
+     "items": [
+      {
+       "id": "inertia_prop",
+       "text": "Inertia preserves state of rest or motion"
+      },
+      {
+       "id": "constant_v",
+       "text": "Constant velocity in a straight line"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "friction",
+      "stop"
+     ],
+     "focus": "friction"
+    },
+    {
+     "show": [
+      "inertia_prop"
+     ],
+     "focus": "inertia_prop"
+    },
+    {
+     "show": [
+      "constant_v"
+     ],
+     "focus": "constant_v"
+    }
+   ]
+  },
+  {
+   "id": "second_law",
+   "kind": "forces",
+   "data": {
+    "object": {
+     "label": "Cart",
+     "mass": 4
+    },
+    "forces": [
+     {
+      "id": "push",
+      "label": "F_net",
+      "direction": "right",
+      "size": 12
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "push"
+     ],
+     "focus": "push"
+    },
+    {
+     "show": [],
+     "focus": "push"
+    },
+    {
+     "show": [],
+     "focus": "push"
+    }
+   ]
+  },
+  {
+   "id": "worked_example",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "f_sym",
+      "text": "F",
+      "meaning": "Net force"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "m_sym",
+      "text": "m",
+      "meaning": "Mass"
+     },
+     {
+      "text": "×"
+     },
+     {
+      "id": "a_sym",
+      "text": "a",
+      "meaning": "Acceleration"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "F",
+       "value": 12,
+       "unit": "N"
+      },
+      {
+       "symbol": "m",
+       "value": 4,
+       "unit": "kg"
+      }
+     ],
+     "expression": "F / m",
+     "result": {
+      "symbol": "a",
+      "unit": "m/s²"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "f_sym",
+      "m_sym",
+      "a_sym"
+     ],
+     "focus": "f_sym"
+    },
+    {
+     "show": [],
+     "focus": "a_sym"
+    },
+    {
+     "show": [
+      "example"
+     ],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "third_law",
+   "kind": "parts",
+   "data": {
+    "nodes": [
+     {
+      "id": "skater_a",
+      "label": "Skater A",
+      "note": "Experiences reaction force"
+     },
+     {
+      "id": "skater_b",
+      "label": "Skater B",
+      "note": "Experiences action force"
+     }
+    ],
+    "links": [
+     {
+      "from": "skater_a",
+      "to": "skater_b",
+      "label": "Action: F_AB"
+     },
+     {
+      "from": "skater_b",
+      "to": "skater_a",
+      "label": "Reaction: -F_AB"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "skater_a",
+      "skater_b"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "skater_a"
+    },
+    {
+     "show": [],
+     "focus": "skater_b"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "rec_first",
+      "text": "First Law: Inertia maintains velocity without net force."
+     },
+     {
+      "id": "rec_sec",
+      "text": "Second Law: Acceleration is proportional to force and inverse to mass."
+     },
+     {
+      "id": "rec_third",
+      "text": "Third Law: Action and reaction are equal, opposite, and on two bodies."
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "rec_first"
+     ],
+     "focus": "rec_first"
+    },
+    {
+     "show": [
+      "rec_sec"
+     ],
+     "focus": "rec_sec"
+    },
+    {
+     "show": [
+      "rec_third"
+     ],
+     "focus": "rec_third"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "title": "How Satellites Orbit Earth",
+ "objective": "Understand how orbital velocity maintains orbits and how Kepler's laws govern satellite motion around Earth.",
+ "level": "Class 11",
+ "source": "NCERT Physics Class 11, Chapter 8: Gravitation",
+ "simplifications": [
+  "Assumes Earth is a perfect sphere of uniform density.",
+  "Ignores atmospheric drag and solar radiation pressure.",
+  "Treats satellite mass as negligible compared to Earth's mass.",
+  "Assumes a two-body system ignoring the Moon's gravitational pull."
+ ],
+ "keywords": [
+  {
+   "term": "orbital velocity",
+   "meaning": "The exact horizontal speed needed for an object to stay in a stable circular orbit."
+  },
+  {
+   "term": "centripetal force",
+   "meaning": "An inward force pulling a moving body toward the center of its curved path."
+  },
+  {
+   "term": "gravitational force",
+   "meaning": "The attractive force between two masses proportional to their mass and inverse distance squared."
+  },
+  {
+   "term": "ellipse",
+   "meaning": "An elongated oval shape where the sum of distances to two foci is constant."
+  },
+  {
+   "term": "areal velocity",
+   "meaning": "The area swept out by an orbiting object's position vector per unit of time."
+  },
+  {
+   "term": "semi major axis",
+   "meaning": "Half of the longest diameter of an elliptical orbit."
+  },
+  {
+   "term": "orbital period",
+   "meaning": "The time required for an object to complete one full revolution in orbit."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "Falling Without Landing",
+   "narration": "Fire a cannon horizontally and the ball curves toward the ground. Fire it fast enough, and the curve matches Earth's curvature. The cannonball is perpetually falling, yet it never lands!",
+   "visual": "A mountain launching cannonballs along curving trajectories until one closed path encircles Earth."
+  },
+  {
+   "id": "basics",
+   "title": "Newton's Orbit Idea",
+   "narration": "An orbit is not defying gravity, but falling continuously around an obstacle. Earth curves downward by five meters every eight kilometers. To stay in orbit, an object must travel eight kilometers sideways in the single second it takes to fall five meters.",
+   "visual": "Curved surface of Earth showing a sideways vector of eight kilometers matching a five-meter vertical drop."
+  },
+  {
+   "id": "forces_scene",
+   "title": "Balancing Gravity",
+   "narration": "What holds the satellite in this circular path? Earth's inward gravitational force provides the exact centripetal force required for circular motion. At low altitudes, this balance demands an orbital velocity of roughly eight kilometers per second.",
+   "visual": "A satellite circling Earth with an inward gravitational force arrow directed toward the planet."
+  },
+  {
+   "id": "velocity_calc",
+   "title": "Calculating Speed",
+   "narration": "We set gravitational pull equal to centripetal force. The satellite's mass cancels out completely from both sides of the relation! Taking the square root gives an orbital velocity of about seven thousand seven hundred thirty meters per second.",
+   "visual": "Force balance equation showing satellite mass cancelling on both sides, yielding orbital velocity of seven thousand seven hundred thirty meters per second."
+  },
+  {
+   "id": "kepler_laws",
+   "title": "Kepler's Real Paths",
+   "narration": "Orbits are rarely perfect circles. Johannes Kepler showed every satellite follows an ellipse, with Earth resting at one focus. As a satellite draws nearer, gravitational pull strengthens, speeding it up.",
+   "visual": "An elliptical orbit with Earth at one focus, showing changing satellite velocity along the path."
+  },
+  {
+   "id": "kepler_areas",
+   "title": "Equal Areas and Periods",
+   "narration": "Kepler's second law proves that areal velocity remains strictly constant. A line joining the satellite to Earth sweeps out equal areas in equal times. His third law dictates that the square of orbital period scales with the cube of the semi major axis.",
+   "visual": "An elliptical orbit displaying shaded pie-slice areas swept during identical time windows at near and far points."
+  },
+  {
+   "id": "recap",
+   "title": "The Big Picture",
+   "narration": "Orbiting is simply projectile motion on a vast planetary scale. High horizontal velocity prevents collision, gravity bends the trajectory, and Kepler's geometric laws govern the rhythm of the cosmos.",
+   "visual": "Summary points highlighting projectile equivalence, gravity balance, and Keplerian orbital timing."
+  }
+ ],
+ "quiz": {
+  "question": "If a satellite's distance from Earth's center is quadrupled, how does its orbital period change?",
+  "options": [
+   {
+    "text": "It doubles.",
+    "correct": false,
+    "feedback": "By Kepler's third law, the period squared is proportional to the cube of the radius."
+   },
+   {
+    "text": "It increases by a factor of eight.",
+    "correct": true,
+    "feedback": "Four cubed is sixty-four, and the square root of sixty-four is eight."
+   },
+   {
+    "text": "It increases by a factor of sixteen.",
+    "correct": false,
+    "feedback": "Sixteen would correspond to radius squared, but Kepler's law relates period squared to distance cubed."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"How satellites orbit the Earth and Kepler's laws\" at level Class 11, examined by gemini-4-hydrogen (Google Gemini), in 4 call(s)",
+  "date": "2026-12-13",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "storyboard scenes[0] (hook) and lesson scenes[0]",
+     "problem": "The lesson visual calls for a mountain launching cannonballs at increasing speeds until one orbits Earth, and the storyboard cues reference cannon, orbit_path, and perpetual_fall, but the storyboard scene kind is title, which only renders text and a subtitle.",
+     "fix": "Change hook in the storyboard to a visual diagram or animation scene containing the mountain, cannonball trajectories, and orbital path matching the cue IDs."
+    },
+    {
+     "severity": "error",
+     "area": "structure",
+     "where": "lesson scenes[3] (velocity_calc) and storyboard scenes[3]",
+     "problem": "The narration says setting gravitational force equal to centripetal force yields the formula and that the satellite's mass cancels out, but neither the narration nor the storyboard shows the intermediate equation GM_E*m/r^2 = m*v_o^2/r before jumping to v_o = sqrt(GM_E/r).",
+     "fix": "Present the force-balance equation GM_E*m/r^2 = m*v_o^2/r first and explicitly show m cancelling on both sides before introducing v_o = sqrt(GM_E/r)."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard scenes[3] (velocity_calc) and lesson scenes[3]",
+     "problem": "The storyboard defines and cues a numerical worked example (G = 6.674e-11, M_E = 5.972e+24, r = 6670000, giving v_o around 7730 m/s), but the narration never mentions or explains this worked example, and the numbers are cumbersome for mental calculation.",
+     "fix": "Add narration walking through the worked example (ideally using simpler rounded values or surface values v_o = sqrt(g*R_E)) or remove the unnarrated example from the storyboard."
+    },
+    {
+     "severity": "warning",
+     "area": "omission",
+     "where": "storyboard scenes[5] (kepler_areas) and quiz",
+     "problem": "Kepler's third law (T^2 proportional to a^3) is only mentioned verbally in kepler_areas and is required quantitatively in the quiz, but the storyboard never displays the mathematical relation or compares orbits of different semi-major axes.",
+     "fix": "Display the relation T^2 proportional to a^3 visually (for example, alongside a second orbit of larger semi-major axis and longer period) before the quiz."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard scenes[2] (forces_scene) and lesson scenes[2]",
+     "problem": "The cues in forces_scene reference orbital_speed and satellite, which are missing or lack IDs in the scene data, and the force arrow points straight down rather than toward the center of a curved Earth/orbit as described in the narration.",
+     "fix": "Add id: satellite to the object, include the tangential velocity element orbital_speed and Earth's center, and align the gravitational force arrow radially inward toward Earth's center."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "storyboard scenes[1] (basics) and lesson scenes[1]",
+     "problem": "The lesson visual specifies showing Earth's curved surface with an 8 km horizontal vector and a 5 m vertical drop, whereas the storyboard uses a text-only flow chart.",
+     "fix": "Replace or pair the flow boxes with a geometric diagram illustrating the 8 km horizontal distance, 5 m drop, and Earth's curvature."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "lesson scenes[5] (kepler_areas) narration",
+     "problem": "The narration says Kepler's second law proves that areal velocity remains strictly constant, whereas Kepler's second law states this empirical observation (it is proved by conservation of angular momentum).",
+     "fix": "Change 'proves' to 'states' and optionally note that constant areal velocity follows from conservation of angular momentum."
+    },
+    {
+     "severity": "warning",
+     "area": "terms",
+     "where": "lesson keywords (gravitational force) ",
+     "problem": "The definition says 'proportional to their mass and inverse distance squared', which is imprecise because gravitational force is proportional to the product of the two masses.",
+     "fix": "Update the meaning to 'The attractive force between two masses, proportional to the product of their masses and inversely proportional to the square of the distance between them.'"
+    }
+   ],
+   "levelFit": 7,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

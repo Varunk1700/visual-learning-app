@@ -94,7 +94,8 @@ export async function openAccounts(dir) {
 export function cookie(header, name) {
   for (const part of String(header ?? "").split(";")) {
     const [k, ...v] = part.trim().split("=");
-    if (k === name) return decodeURIComponent(v.join("="));
+    // A cookie that is not valid percent-encoding is no session, not an error on every page.
+    if (k === name) { try { return decodeURIComponent(v.join("=")); } catch { return null; } }
   }
   return null;
 }

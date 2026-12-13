@@ -1,0 +1,138 @@
+{
+ "voice": "af_heart",
+ "duration": 112.4,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "end": 14.358,
+   "lines": [
+    {
+     "text": "Kick a soccer ball in deep space, and it drifts endlessly through the void.",
+     "start": 0.7,
+     "end": 5.62
+    },
+    {
+     "text": "It never slows down, never veers off course, yet no engine pushes it forward.",
+     "start": 5.62,
+     "end": 10.456
+    },
+    {
+     "text": "Why does motion continue without any push?",
+     "start": 10.806,
+     "end": 13.158
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "start": 14.358,
+   "end": 34.881,
+   "lines": [
+    {
+     "text": "On Earth, friction and air drag quietly bleed away kinetic energy.",
+     "start": 14.358,
+     "end": 19.098
+    },
+    {
+     "text": "But matter naturally maintains its state of rest or uniform motion in a straight line through inertia.",
+     "start": 19.098,
+     "end": 25.057
+    },
+    {
+     "text": "Unless an unbalanced net force disturbs it, a stationary rock stays put and a moving mass glides forward with constant velocity.",
+     "start": 25.407,
+     "end": 33.681
+    }
+   ]
+  },
+  {
+   "id": "second_law",
+   "start": 34.881,
+   "end": 53.758,
+   "lines": [
+    {
+     "text": "To change how an object moves, you must apply an unbalanced push.",
+     "start": 34.881,
+     "end": 39.841
+    },
+    {
+     "text": "Newton defined net force as the rate of change of momentum over time.",
+     "start": 39.841,
+     "end": 43.978
+    },
+    {
+     "text": "Because momentum equals mass times velocity, a steady mass pushed by a constant net force undergoes a steady acceleration.",
+     "start": 44.328,
+     "end": 52.558
+    }
+   ]
+  },
+  {
+   "id": "worked_example",
+   "start": 53.758,
+   "end": 73.21,
+   "lines": [
+    {
+     "text": "Consider a cart of mass four kilograms pushed along a track by a net force of twelve newtons.",
+     "start": 53.758,
+     "end": 60.348
+    },
+    {
+     "text": "Newton's equation rearranges acceleration to net force divided by mass.",
+     "start": 60.348,
+     "end": 65.367
+    },
+    {
+     "text": "Dividing twelve newtons by four kilograms yields an acceleration of three meters per second squared.",
+     "start": 65.717,
+     "end": 72.01
+    }
+   ]
+  },
+  {
+   "id": "third_law",
+   "start": 73.21,
+   "end": 91.941,
+   "lines": [
+    {
+     "text": "Forces never exist in lonely isolation.",
+     "start": 73.21,
+     "end": 76.55
+    },
+    {
+     "text": "Whenever skater A shoves skater B across the ice, skater A feels an identical push backward.",
+     "start": 76.55,
+     "end": 82.774
+    },
+    {
+     "text": "Every interaction forms an action-reaction pair of equal size and opposite direction acting on two distinct bodies.",
+     "start": 83.124,
+     "end": 90.741
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "start": 91.941,
+   "end": 112.4,
+   "lines": [
+    {
+     "text": "Inertia preserves constant velocity unless disrupted.",
+     "start": 91.941,
+     "end": 96.491
+    },
+    {
+     "text": "A net force produces an acceleration that is directly proportional to the force and inversely proportional to mass.",
+     "start": 96.491,
+     "end": 103.685
+    },
+    {
+     "text": "Every physical interaction generates equal and opposite forces across two separate bodies.",
+     "start": 104.035,
+     "end": 109.9
+    }
+   ]
+  }
+ ]
+}

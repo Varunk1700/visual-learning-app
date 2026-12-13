@@ -1,0 +1,351 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "title",
+   "data": {
+    "text": "How Does a Cell Copy 6 Billion Letters Without Flaw?",
+    "sub": "DNA Replication in Real Time"
+   },
+   "cues": [
+    {
+     "show": [
+      "title"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "sub"
+     ],
+     "focus": "sub"
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "compare",
+   "data": {
+    "left": {
+     "title": "Antiparallel Template",
+     "items": [
+      {
+       "id": "p1",
+       "text": "Parent Strand 3' to 5'"
+      },
+      {
+       "id": "p2",
+       "text": "Parent Strand 5' to 3'"
+      }
+     ]
+    },
+    "right": {
+     "title": "Semiconservative Output",
+     "items": [
+      {
+       "id": "d1",
+       "text": "3'-5' Parent + 5'-3' New"
+      },
+      {
+       "id": "d2",
+       "text": "5'-3' Parent + 3'-5' New"
+      }
+     ]
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "p1"
+     ],
+     "focus": "p1"
+    },
+    {
+     "show": [
+      "p2"
+     ],
+     "focus": "p2"
+    },
+    {
+     "show": [
+      "d1",
+      "d2"
+     ],
+     "focus": "d1"
+    }
+   ]
+  },
+  {
+   "id": "unwinding",
+   "kind": "parts",
+   "data": {
+    "center": {
+     "id": "ori",
+     "label": "Origin of Replication"
+    },
+    "nodes": [
+     {
+      "id": "dsdna",
+      "label": "Parent Double Helix",
+      "note": "Hydrogen-bonded base pairs"
+     },
+     {
+      "id": "helicase",
+      "label": "Helicase",
+      "note": "Unzips base pairs"
+     },
+     {
+      "id": "fork",
+      "label": "Replication Fork",
+      "note": "Y-shaped unwound region"
+     },
+     {
+      "id": "template_strands",
+      "label": "Single Strands",
+      "note": "Exposed template bases"
+     }
+    ],
+    "links": [
+     {
+      "from": "ori",
+      "to": "helicase",
+      "label": "initiates"
+     },
+     {
+      "from": "dsdna",
+      "to": "helicase",
+      "label": "unwinds"
+     },
+     {
+      "from": "helicase",
+      "to": "fork"
+     },
+     {
+      "from": "fork",
+      "to": "template_strands"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "ori",
+      "dsdna"
+     ],
+     "focus": "ori"
+    },
+    {
+     "show": [
+      "helicase"
+     ],
+     "focus": "helicase"
+    },
+    {
+     "show": [
+      "fork",
+      "template_strands"
+     ],
+     "focus": "fork"
+    }
+   ]
+  },
+  {
+   "id": "leading",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "dntp_supply",
+      "label": "dNTPs",
+      "note": "Dual role: monomer & energy"
+     },
+     {
+      "id": "primase_lead",
+      "label": "RNA Primer",
+      "note": "3' to 5' template"
+     },
+     {
+      "id": "pol_lead",
+      "label": "DNA Polymerase",
+      "note": "Synthesizes 5' to 3'"
+     },
+     {
+      "id": "lead_strand",
+      "label": "Leading Strand",
+      "note": "Continuous to fork"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "pol_lead"
+     ],
+     "focus": "pol_lead"
+    },
+    {
+     "show": [
+      "dntp_supply"
+     ],
+     "focus": "dntp_supply"
+    },
+    {
+     "show": [
+      "primase_lead"
+     ],
+     "focus": "primase_lead"
+    },
+    {
+     "show": [
+      "lead_strand"
+     ],
+     "focus": "lead_strand"
+    }
+   ]
+  },
+  {
+   "id": "lagging",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "lag_template",
+      "label": "5' to 3' Template",
+      "note": "Antiparallel orientation"
+     },
+     {
+      "id": "primase_lag",
+      "label": "Periodic Primers",
+      "note": "Repeated RNA placement"
+     },
+     {
+      "id": "okazaki",
+      "label": "Okazaki Pieces",
+      "note": "5' to 3' away from fork"
+     },
+     {
+      "id": "lag_strand",
+      "label": "Lagging Strand",
+      "note": "Discontinuous assembly"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "lag_template"
+     ],
+     "focus": "lag_template"
+    },
+    {
+     "show": [
+      "primase_lag"
+     ],
+     "focus": "primase_lag"
+    },
+    {
+     "show": [
+      "okazaki"
+     ],
+     "focus": "okazaki"
+    },
+    {
+     "show": [
+      "lag_strand"
+     ],
+     "focus": "lag_strand"
+    }
+   ]
+  },
+  {
+   "id": "sealing",
+   "kind": "flow",
+   "data": {
+    "steps": [
+     {
+      "id": "primer_removal",
+      "label": "Primer Replacement",
+      "note": "RNA removed, DNA filled"
+     },
+     {
+      "id": "nick",
+      "label": "Backbone Nick",
+      "note": "Discontinuous fragment gap"
+     },
+     {
+      "id": "ligase",
+      "label": "DNA Ligase",
+      "note": "Forms phosphodiester bond"
+     },
+     {
+      "id": "sealed",
+      "label": "Continuous Strand",
+      "note": "Seamless DNA duplex"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "primer_removal"
+     ],
+     "focus": "primer_removal"
+    },
+    {
+     "show": [
+      "nick",
+      "ligase"
+     ],
+     "focus": "ligase"
+    },
+    {
+     "show": [
+      "sealed"
+     ],
+     "focus": "sealed"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "r1",
+      "text": "Unwinding starts at origin of replication creating fork"
+     },
+     {
+      "id": "r2",
+      "text": "dNTPs provide both nucleotides and polymerisation energy"
+     },
+     {
+      "id": "r3",
+      "text": "Leading strand is continuous; lagging strand is discontinuous"
+     },
+     {
+      "id": "r4",
+      "text": "Each daughter duplex retains one parent and one new strand"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "r1",
+      "r2",
+      "r3"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "r4"
+     ],
+     "focus": "r4"
+    }
+   ]
+  }
+ ]
+}

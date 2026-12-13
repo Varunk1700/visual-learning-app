@@ -1,0 +1,154 @@
+{
+ "request": {
+  "topic": "Electromagnetic induction and Faraday's law",
+  "level": "class12",
+  "notes": null,
+  "cache": "shared",
+  "prompts": "2026-12-13"
+ },
+ "id": "electromagnetic-induction",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-13T10:41:51.966Z",
+ "calls": 0,
+ "attempts": 0,
+ "outcome": "ok",
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "role": "writer",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 0,
+   "cached": true,
+   "attempts": 0,
+   "tokens": 7180,
+   "inputTokens": 3989,
+   "outputTokens": 3191,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "role": "examiner",
+   "model": "gemini-4-hydrogen",
+   "version": "gemini-4-hydrogen",
+   "seconds": 0,
+   "cached": true,
+   "attempts": 0,
+   "tokens": 8266,
+   "inputTokens": 3968,
+   "outputTokens": 875,
+   "thinkingTokens": 3423,
+   "thinking": "default"
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 0,
+   "cached": true,
+   "attempts": 0,
+   "tokens": 10775,
+   "inputTokens": 8001,
+   "outputTokens": 2774,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  }
+ ],
+ "localRepair": {
+  "problemsBefore": 4,
+  "problemsAfter": 2,
+  "repairs": [
+   {
+    "scene": "basics",
+    "kind": "focus-moved",
+    "cue": 2,
+    "from": "meter",
+    "to": "flux"
+   },
+   {
+    "scene": "worked_example",
+    "kind": "focus-moved",
+    "cue": 2,
+    "from": "emf_val",
+    "to": "n_val"
+   }
+  ],
+  "firstDraft": "out/drafts/electromagnetic-induction-first-draft.json"
+ },
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "terms",
+    "where": "keywords: electromagnetic induction",
+    "problem": "Defines electromagnetic induction only as placing a conductor inside a varying magnetic field, which contradicts the lesson's own example of moving a permanent magnet (whose field strength is constant at its poles) and excludes changing area or orientation.",
+    "fix": "Change the meaning to: Generating an electromotive force across a conductor due to a change in the magnetic flux linked with it."
+   },
+   {
+    "severity": "error",
+    "area": "omission",
+    "where": "keywords (magnetic flux), basics, faraday_law",
+    "problem": "For Class 12 (NCERT Ch. 6), defining magnetic flux merely as a count of field lines and writing only Phi = B * A omits the angle factor cos(theta) in Phi = B * A * cos(theta), as well as the instantaneous calculus form epsilon = -N (dPhi/dt) tested in board exams.",
+    "fix": "Include the standard formula Phi = B * A * cos(theta) in basics (noting theta = 0 degrees under the perpendicular simplification) and mention both instantaneous rate dPhi/dt and average rate Delta Phi / Delta t in faraday_law."
+   },
+   {
+    "severity": "error",
+    "area": "maths",
+    "where": "storyboard: worked_example",
+    "problem": "The storyboard omits the given values Delta Phi = -0.8 Wb and Delta t = 0.2 s specified in the lesson narration and visual, skips straight to rate = 4 Wb/s, and drops the negative sign from Faraday's equation without indicating magnitude |epsilon|.",
+    "fix": "Show the full substitution epsilon = -N * (Delta Phi / Delta t) = -50 * (-0.8 Wb / 0.2 s) = +200 V in the equation tokens and example data."
+   },
+   {
+    "severity": "error",
+    "area": "structure",
+    "where": "storyboard: recap (c3) and lenz_direction",
+    "problem": "The recap storyboard states that Lenz's law enforces conservation of energy via opposition, but conservation of energy is never explained in lenz_direction or anywhere in the narration.",
+    "fix": "Add a brief explanation in lenz_direction narration stating that mechanical work done against the opposing magnetic force is converted into electrical energy, demonstrating conservation of energy."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "storyboard: hook",
+    "problem": "The subtitle calls the wire loop a 'cold coil', which is physically irrelevant and may mislead students into thinking low temperature is required for induction; also, the title slide does not show the magnet, loop, or meter movement described in the narration.",
+    "fix": "Replace 'cold coil' with 'stationary copper coil' and mention the meter needle deflecting when the magnet moves."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "basics (lesson vs storyboard) and hook",
+    "problem": "The basics storyboard introduces the formula 'Phi = B . A' and labels the meter 'Galvanometer', while the narration never mentions 'B . A' and hook calls the meter an 'ammeter'.",
+    "fix": "Use 'galvanometer' consistently in hook and basics, and briefly state 'flux equals magnetic field times area' in the basics narration to match the link label."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "lenz_direction (lesson vs storyboard) and recap narration",
+    "problem": "The storyboard compares a specific North pole entering a coil and inducing an opposing North pole, whereas the narration only speaks abstractly about opposing the change. Also, the recap narration loosely says 'create powerful electrical energy' instead of larger EMF.",
+    "fix": "Add one sentence to the lenz_direction narration explaining the incoming North pole inducing an opposing North pole, and change 'create powerful electrical energy' in recap to 'induce a larger electromotive force'."
+   }
+  ],
+  "levelFit": 6,
+  "summary": "The lesson covers the core qualitative ideas of electromagnetic induction and includes a valid numerical example, but falls short of Class 12 board-exam rigor by omitting Phi = B*A*cos(theta), instantaneous dPhi/dt, and the conservation-of-energy basis of Lenz's law. Several storyboard visuals also introduce unexplained formulas, omit intermediate calculation steps, or include misleading phrasing ('cold coil')."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: scenes[4]: this sentence has 24 words; keep every sentence to 21 words or fewer: \"If the magnetic flux drops from eight-tenths of a weber to zero in two-tenths of a second, the rate is four webers per second.\"",
+    "rule: storyboard: the topic is about electric motors or generators: show at least one scene with kind \"motor\" (the code turns a real coil between magnets)",
+    "terms (keywords: electromagnetic induction): Defines electromagnetic induction only as placing a conductor inside a varying magnetic field, which contradicts the lesson's own example of moving a permanent magnet (whose field strength is constant at its poles) and excludes changing area or orientation. Fix: Change the meaning to: Generating an electromotive force across a conductor due to a change in the magnetic flux linked with it.",
+    "omission (keywords (magnetic flux), basics, faraday_law): For Class 12 (NCERT Ch. 6), defining magnetic flux merely as a count of field lines and writing only Phi = B * A omits the angle factor cos(theta) in Phi = B * A * cos(theta), as well as the instantaneous calculus form epsilon = -N (dPhi/dt) tested in board exams. Fix: Include the standard formula Phi = B * A * cos(theta) in basics (noting theta = 0 degrees under the perpendicular simplification) and mention both instantaneous rate dPhi/dt and average rate Delta Phi / Delta t in faraday_law.",
+    "maths (storyboard: worked_example): The storyboard omits the given values Delta Phi = -0.8 Wb and Delta t = 0.2 s specified in the lesson narration and visual, skips straight to rate = 4 Wb/s, and drops the negative sign from Faraday's equation without indicating magnitude |epsilon|. Fix: Show the full substitution epsilon = -N * (Delta Phi / Delta t) = -50 * (-0.8 Wb / 0.2 s) = +200 V in the equation tokens and example data.",
+    "structure (storyboard: recap (c3) and lenz_direction): The recap storyboard states that Lenz's law enforces conservation of energy via opposition, but conservation of energy is never explained in lenz_direction or anywhere in the narration. Fix: Add a brief explanation in lenz_direction narration stating that mechanical work done against the opposing magnetic force is converted into electrical energy, demonstrating conservation of energy."
+   ]
+  }
+ ],
+ "finished": "2026-12-13T10:41:52.275Z",
+ "tokens": 26221,
+ "cost": "0 (Gemini free tier, no billing)"
+}

@@ -18,7 +18,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { askJson, MODEL, JUDGE, tokens } from "../src/gemini.mjs";
+import { askJson, MODEL, JUDGE, tokens, providerOf } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds } from "../src/quota.mjs";
 import { repairCues } from "../src/cuerepair.mjs";
 import { checkLesson, estimateSeconds, CLICHES } from "../src/lessoncheck.mjs";
@@ -150,6 +150,8 @@ const GOAL = `Topic: ${topic}\nLevel: ${levelName}${NOTES}`;
 
 // ---- Before any request: is a model already known to be out of free requests today? ----
 // (KRWAL's own count from out/usage, or a daily-quota error Google returned today; never a guess at Google's figure.)
+// The writer never grades its own work.
+if (MODEL === JUDGE) throw Object.assign(new Error(`The writer and the examiner are both ${MODEL}; choose a different examiner (KRWAL_EXAMINER).`), { category: "config" });
 const guard = checkQuota(lessonNeeds(MODEL, JUDGE, MAX_CALLS));
 if (!guard.ok) throw Object.assign(new Error(guard.problems.join(" ")), { category: "quota-guard" });
 
@@ -188,7 +190,9 @@ const rules = (l, b) => {
   const p = [...checkLesson(l, { hook: true })];
   if (l.scenes[1]?.id !== "basics") p.push('scenes[1]: the second scene must have id "basics" and start from the base of the topic');
   if (notes && !Array.isArray(l.beyondNotes)) p.push("beyondNotes: a list (can be empty) of what the lesson adds beyond the student's notes");
-  if (!p.some((x) => x.startsWith("scenes"))) p.push(...checkBoard(b, l));
+  // The storyboard is checked even when the script has problems, so one fix sees them all; only a script
+  // too broken to compare against (no narration to split) leaves the storyboard for the next round.
+  try { p.push(...checkBoard(b, l)); } catch (e) { if (!p.length) p.push(`storyboard: could not be checked (${e.message})`); }
   const kinds = new Set((b?.scenes ?? []).map((s) => s?.kind));
   for (const [re, kind, msg] of MADE_FOR) if (re.test(topic) && !kinds.has(kind)) p.push(`storyboard: ${msg}`);
   return p;
@@ -287,7 +291,7 @@ if (warm && warm.exitCode === null) { const t = Date.now(); await new Promise((r
 lesson.version = 1;
 lesson.level = levelName;
 lesson.generated = {
-  by: `${MODEL} (Google Gemini) from the topic "${topic}" at level ${levelName}${notes ? ", from the student's notes" : ""}, examined by ${JUDGE}, in ${log.calls} call(s)`,
+  by: `${MODEL} (${providerOf(MODEL)}) from the topic "${topic}" at level ${levelName}${notes ? ", from the student's notes" : ""}, examined by ${JUDGE} (${providerOf(JUDGE)}), in ${log.calls} call(s)`,
   date: new Date().toISOString().slice(0, 10),
   examiner: { problems: reviewed.problems ?? [], levelFit: reviewed.levelFit, checkedBeforeFixes: true },
   humanReview: "not yet",
