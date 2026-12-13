@@ -4,10 +4,13 @@
 // Free-tier note: Google may use what is sent to improve its products, so send
 // topics and public material only, never private notes.
 
-export const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+// KRWAL_WRITER / KRWAL_EXAMINER may name a Cloudflare Workers AI model ("@cf/..."): see src/cloudflare.mjs.
+export const MODEL = process.env.KRWAL_WRITER || process.env.GEMINI_MODEL || "gemini-3.8-flash";
 // A different model judges the writer's work, so the writer never grades itself. Neither model ever stands
 // in for the other: when one has used its free quota, the work stops with a clear message instead.
-export const JUDGE = process.env.GEMINI_JUDGE_MODEL ?? "gemini-4-hydrogen";
+export const JUDGE = process.env.KRWAL_EXAMINER || process.env.GEMINI_JUDGE_MODEL || "gemini-4-hydrogen";
+/** Which service a model id belongs to. */
+export const providerOf = (model) => (String(model).startsWith("@cf/") ? "Cloudflare Workers AI" : "Google Gemini");
 const URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 import { createHash, randomBytes } from "node:crypto";
@@ -118,8 +121,10 @@ let thinkingRejected = false;
  *  A request with a `file` is cached only with an explicit account scope. */
 export async function askJson({ system, prompt, schema, temperature = 0.7, model = MODEL, video, file, thinking, meta = {}, cache = {}, sent = 0 }) {
   thinking = process.env.GEMINI_THINKING || thinking;
+  const cloudflare = String(model).startsWith("@cf/");
+  if (cloudflare && (video || file)) throw new GeminiError("Only text goes to Cloudflare; a PDF or a video is read by Gemini.", { category: "unsupported", model });
   const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new GeminiError("GEMINI_API_KEY is not set. See the README section on Gemini.", { category: "no-key", model });
+  if (!key && !cloudflare) throw new GeminiError("GEMINI_API_KEY is not set. See the README section on Gemini.", { category: "no-key", model });
   const parts = [...(video ? [{ inlineData: { mimeType: "video/mp4", data: video.toString("base64") } }] : []),
     ...(file ? [{ inlineData: { mimeType: file.mimeType, data: file.data.toString("base64") } }] : []), { text: prompt }];
   const body = {
@@ -136,6 +141,20 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
       record({ event: "cache", model, ...meta, version: saved.version });
       return { ...saved, seconds: 0, cached: true, attempts: sent };
     }
+  }
+  // Written whole or not at all: a half-written file would read as a miss and cost a request.
+  const keep = async (answer) => {
+    if (!where) return;
+    await mkdir(path.dirname(where), { recursive: true });
+    const tmp = `${where}.${process.pid}.tmp`;
+    await writeFile(tmp, JSON.stringify(answer));
+    await rename(tmp, where);
+  };
+  if (cloudflare) {
+    const { askCloudflare } = await import("./cloudflare.mjs");
+    const r = await askCloudflare({ system, prompt, schema, temperature, model, meta, sent });
+    await keep({ data: r.data, usage: r.usage, seconds: r.seconds, version: r.version });
+    return r;
   }
   const requestChars = JSON.stringify(body).length;
   for (let attempt = 1; ; attempt++) {
@@ -195,13 +214,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     }
     done("ok", { usage, version: j.modelVersion, tier: j.usageMetadata?.serviceTier });
     const answer = { data, usage: j.usageMetadata, seconds, version: j.modelVersion };
-    if (where) {
-      // Written whole or not at all: a half-written file would read as a miss and cost a request.
-      await mkdir(path.dirname(where), { recursive: true });
-      const tmp = `${where}.${process.pid}.tmp`;
-      await writeFile(tmp, JSON.stringify(answer));
-      await rename(tmp, where);
-    }
+    await keep(answer);
     return { ...answer, cached: false, attempts: sent };
   }
 }

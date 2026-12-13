@@ -12,3 +12,6 @@ export const minuteQuota = () => ({ status: 429, body: { error: { code: 429, sta
   details: [{ "@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{ quotaId: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier" }] },
     { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "0s" }] } } });
 export const busy = () => ({ status: 503, body: { error: { code: 503, status: "UNAVAILABLE", message: "The model is overloaded." } } });
+// Cloudflare Workers AI answers.
+export const cfOk = (data, usage = { prompt_tokens: 120, completion_tokens: 60, total_tokens: 180 }) => ({ status: 200, body: { success: true, errors: [], result: { response: JSON.stringify(data), usage } } });
+export const cfDailyQuota = () => ({ status: 429, body: { success: false, errors: [{ code: 3036, message: "You have used up your daily free allocation of 10,000 neurons." }] } });
