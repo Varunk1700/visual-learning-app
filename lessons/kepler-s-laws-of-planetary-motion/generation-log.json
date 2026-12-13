@@ -1,0 +1,195 @@
+{
+ "request": {
+  "topic": "Kepler's laws of planetary motion",
+  "level": "class12",
+  "notes": null,
+  "cache": "shared",
+  "prompts": "2026-12-13"
+ },
+ "id": "kepler-s-laws-of-planetary-motion",
+ "style": "scenes",
+ "model": "gemini-3.8-flash",
+ "judge": "gemini-4-hydrogen",
+ "maxCalls": 5,
+ "started": "2026-12-13T14:38:38.787Z",
+ "calls": 1,
+ "attempts": 3,
+ "outcome": "ok",
+ "steps": [
+  {
+   "name": "1. Writing the explanation and planning the scenes",
+   "role": "writer",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 0,
+   "cached": true,
+   "attempts": 0,
+   "tokens": 6538,
+   "inputTokens": 3989,
+   "outputTokens": 2549,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "2. Checking accuracy, level and pictures",
+   "role": "examiner",
+   "model": "gemini-4-hydrogen",
+   "version": "gemini-4-hydrogen",
+   "seconds": 0,
+   "cached": true,
+   "attempts": 0,
+   "tokens": 9730,
+   "inputTokens": 3209,
+   "outputTokens": 1115,
+   "thinkingTokens": 5406,
+   "thinking": "default"
+  },
+  {
+   "name": "3. Fixing what the checks found",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 0,
+   "cached": true,
+   "attempts": 0,
+   "tokens": 9940,
+   "inputTokens": 7416,
+   "outputTokens": 2524,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  },
+  {
+   "name": "4. Fixing the remaining rule problems",
+   "role": "repair",
+   "model": "gemini-3.8-flash",
+   "version": "gemini-3.8-flash",
+   "seconds": 69.517,
+   "cached": false,
+   "attempts": 3,
+   "tokens": 8823,
+   "inputTokens": 7222,
+   "outputTokens": 1601,
+   "thinkingTokens": 0,
+   "thinking": "low"
+  }
+ ],
+ "localRepair": {
+  "problemsBefore": 3,
+  "problemsAfter": 1,
+  "repairs": [
+   {
+    "scene": "calculation",
+    "kind": "id-format",
+    "from": "T",
+    "to": "t",
+    "references": 1
+   }
+  ],
+  "firstDraft": "out/drafts/kepler-s-laws-of-planetary-motion-first-draft.json"
+ },
+ "review": {
+  "problems": [
+   {
+    "severity": "error",
+    "area": "maths",
+    "where": "scenes[4] (calculation) storyboard and quiz.options[0].feedback",
+    "problem": "The equation T^2 = a^3 is presented as a general equality without stating the unit and system conditions. In general SI units, Kepler's third law is T^2 = (4 * pi^2 / (G * M)) * a^3; T^2 = a^3 only holds when T is in Earth years, a is in AU, and the body orbits the Sun.",
+    "fix": "Introduce T^2 = (4 * pi^2 / (G * M)) * a^3 in law_three, and explicitly state in calculation and the quiz feedback that T^2 = a^3 applies specifically for bodies orbiting the Sun with a in AU and T in Earth years."
+   },
+   {
+    "severity": "error",
+    "area": "facts",
+    "where": "scenes[5] (recap) narration",
+    "problem": "States that planets sweep equal areas in equal times 'through conserved momentum'. Linear momentum is not conserved in an elliptical orbit; only angular momentum is conserved.",
+    "fix": "Replace 'conserved momentum' with 'conserved angular momentum'."
+   },
+   {
+    "severity": "error",
+    "area": "terms",
+    "where": "scenes[2] (law_two) narration",
+    "problem": "States 'a line connecting the planet sweeps equal areas in equal intervals of time' without specifying that the line connects the planet to the Sun.",
+    "fix": "Revise to 'a line connecting the Sun to the planet sweeps out equal areas in equal intervals of time'."
+   },
+   {
+    "severity": "error",
+    "area": "omission",
+    "where": "scenes[2] (law_two) and scenes[3] (law_three) narration",
+    "problem": "For Class 12 board-exam level, the lesson omits the mathematical relation linking areal velocity to angular momentum (dA/dt = L / (2m)) and the Newtonian form of Kepler's third law (T^2 = (4 * pi^2 / (G * M)) * a^3). Without dA/dt = L / (2m), students cannot follow why conserved angular momentum implies constant areal velocity.",
+    "fix": "Add dA/dt = L / (2m) in law_two to connect constant angular momentum L to constant areal velocity, and present T^2 = (4 * pi^2 / (G * M)) * a^3 in law_three before simplifying to T^2 = a^3 for AU and years."
+   },
+   {
+    "severity": "error",
+    "area": "structure",
+    "where": "scenes[5] (recap) storyboard item law2",
+    "problem": "Introduces the symbol L and the equation 'dL/dt = 0' for the first time in the recap slide without defining L or showing this equation in law_two.",
+    "fix": "Define angular momentum L and show dL/dt = 0 (alongside dA/dt = L / (2m)) during law_two before summarizing it in recap."
+   },
+   {
+    "severity": "error",
+    "area": "picture",
+    "where": "scenes[1] (basics) storyboard",
+    "problem": "The lesson visual specifies 'showing the two focal points and the semi-major axis labeled', but the storyboard only defines the Sun and the Planet without showing the second empty focus or labeling the semi-major axis.",
+    "fix": "Add visual elements and labels for both focal points and the semi-major axis 'a' in the basics storyboard."
+   },
+   {
+    "severity": "warning",
+    "area": "picture",
+    "where": "scenes[3] (law_three) storyboard vs narration",
+    "problem": "The storyboard displays specific numerical values (1 AU, 30 km/s, 1 Year vs 4 AU, 15 km/s, 8 Years) that are never mentioned in the narration and prematurely reveals the 4 AU -> 8 Years result before the worked example in calculation.",
+    "fix": "Either explain the comparison numbers in law_three narration using a different outer-planet example (such as 5.2 AU) or focus the law_three storyboard on the proportional relationship T^2 proportional to a^3 without spoiling the calculation scene."
+   },
+   {
+    "severity": "warning",
+    "area": "terms",
+    "where": "scenes[0] (hook) visual",
+    "problem": "Uses the terms 'perihelion' and 'aphelion', which are never defined in the keywords or explained anywhere in the lesson.",
+    "fix": "Define perihelion and aphelion in the keywords and basics/law_two narration, or remove them from the hook visual to match the storyboard title card."
+   },
+   {
+    "severity": "warning",
+    "area": "facts",
+    "where": "source",
+    "problem": "Cites 'NCERT Physics Class 11 & 12, Gravitation chapter', whereas Gravitation is covered solely in NCERT Class 11 Physics.",
+    "fix": "Change source to 'NCERT Class 11 Physics, Gravitation chapter'."
+   }
+  ],
+  "levelFit": 5,
+  "summary": "The lesson covers Kepler's three laws qualitatively and includes a valid numerical check of T^2 = a^3, but omits key Class 12 formulas (dA/dt = L/(2m) and T^2 = 4*pi^2*a^3/(GM)), presents T^2 = a^3 without unit restrictions, misstates angular momentum as 'momentum' in the recap, and has storyboard-to-narration mismatches."
+ },
+ "fixes": [
+  {
+   "step": "3. Fixing what the checks found",
+   "problems": [
+    "rule: scenes[5]: this sentence has 22 words; keep every sentence to 21 words or fewer: \"Planets follow ellipses, sweep equal areas in equal times through conserved momentum, and follow the harmonic cube-square rule across the solar system.\"",
+    "maths (scenes[4] (calculation) storyboard and quiz.options[0].feedback): The equation T^2 = a^3 is presented as a general equality without stating the unit and system conditions. In general SI units, Kepler's third law is T^2 = (4 * pi^2 / (G * M)) * a^3; T^2 = a^3 only holds when T is in Earth years, a is in AU, and the body orbits the Sun. Fix: Introduce T^2 = (4 * pi^2 / (G * M)) * a^3 in law_three, and explicitly state in calculation and the quiz feedback that T^2 = a^3 applies specifically for bodies orbiting the Sun with a in AU and T in Earth years.",
+    "facts (scenes[5] (recap) narration): States that planets sweep equal areas in equal times 'through conserved momentum'. Linear momentum is not conserved in an elliptical orbit; only angular momentum is conserved. Fix: Replace 'conserved momentum' with 'conserved angular momentum'.",
+    "terms (scenes[2] (law_two) narration): States 'a line connecting the planet sweeps equal areas in equal intervals of time' without specifying that the line connects the planet to the Sun. Fix: Revise to 'a line connecting the Sun to the planet sweeps out equal areas in equal intervals of time'.",
+    "omission (scenes[2] (law_two) and scenes[3] (law_three) narration): For Class 12 board-exam level, the lesson omits the mathematical relation linking areal velocity to angular momentum (dA/dt = L / (2m)) and the Newtonian form of Kepler's third law (T^2 = (4 * pi^2 / (G * M)) * a^3). Without dA/dt = L / (2m), students cannot follow why conserved angular momentum implies constant areal velocity. Fix: Add dA/dt = L / (2m) in law_two to connect constant angular momentum L to constant areal velocity, and present T^2 = (4 * pi^2 / (G * M)) * a^3 in law_three before simplifying to T^2 = a^3 for AU and years.",
+    "structure (scenes[5] (recap) storyboard item law2): Introduces the symbol L and the equation 'dL/dt = 0' for the first time in the recap slide without defining L or showing this equation in law_two. Fix: Define angular momentum L and show dL/dt = 0 (alongside dA/dt = L / (2m)) during law_two before summarizing it in recap.",
+    "picture (scenes[1] (basics) storyboard): The lesson visual specifies 'showing the two focal points and the semi-major axis labeled', but the storyboard only defines the Sun and the Planet without showing the second empty focus or labeling the semi-major axis. Fix: Add visual elements and labels for both focal points and the semi-major axis 'a' in the basics storyboard."
+   ]
+  },
+  {
+   "step": "4. Fixing the remaining rule problems",
+   "problems": [
+    "rule: scenes[2]: this sentence has 22 words; keep every sentence to 21 words or fewer: \"Kepler's second law states that a line connecting the Sun to the planet sweeps out equal areas in equal intervals of time.\"",
+    "rule: storyboard: the topic is about orbits: show at least one scene with kind \"orbit\" (the code moves real orbits and calculates the periods)"
+   ]
+  }
+ ],
+ "finalRepair": {
+  "problemsBefore": 1,
+  "problemsAfter": 0,
+  "repairs": [
+   {
+    "scene": "basics",
+    "kind": "focus-dropped",
+    "cue": 3,
+    "from": "planet"
+   }
+  ]
+ },
+ "finished": "2026-12-13T14:40:24.385Z",
+ "tokens": 35031,
+ "cost": "0 (Gemini free tier, no billing)"
+}

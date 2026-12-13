@@ -24,7 +24,7 @@ import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/account
 import { askJson, MODEL, JUDGE, pacificDay } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds, LIMIT_NOTE } from "../src/quota.mjs";
 import { extractionVersion, readPdfText, savePdfText } from "../src/pdfcache.mjs";
-import { openLibrary } from "../src/library.mjs";
+import { openLibrary, normalise } from "../src/library.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -46,7 +46,15 @@ const COOKIE = "krwal";
 const me = (req) => accounts.who(cookie(req.headers.cookie, COOKIE));
 // The shared library (src/library.mjs): lessons a person approved, offered to every signed-in student.
 const library = openLibrary(ROOT, process.env.KRWAL_LIBRARY || undefined);
-const canWatch = (user, id) => PUBLIC.has(id) || Boolean(user && (accounts.owner(id) === user.id || library.isPublic(id)));
+// The example topics on the New lesson page each open a lesson made once and kept (library/examples.json),
+// so trying an example never spends a Gemini request. KRWAL_EXAMPLES points elsewhere (the tests use none).
+const EXAMPLES = (() => {
+  try { return JSON.parse(readFileSync(process.env.KRWAL_EXAMPLES || path.join(ROOT, "library", "examples.json"), "utf8")).filter((e) => ID.test(e?.lessonId ?? "") && e.topic); }
+  catch { return []; }
+})();
+const isExample = (id) => EXAMPLES.some((e) => e.lessonId === id);
+const exampleFor = (topic) => EXAMPLES.find((e) => normalise(e.topic) === normalise(topic));
+const canWatch = (user, id) => PUBLIC.has(id) || Boolean(user && (accounts.owner(id) === user.id || library.isPublic(id) || isExample(id)));
 // Only this page may change anything: a request from another site carries its own Origin.
 const sameOrigin = (req) => !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
 const sessionCookie = (token, days = SESSION_DAYS) => `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${days * 86400}`;
@@ -353,6 +361,15 @@ const server = http.createServer(async (req, res) => {
     }
     const signedIn = () => (user ? true : (send(res, 401, { error: "Sign in first." }), false));
 
+    if (url.pathname === "/api/examples" && req.method === "GET") {
+      const ready = [];
+      for (const e of EXAMPLES) {
+        if (!(await mediaOf(e.lessonId))) continue;
+        const l = await readJson(path.join(ROOT, "lessons", e.lessonId, "lesson.json")).catch(() => null);
+        if (l) ready.push({ topic: e.topic, lessonId: e.lessonId, title: l.title, level: l.level });
+      }
+      return send(res, 200, ready);
+    }
     if (url.pathname === "/api/lessons" && req.method === "GET") return signedIn() && send(res, 200, await listLessons(accounts.lessonsOf(user.id)));
     if (parts[0] === "api" && parts[1] === "lessons" && ID.test(parts[2] ?? "") && req.method === "GET") {
       if (!canWatch(user, parts[2]) || !(await mediaOf(parts[2]))) return send(res, 404, { error: "no such lesson" });
@@ -390,6 +407,12 @@ const server = http.createServer(async (req, res) => {
       if (!b.again) {
         const id = await sameLesson(topic, level, notes, accounts.lessonsOf(user.id));
         if (id) return send(res, 200, { existing: id });
+        // An example topic typed in by hand opens its kept lesson too; "make a new one" still makes one.
+        const ex = !notes && exampleFor(topic);
+        if (ex && (await mediaOf(ex.lessonId))) {
+          const l = await readJson(path.join(ROOT, "lessons", ex.lessonId, "lesson.json"));
+          return send(res, 200, { example: { lessonId: ex.lessonId, title: l.title, level: l.level } });
+        }
         // A reviewed library lesson on this topic costs no request; the student chooses whether to watch it.
         // Not for lessons from notes: those follow the student's own material.
         if (!notes) {

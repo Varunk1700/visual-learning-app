@@ -1,0 +1,271 @@
+{
+ "style": "scenes",
+ "scenes": [
+  {
+   "id": "hook",
+   "kind": "orbit",
+   "data": {
+    "center": {
+     "id": "sun",
+     "label": "Sun",
+     "kind": "star"
+    },
+    "unit": "AU",
+    "mass": 1,
+    "bodies": [
+     {
+      "id": "earth",
+      "label": "Earth",
+      "a": 1,
+      "e": 0.5,
+      "size": 1
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "earth"
+     ],
+     "focus": "earth"
+    },
+    {
+     "show": [],
+     "focus": "earth"
+    }
+   ]
+  },
+  {
+   "id": "basics",
+   "kind": "orbit",
+   "data": {
+    "center": {
+     "id": "sun",
+     "label": "Sun (Focus 1)",
+     "kind": "star"
+    },
+    "unit": "AU",
+    "mass": 1,
+    "bodies": [
+     {
+      "id": "planet",
+      "label": "Planet",
+      "a": 1.5,
+      "e": 0.45,
+      "size": 1
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "planet"
+     ],
+     "focus": "planet"
+    },
+    {
+     "show": [],
+     "focus": "planet"
+    },
+    {
+     "show": [],
+     "focus": "sun"
+    },
+    {
+     "show": [
+      "planet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "law_two",
+   "kind": "orbit",
+   "data": {
+    "center": {
+     "id": "sun",
+     "label": "Sun",
+     "kind": "star"
+    },
+    "unit": "AU",
+    "mass": 1,
+    "equalAreas": true,
+    "bodies": [
+     {
+      "id": "planet",
+      "label": "Planet",
+      "a": 1.4,
+      "e": 0.55,
+      "size": 1
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "planet"
+     ],
+     "focus": "planet"
+    },
+    {
+     "show": [],
+     "focus": "planet"
+    },
+    {
+     "show": [],
+     "focus": "sun"
+    },
+    {
+     "show": [],
+     "focus": "planet"
+    }
+   ]
+  },
+  {
+   "id": "law_three",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "t2",
+      "text": "T²",
+      "meaning": "Orbital period squared"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "newton_const",
+      "text": "(4π²/GM)",
+      "meaning": "Newtonian constant"
+     },
+     {
+      "id": "a3",
+      "text": "a³",
+      "meaning": "Semi-major axis cubed"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "t2"
+     ],
+     "focus": "t2"
+    },
+    {
+     "show": [
+      "a3"
+     ],
+     "focus": "a3"
+    },
+    {
+     "show": [
+      "newton_const"
+     ],
+     "focus": "newton_const"
+    },
+    {
+     "show": [],
+     "focus": ""
+    }
+   ]
+  },
+  {
+   "id": "calculation",
+   "kind": "equation",
+   "data": {
+    "tokens": [
+     {
+      "id": "t",
+      "text": "T²",
+      "meaning": "T in Earth years"
+     },
+     {
+      "text": "="
+     },
+     {
+      "id": "a",
+      "text": "a³",
+      "meaning": "a in AU (Sun orbit)"
+     }
+    ],
+    "example": {
+     "values": [
+      {
+       "symbol": "a",
+       "value": 4,
+       "unit": "AU"
+      }
+     ],
+     "expression": "4 ^ (3 / 2)",
+     "result": {
+      "symbol": "T",
+      "unit": "years"
+     }
+    }
+   },
+   "cues": [
+    {
+     "show": [
+      "t",
+      "a"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [],
+     "focus": "a"
+    },
+    {
+     "show": [],
+     "focus": "a"
+    },
+    {
+     "show": [],
+     "focus": "example"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "kind": "list",
+   "data": {
+    "items": [
+     {
+      "id": "law1",
+      "text": "1. Orbits are ellipses with the Sun at one focus"
+     },
+     {
+      "id": "law2",
+      "text": "2. dA/dt = L/(2m) = constant (angular momentum conserved)"
+     },
+     {
+      "id": "law3",
+      "text": "3. T² = (4π²/GM)a³, so T² = a³ in AU and years"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "law1"
+     ],
+     "focus": "law1"
+    },
+    {
+     "show": [
+      "law2"
+     ],
+     "focus": "law2"
+    },
+    {
+     "show": [
+      "law3"
+     ],
+     "focus": "law3"
+    }
+   ]
+  }
+ ]
+}

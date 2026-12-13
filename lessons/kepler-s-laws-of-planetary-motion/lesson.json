@@ -1,0 +1,170 @@
+{
+ "title": "Kepler's Laws of Planetary Motion",
+ "objective": "Understand Kepler's three laws of planetary motion and calculate orbital periods using semi-major axes.",
+ "level": "Class 12",
+ "source": "NCERT Physics Class 11 & 12, Gravitation chapter",
+ "simplifications": [
+  "Assumes planets are point masses orbiting a stationary Sun.",
+  "Ignores gravitational perturbations between different planets.",
+  "Treats planetary orbits in an isolated two-body Newtonian framework."
+ ],
+ "keywords": [
+  {
+   "term": "ellipse",
+   "meaning": "A flattened circle with two focal points where the sum of distances to any point is constant."
+  },
+  {
+   "term": "focus",
+   "meaning": "One of the two fixed central reference points defining an ellipse."
+  },
+  {
+   "term": "semi-major axis",
+   "meaning": "Half of the longest diameter across an elliptical orbit."
+  },
+  {
+   "term": "areal velocity",
+   "meaning": "The area swept out by an orbital radius vector per unit time."
+  },
+  {
+   "term": "angular momentum",
+   "meaning": "The rotational equivalent of linear momentum that remains conserved under central forces."
+  },
+  {
+   "term": "orbital period",
+   "meaning": "The total time taken by an orbiting body to complete one full revolution."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "The Planetary Speed Mystery",
+   "narration": "Why does Earth speed up when approaching the Sun, yet slow down as it drifts away into deep space? A simple circle cannot explain this uneven cosmic dance.",
+   "visual": "Elliptical planetary orbit demonstrating variations in orbital speed between perihelion and aphelion."
+  },
+  {
+   "id": "basics",
+   "title": "Sun at the Focus",
+   "narration": "Early astronomers assumed planetary orbits were perfect circles. Kepler showed that every planet moves along a flattened ellipse instead. The Sun sits at one focus, while the second focus is empty. Half of the longest diameter across this oval is the semi-major axis.",
+   "visual": "A Keplerian elliptical orbit with the Sun at the primary focus and planet moving around it."
+  },
+  {
+   "id": "law_two",
+   "title": "Equal Areas in Equal Times",
+   "narration": "Kepler's second law governs orbital speed along this oval path. A line joining the Sun to the planet sweeps out equal areas in equal times. This areal velocity equals angular momentum divided by twice the planet's mass. Because gravity exerts zero net torque, angular momentum remains conserved.",
+   "visual": "Elliptical orbit showing shaded sectors of equal area swept out during identical time intervals."
+  },
+  {
+   "id": "law_three",
+   "title": "The Harmonic Law",
+   "narration": "Kepler's third law connects a planet's orbital period to its distance from the central star. The orbital period squared is directly proportional to the semi-major axis cubed. Newton proved this constant depends only on the gravitational constant and the solar mass. In astronomical units and Earth years, the constant equals one.",
+   "visual": "Planetary orbits of differing sizes demonstrating the relationship T² proportional to a³."
+  },
+  {
+   "id": "calculation",
+   "title": "Calculating Orbital Period",
+   "narration": "For an object orbiting the Sun with distance in astronomical units, period squared equals distance cubed. Consider an asteroid with a semi-major axis of four astronomical units. Four cubed equals sixty-four. Taking the square root gives an orbital period of exactly eight Earth years.",
+   "visual": "Worked equation evaluating a = 4 AU to yield T = 8 years."
+  },
+  {
+   "id": "recap",
+   "title": "The Three Orbital Rules",
+   "narration": "First, planetary paths are ellipses with the Sun at one focus. Second, areal velocity remains constant because angular momentum is conserved under central gravity. Third, orbital period squared scales with semi-major axis cubed.",
+   "visual": "Summary of Kepler's three laws with key principles."
+  }
+ ],
+ "quiz": {
+  "question": "If an asteroid orbiting the Sun has a semi-major axis of 9 AU, what is its orbital period in Earth years?",
+  "options": [
+   {
+    "text": "27 years",
+    "correct": true,
+    "feedback": "For orbits around the Sun with a in AU and T in years, T² = a³. 9³ = 729, and the square root of 729 is 27 years."
+   },
+   {
+    "text": "81 years",
+    "correct": false,
+    "feedback": "This squares the semi-major axis instead of evaluating a^(3/2)."
+   },
+   {
+    "text": "9 years",
+    "correct": false,
+    "feedback": "Period does not scale linearly with distance; it follows T² = a³ for solar orbits."
+   }
+  ]
+ },
+ "version": 1,
+ "generated": {
+  "by": "gemini-3.8-flash (Google Gemini) from the topic \"Kepler's laws of planetary motion\" at level Class 12, examined by gemini-4-hydrogen (Google Gemini), in 1 call(s)",
+  "date": "2026-12-13",
+  "examiner": {
+   "problems": [
+    {
+     "severity": "error",
+     "area": "maths",
+     "where": "scenes[4] (calculation) storyboard and quiz.options[0].feedback",
+     "problem": "The equation T^2 = a^3 is presented as a general equality without stating the unit and system conditions. In general SI units, Kepler's third law is T^2 = (4 * pi^2 / (G * M)) * a^3; T^2 = a^3 only holds when T is in Earth years, a is in AU, and the body orbits the Sun.",
+     "fix": "Introduce T^2 = (4 * pi^2 / (G * M)) * a^3 in law_three, and explicitly state in calculation and the quiz feedback that T^2 = a^3 applies specifically for bodies orbiting the Sun with a in AU and T in Earth years."
+    },
+    {
+     "severity": "error",
+     "area": "facts",
+     "where": "scenes[5] (recap) narration",
+     "problem": "States that planets sweep equal areas in equal times 'through conserved momentum'. Linear momentum is not conserved in an elliptical orbit; only angular momentum is conserved.",
+     "fix": "Replace 'conserved momentum' with 'conserved angular momentum'."
+    },
+    {
+     "severity": "error",
+     "area": "terms",
+     "where": "scenes[2] (law_two) narration",
+     "problem": "States 'a line connecting the planet sweeps equal areas in equal intervals of time' without specifying that the line connects the planet to the Sun.",
+     "fix": "Revise to 'a line connecting the Sun to the planet sweeps out equal areas in equal intervals of time'."
+    },
+    {
+     "severity": "error",
+     "area": "omission",
+     "where": "scenes[2] (law_two) and scenes[3] (law_three) narration",
+     "problem": "For Class 12 board-exam level, the lesson omits the mathematical relation linking areal velocity to angular momentum (dA/dt = L / (2m)) and the Newtonian form of Kepler's third law (T^2 = (4 * pi^2 / (G * M)) * a^3). Without dA/dt = L / (2m), students cannot follow why conserved angular momentum implies constant areal velocity.",
+     "fix": "Add dA/dt = L / (2m) in law_two to connect constant angular momentum L to constant areal velocity, and present T^2 = (4 * pi^2 / (G * M)) * a^3 in law_three before simplifying to T^2 = a^3 for AU and years."
+    },
+    {
+     "severity": "error",
+     "area": "structure",
+     "where": "scenes[5] (recap) storyboard item law2",
+     "problem": "Introduces the symbol L and the equation 'dL/dt = 0' for the first time in the recap slide without defining L or showing this equation in law_two.",
+     "fix": "Define angular momentum L and show dL/dt = 0 (alongside dA/dt = L / (2m)) during law_two before summarizing it in recap."
+    },
+    {
+     "severity": "error",
+     "area": "picture",
+     "where": "scenes[1] (basics) storyboard",
+     "problem": "The lesson visual specifies 'showing the two focal points and the semi-major axis labeled', but the storyboard only defines the Sun and the Planet without showing the second empty focus or labeling the semi-major axis.",
+     "fix": "Add visual elements and labels for both focal points and the semi-major axis 'a' in the basics storyboard."
+    },
+    {
+     "severity": "warning",
+     "area": "picture",
+     "where": "scenes[3] (law_three) storyboard vs narration",
+     "problem": "The storyboard displays specific numerical values (1 AU, 30 km/s, 1 Year vs 4 AU, 15 km/s, 8 Years) that are never mentioned in the narration and prematurely reveals the 4 AU -> 8 Years result before the worked example in calculation.",
+     "fix": "Either explain the comparison numbers in law_three narration using a different outer-planet example (such as 5.2 AU) or focus the law_three storyboard on the proportional relationship T^2 proportional to a^3 without spoiling the calculation scene."
+    },
+    {
+     "severity": "warning",
+     "area": "terms",
+     "where": "scenes[0] (hook) visual",
+     "problem": "Uses the terms 'perihelion' and 'aphelion', which are never defined in the keywords or explained anywhere in the lesson.",
+     "fix": "Define perihelion and aphelion in the keywords and basics/law_two narration, or remove them from the hook visual to match the storyboard title card."
+    },
+    {
+     "severity": "warning",
+     "area": "facts",
+     "where": "source",
+     "problem": "Cites 'NCERT Physics Class 11 & 12, Gravitation chapter', whereas Gravitation is covered solely in NCERT Class 11 Physics.",
+     "fix": "Change source to 'NCERT Class 11 Physics, Gravitation chapter'."
+    }
+   ],
+   "levelFit": 5,
+   "checkedBeforeFixes": true
+  },
+  "humanReview": "not yet"
+ }
+}

@@ -400,7 +400,17 @@ async function showCreate() {
     $("goMeta").textContent = `About 2 minutes long · ${watch ? `ready in about ${Math.round(watch / 60)} min, measured here` : "ready in about 5 to 7 min"} · $0, free Gemini calls`;
   };
 
-  view.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => { topic.value = b.dataset.example; topic.focus(); }));
+  // An example opens its ready-made lesson: no Gemini request. One without a kept lesson just fills the box.
+  const ready = new Map();
+  api("/api/examples").then((list) => {
+    for (const e of list) ready.set(e.topic, e);
+    view.querySelectorAll("[data-example]").forEach((b) => { if (ready.has(b.dataset.example)) b.title = "Ready to watch: uses none of your free lessons"; });
+  }).catch(() => {});
+  view.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => {
+    const e = ready.get(b.dataset.example);
+    if (e) { location.hash = `#/lesson/${e.lessonId}`; return; }
+    topic.value = b.dataset.example; topic.focus();
+  }));
   view.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
     state.mode = b.dataset.mode; localStorage.setItem("mode", state.mode); error.hidden = true; render();
     (state.mode === "topic" ? topic : notes).focus();
@@ -461,6 +471,15 @@ async function showCreate() {
       if (r.existing) {
         // Don't spend free calls on a lesson this account already has.
         error.innerHTML = `You already have this lesson. <a href="#/lesson/${esc(r.existing)}">Watch it</a> or <button type="button" class="linkish" id="again">make a new one</button>.`;
+        error.hidden = false;
+        $("again").addEventListener("click", async () => {
+          error.hidden = true;
+          try { await send(true); poll(); } catch (err) { fail(err.message); }
+        });
+        return;
+      }
+      if (r.example) {
+        error.innerHTML = `This is one of the examples, already made: <a href="#/lesson/${esc(r.example.lessonId)}">${esc(r.example.title)}</a> <span class="muted">(${esc(levelName(r.example.level))})</span>. It uses none of your free lessons. Or <button type="button" class="linkish" id="again">make a new one</button>.`;
         error.hidden = false;
         $("again").addEventListener("click", async () => {
           error.hidden = true;

@@ -29,7 +29,9 @@ before(async () => {
     { id: "biology-class11-photosynthesis", title: "Photosynthesis", subject: "biology", level: "class11", aliases: ["light and dark reactions"], lessonId: "photosynthesis",
       review: { status: "approved", by: "tester", at: "2026-12-13", lessonHash: lessonHash(ROOT, "photosynthesis") } },
     { id: "physics-class12-electric-motor", title: "How an electric motor works", subject: "physics", level: "class12", aliases: [], lessonId: "electric-motor-test", review: { status: "unreviewed" } }] }));
-  const env = { ...process.env, KRWAL_DATA: path.join(temp, "data"), GEMINI_USAGE: path.join(temp, "usage"), GEMINI_CACHE: path.join(temp, "cache"),
+  // One example topic, kept as a ready lesson.
+  await writeFile(path.join(temp, "examples.json"), JSON.stringify([{ topic: "How gears work in a motorcycle", lessonId: "explain-how-gears-work-in-a-motorcycle" }]));
+  const env = { ...process.env, KRWAL_EXAMPLES: path.join(temp, "examples.json"), KRWAL_DATA: path.join(temp, "data"), GEMINI_USAGE: path.join(temp, "usage"), GEMINI_CACHE: path.join(temp, "cache"),
     KRWAL_PDF_CACHE: path.join(temp, "pdf"), KRWAL_LIBRARY: path.join(temp, "catalogue.json"), GEMINI_API_KEY: "dummy-key-for-tests", MOCK_GEMINI: mockFile, NODE_OPTIONS: `--import ${MOCK}` };
   delete env.KRWAL_DAILY_LIMITS;
   server = spawn(process.execPath, ["scripts/web.mjs", "--port", "0"], { cwd: ROOT, env });
@@ -84,6 +86,17 @@ test("a player asking for the last bytes of the audio gets the last bytes", asyn
   const r = await fetch(`${base}/lesson/krwal-demo/voice.wav`, { headers: { range: "bytes=-100" } });
   assert.equal(r.status, 206);
   assert.deepEqual(Buffer.from(await r.arrayBuffer()), whole.subarray(-100));
+});
+
+test("an example topic opens its kept lesson and sends no Gemini request", async () => {
+  const cookie = await account("examples@school.test");
+  const list = await (await fetch(`${base}/api/examples`)).json();
+  assert.deepEqual(list.map((e) => [e.topic, e.lessonId]), [["How gears work in a motorcycle", "explain-how-gears-work-in-a-motorcycle"]]);
+  assert.equal((await fetch(`${base}/api/lessons/explain-how-gears-work-in-a-motorcycle`, { headers: { cookie } })).status, 200);
+  const before = await readFile(mockFile + ".log", "utf8").catch(() => "");
+  const r = await (await post("/api/make", { topic: "how gears work in a motorcycle", level: "university" }, cookie)).json();
+  assert.equal(r.example.lessonId, "explain-how-gears-work-in-a-motorcycle");
+  assert.equal(await readFile(mockFile + ".log", "utf8").catch(() => ""), before, "no request");
 });
 
 test("an approved library lesson is offered and watchable by every signed-in student; an unreviewed one is not", async () => {
