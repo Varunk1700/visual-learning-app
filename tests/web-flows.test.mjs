@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { randomBytes } from "node:crypto";
 import { dailyQuota } from "./helpers/gemini-answers.mjs";
+import { lessonHash } from "../src/library.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MOCK = pathToFileURL(path.join(ROOT, "tests", "helpers", "mock-gemini.mjs")).href;
@@ -23,8 +24,13 @@ before(async () => {
   mockFile = path.join(temp, "mock.json");
   // Every Gemini request answers "daily quota used up", so a started lesson stops at once.
   await writeFile(mockFile, JSON.stringify(Array.from({ length: 6 }, () => dailyQuota())));
+  // A library with one approved lesson and one waiting for review.
+  await writeFile(path.join(temp, "catalogue.json"), JSON.stringify({ entries: [
+    { id: "biology-class11-photosynthesis", title: "Photosynthesis", subject: "biology", level: "class11", aliases: ["light and dark reactions"], lessonId: "photosynthesis",
+      review: { status: "approved", by: "tester", at: "2026-12-13", lessonHash: lessonHash(ROOT, "photosynthesis") } },
+    { id: "physics-class12-electric-motor", title: "How an electric motor works", subject: "physics", level: "class12", aliases: [], lessonId: "electric-motor-test", review: { status: "unreviewed" } }] }));
   const env = { ...process.env, KRWAL_DATA: path.join(temp, "data"), GEMINI_USAGE: path.join(temp, "usage"), GEMINI_CACHE: path.join(temp, "cache"),
-    KRWAL_PDF_CACHE: path.join(temp, "pdf"), GEMINI_API_KEY: "dummy-key-for-tests", MOCK_GEMINI: mockFile, NODE_OPTIONS: `--import ${MOCK}` };
+    KRWAL_PDF_CACHE: path.join(temp, "pdf"), KRWAL_LIBRARY: path.join(temp, "catalogue.json"), GEMINI_API_KEY: "dummy-key-for-tests", MOCK_GEMINI: mockFile, NODE_OPTIONS: `--import ${MOCK}` };
   delete env.KRWAL_DAILY_LIMITS;
   server = spawn(process.execPath, ["scripts/web.mjs", "--port", "0"], { cwd: ROOT, env });
   let out = "";
@@ -80,6 +86,20 @@ test("a player asking for the last bytes of the audio gets the last bytes", asyn
   assert.deepEqual(Buffer.from(await r.arrayBuffer()), whole.subarray(-100));
 });
 
+test("an approved library lesson is offered and watchable by every signed-in student; an unreviewed one is not", async () => {
+  const cookie = await account("library@school.test");
+  const l = await (await fetch(`${base}/api/lessons/photosynthesis`, { headers: { cookie } })).json();
+  assert.equal(l.review, "approved");
+  assert.equal((await fetch(`${base}/lesson/photosynthesis/voice.wav`, { headers: { cookie } })).status, 200);
+  assert.equal((await fetch(`${base}/api/lessons/photosynthesis`)).status, 404, "not without an account");
+  assert.equal((await fetch(`${base}/api/lessons/electric-motor-test`, { headers: { cookie } })).status, 404, "unreviewed stays private");
+  let r = await (await post("/api/make", { topic: "How does photosynthesis work?", level: "class11" }, cookie)).json();
+  assert.equal(r.library.exact.lessonId, "photosynthesis");
+  r = await (await post("/api/make", { topic: "Photosynthesis in plants", level: "class11" }, cookie)).json();
+  assert.equal(r.library.exact, null);
+  assert.deepEqual(r.library.suggestions.map((s) => s.lessonId), ["photosynthesis"]);
+});
+
 test("only one lesson is made at a time, even when two start together", async () => {
   const a = await account("first@school.test"), b = await account("second@school.test");
   // Non-English notes of about 60 kB: more than one network chunk, so characters are split between chunks.
@@ -112,4 +132,9 @@ test("after Google says the quota is used up, no lesson starts and no request is
   assert.match(error, /resets at midnight Pacific time/);
   assert.match(error, /about 4–6 lessons a day/);
   assert.equal((await readFile(mockFile + ".log", "utf8")).split("\n").filter(Boolean).length, sent, "no new request");
+  // A lesson from the student's own notes is never matched to the library.
+  const fromNotes = await post("/api/make", { topic: "Photosynthesis", level: "class11", notes: "My class notes on photosynthesis: light reactions happen in the thylakoids." }, cookie);
+  assert.equal(fromNotes.status, 429);
+  // An unreviewed lesson is never offered: the request goes on to the quota check instead.
+  assert.equal((await post("/api/make", { topic: "How an electric motor works", level: "class12" }, cookie)).status, 429);
 });

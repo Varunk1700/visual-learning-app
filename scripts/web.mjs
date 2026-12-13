@@ -24,6 +24,7 @@ import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/account
 import { askJson, MODEL, JUDGE, pacificDay } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds, LIMIT_NOTE } from "../src/quota.mjs";
 import { extractionVersion, readPdfText, savePdfText } from "../src/pdfcache.mjs";
+import { openLibrary } from "../src/library.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -43,7 +44,9 @@ const PUBLIC = new Set(["krwal-demo"]);
 const accounts = await openAccounts(process.env.KRWAL_DATA || path.join(ROOT, "data"));
 const COOKIE = "krwal";
 const me = (req) => accounts.who(cookie(req.headers.cookie, COOKIE));
-const canWatch = (user, id) => PUBLIC.has(id) || (user && accounts.owner(id) === user.id);
+// The shared library (src/library.mjs): lessons a person approved, offered to every signed-in student.
+const library = openLibrary(ROOT, process.env.KRWAL_LIBRARY || undefined);
+const canWatch = (user, id) => PUBLIC.has(id) || Boolean(user && (accounts.owner(id) === user.id || library.isPublic(id)));
 // Only this page may change anything: a request from another site carries its own Origin.
 const sameOrigin = (req) => !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
 const sessionCookie = (token, days = SESSION_DAYS) => `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${days * 86400}`;
@@ -93,6 +96,8 @@ async function lessonData(id) {
     scenes: timing.scenes.map((s) => ({ id: s.id, title: titles[s.id] ?? s.id, start: s.start, end: s.end, lines: s.lines })),
     quiz: lesson.quiz, generated: lesson.generated ?? null, level: lesson.level, beyondNotes: lesson.beyondNotes ?? null,
     mp4: Boolean(await videoFile(id)), made: await readJson(path.join(ROOT, "lessons", id, "made.json")).catch(() => null),
+    // "approved" only while the files are the ones a person approved.
+    review: library.isPublic(id) ? "approved" : (library.byLesson(id)?.review?.status ?? null),
   };
 }
 
@@ -382,7 +387,20 @@ const server = http.createServer(async (req, res) => {
       if (topic.length < 3 || topic.length > 200) return send(res, 400, { error: "Write a topic of 3 to 200 characters." });
       if (!Object.hasOwn(LEVELS, level)) return send(res, 400, { error: "Choose a level." });
       if (notes.length > 30000) return send(res, 400, { error: "Notes can be up to 30,000 characters; paste the part this lesson is about." });
-      if (!b.again) { const id = await sameLesson(topic, level, notes, accounts.lessonsOf(user.id)); if (id) return send(res, 200, { existing: id }); }
+      if (!b.again) {
+        const id = await sameLesson(topic, level, notes, accounts.lessonsOf(user.id));
+        if (id) return send(res, 200, { existing: id });
+        // A reviewed library lesson on this topic costs no request; the student chooses whether to watch it.
+        // Not for lessons from notes: those follow the student's own material.
+        if (!notes) {
+          const found = library.find(topic, level), brief = (e) => e && { lessonId: e.lessonId, title: e.title, level: e.level };
+          const offer = [found.exact, ...found.suggestions].filter(Boolean);
+          const playable = [];
+          for (const e of offer) if (await mediaOf(e.lessonId)) playable.push(e);
+          if (playable.length) return send(res, 200, { library: { exact: brief(playable.includes(found.exact) ? found.exact : null),
+            suggestions: playable.filter((e) => e !== found.exact).map(brief) } });
+        }
+      }
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a script can't be written." });
       // Don't start a lesson that would stop halfway for want of quota (KRWAL's own count; Google's answer stays the truth).
       const quota = checkQuota(lessonNeeds(MODEL, JUDGE, b.fromPdf ? 4 : 5));
