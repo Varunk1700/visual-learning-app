@@ -30,7 +30,6 @@ const LEVELS = {
 const levelName = (id) => LEVELS[id]?.[0] ?? id;
 const levelId = (v) => (LEVELS[v] ? v : Object.keys(LEVELS).find((k) => LEVELS[k][0] === v) ?? null);
 const levelTag = (v) => (levelId(v) ? `<span class="tag">${esc(levelName(levelId(v)))}</span>` : "");
-const EXAMPLES = ["How does an electric motor work?", "Series and parallel circuits", "How the heart pumps blood", "Kepler's laws of planetary motion", "How gears work in a motorcycle"];
 const NOTES_MAX = 30000, PDF_MAX = 10 * 1024 * 1024;
 
 const ICON = {
@@ -332,22 +331,23 @@ async function showCreate() {
   document.title = "New lesson · KRWAL";
   const state = { mode: setting("mode", "topic"), level: setting("level", "class12"), pdf: null };
   if (!LEVELS[state.level]) state.level = "class12";
+  // One idea per block: what KRWAL does, the box to start a lesson, an example to watch, then the student's own lessons.
   view.innerHTML = `
-    <section class="wrap page-head">
-      <h1>New lesson</h1>
-      <p class="lead">Give a topic heading, or your notes. KRWAL writes the lesson, checks it, records the voice and animates it.</p>
-    </section>
-    <section class="wrap">
+    <section class="wrap home">
+      <div class="home__hero">
+        <span class="home__mark" aria-hidden="true">K</span>
+        <h1>Any topic, as an animated video lesson</h1>
+        <p class="lead">Type a topic heading or add your notes. KRWAL explains it from the basics with a voice and real moving pictures, in about two minutes.</p>
+      </div>
       <form class="card composer" id="make" novalidate>
-        <div class="modes" role="tablist" aria-label="Start from">
-          <button type="button" role="tab" data-mode="topic">${ICON.text}<span><strong>Topic heading</strong><small>Explained from the bare basics</small></span></button>
-          <button type="button" role="tab" data-mode="notes">${ICON.file}<span><strong>Notes or PDF</strong><small>Your PDF, notes or a ChatGPT answer</small></span></button>
+        <div class="seg" role="tablist" aria-label="Start from">
+          <button type="button" role="tab" data-mode="topic">${ICON.text}Topic heading</button>
+          <button type="button" role="tab" data-mode="notes">${ICON.file}Notes or PDF</button>
         </div>
 
         <div data-panel="topic">
-          <label class="label" for="topic">Topic heading</label>
+          <label class="sr-only" for="topic">Topic heading</label>
           <input class="topic" id="topic" maxlength="200" autocomplete="off" placeholder="How does an electric motor work?">
-          <div class="examples"><span>Try</span>${EXAMPLES.map((e) => `<button type="button" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>
         </div>
 
         <div data-panel="notes" hidden>
@@ -358,30 +358,31 @@ async function showCreate() {
             <input type="file" id="file" accept=".pdf,application/pdf,.txt,.md,text/plain,text/markdown" hidden>
           </div>
           <p class="file-status" id="fileStatus" role="status"></p>
-          <label class="label" for="notes">Notes <span class="muted">· paste class notes or a ChatGPT answer, or check what was read from the PDF</span></label>
+          <label class="label" for="notes">Notes <span class="muted">· paste them, or check what was read from the PDF</span></label>
           <textarea id="notes" maxlength="${NOTES_MAX}" rows="9" placeholder="Paste your notes here."></textarea>
           <div class="notes-bar"><span>Notes are sent to Google's free Gemini service. Don't paste anything private.</span><span class="count" id="count">0 / ${NOTES_MAX.toLocaleString()}</span></div>
-          <label class="label" for="title">Lesson title <span class="muted">· optional, taken from the notes if left empty</span></label>
+          <label class="label" for="title">Lesson title <span class="muted">· optional</span></label>
           <input class="topic topic--small" id="title" maxlength="200" autocomplete="off" placeholder="Moving charges and magnetism">
         </div>
 
-        <div class="level-row">
-          <span class="label">Level</span>
-          <div class="levels" role="radiogroup" aria-label="Level">${Object.entries(LEVELS).map(([id, [name]]) => `<button type="button" role="radio" data-level="${id}">${name}</button>`).join("")}</div>
-          <p class="level-note" id="levelNote"></p>
-        </div>
-
         <div class="go-row">
-          <button class="btn btn--primary btn--wide" id="go" type="submit">Generate lesson ${ICON.arrow}</button>
-          <p class="go-meta" id="goMeta"></p>
+          <label class="lvl" for="level">Level
+            <select id="level">${Object.entries(LEVELS).map(([id, [name]]) => `<option value="${id}">${name}</option>`).join("")}</select></label>
+          <button class="btn btn--primary" id="go" type="submit">Make lesson ${ICON.arrow}</button>
         </div>
+        <p class="go-meta"><span id="levelNote"></span> <span id="goMeta"></span></p>
         <p class="error" id="error" hidden></p>
       </form>
       <div id="job"></div>
     </section>
-    <section class="wrap mine">
+    <section class="wrap example" id="example" hidden>
+      <div class="section-head"><h2>See what you get</h2><span class="muted small">Ready-made examples, free to watch</span></div>
+      <div class="example__chips" role="tablist" aria-label="Examples" id="exChips"></div>
+      <div class="example__player" id="exPlayer"></div>
+    </section>
+    <section class="wrap mine" id="mine" hidden>
       <div class="section-head"><h2>Your lessons</h2><a class="link" href="#/lessons" id="all" hidden>See all</a></div>
-      <div class="grid" id="recent"><p class="muted">Loading…</p></div>
+      <div class="grid" id="recent"></div>
     </section>`;
 
   const $ = (id) => document.getElementById(id);
@@ -392,31 +393,38 @@ async function showCreate() {
   const render = () => {
     view.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === state.mode)));
     view.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== state.mode; });
-    view.querySelectorAll("[data-level]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.level === state.level)));
+    $("level").value = state.level;
     $("levelNote").textContent = LEVELS[state.level][1];
     $("count").textContent = `${notes.value.length.toLocaleString()} / ${NOTES_MAX.toLocaleString()}`;
     // The time is measured on lessons made on this computer, not promised.
     const watch = median(lessons.filter((l) => l.madeIn).map((l) => l.madeIn.watchableAfter));
-    $("goMeta").textContent = `About 2 minutes long · ${watch ? `ready in about ${Math.round(watch / 60)} min, measured here` : "ready in about 5 to 7 min"} · $0, free Gemini calls`;
+    $("goMeta").textContent = `Ready in about ${watch ? Math.max(1, Math.round(watch / 60)) : "5"} min · free.`;
   };
 
-  // An example opens its ready-made lesson: no Gemini request. One without a kept lesson just fills the box.
-  const ready = new Map();
+  // Examples play right here, from lessons already made: watching one costs no Gemini request.
+  let stopExample = () => {};
+  async function playExample(e, chips) {
+    chips.forEach((c) => c.setAttribute("aria-selected", String(c.dataset.lesson === e.lessonId)));
+    stopExample();
+    const box = $("exPlayer"), l = await api(`/api/lessons/${e.lessonId}`).catch(() => null);
+    if (!box?.isConnected || !l) return;
+    box.innerHTML = `${playerHtml(l, { controls: "small" })}
+      <p class="demo-title"><a href="#/lesson/${esc(l.id)}"><strong>${esc(l.title)}</strong></a> <span class="muted">${esc(levelName(levelId(l.level) ?? ""))} · ${clock(l.duration)}</span></p>`;
+    stopExample = wirePlayer(box, l).stop;
+  }
   api("/api/examples").then((list) => {
-    for (const e of list) ready.set(e.topic, e);
-    // Said once beside the examples, so each button keeps its topic as its name.
-    if (ready.size) view.querySelector(".examples > span").textContent = "Watch a ready example (free)";
+    if (!list.length || !$("exChips")) return;
+    $("example").hidden = false;
+    $("exChips").innerHTML = list.map((e) => `<button type="button" role="tab" data-lesson="${esc(e.lessonId)}">${esc(e.topic)}</button>`).join("");
+    const chips = [...$("exChips").querySelectorAll("button")];
+    chips.forEach((c, i) => c.addEventListener("click", () => playExample(list[i], chips)));
+    playExample(list[0], chips);
   }).catch(() => {});
-  view.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => {
-    const e = ready.get(b.dataset.example);
-    if (e) { location.hash = `#/lesson/${e.lessonId}`; return; }
-    topic.value = b.dataset.example; topic.focus();
-  }));
   view.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
     state.mode = b.dataset.mode; localStorage.setItem("mode", state.mode); error.hidden = true; render();
     (state.mode === "topic" ? topic : notes).focus();
   }));
-  view.querySelectorAll("[data-level]").forEach((b) => b.addEventListener("click", () => { state.level = b.dataset.level; localStorage.setItem("level", state.level); render(); }));
+  $("level").addEventListener("change", (e) => { state.level = e.target.value; localStorage.setItem("level", state.level); render(); });
   notes.addEventListener("input", render);
 
   // Files: a PDF is read by Gemini on the server (one free call); text files are read here.
@@ -510,9 +518,11 @@ async function showCreate() {
     lessons = await api("/api/lessons").catch(() => []);
     const recent = $("recent");
     if (!recent) return;
-    recent.innerHTML = lessons.length ? lessons.slice(0, 6).map(card).join("") : emptyLessons;
+    // Shown only once there is something to show; three at most, the rest under My lessons.
+    $("mine").hidden = !lessons.length;
+    recent.innerHTML = lessons.slice(0, 3).map(card).join("");
     liven(recent);
-    $("all").hidden = lessons.length <= 6;
+    $("all").hidden = lessons.length <= 3;
     $("all").textContent = `See all ${lessons.length}`;
     render();
   }
@@ -527,7 +537,7 @@ async function showCreate() {
     if (lastState && now !== lastState) loadLessons();
     lastState = now;
   }
-  stop = () => clearTimeout(timer);
+  stop = () => { clearTimeout(timer); stopExample(); };
   render();
   poll();
   loadLessons();
