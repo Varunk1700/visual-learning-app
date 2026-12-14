@@ -7,8 +7,30 @@
 // KRWAL_WRITER / KRWAL_EXAMINER may name a Cloudflare Workers AI model ("@cf/..."): see src/cloudflare.mjs.
 export const MODEL = process.env.KRWAL_WRITER || process.env.GEMINI_MODEL || "gemini-3.8-flash";
 // A different model judges the writer's work, so the writer never grades itself. Neither model ever stands
-// in for the other: when one has used its free quota, the work stops with a clear message instead.
+// in for the other.
 export const JUDGE = process.env.KRWAL_EXAMINER || process.env.GEMINI_JUDGE_MODEL || "gemini-4-hydrogen";
+// When a Gemini model has used its free requests for the day, its role's work moves to a free Cloudflare
+// Workers AI model, if Cloudflare is set up (CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN). The writer's and
+// the examiner's stand-ins are different model families, so the writer still never grades itself. The caller
+// decides whether a request may move: lessons from a student's own notes or PDF never do (see scripts/make.mjs).
+export const FALLBACK = {
+  // Tried on a real lesson (Dec 2026): gpt-oss-120b wrote valid lessons in JSON; Gemma timed out writing one on
+  // Cloudflare's side but checked one well; Llama 4 Scout ignored JSON mode.
+  writer: process.env.KRWAL_FALLBACK_WRITER || "@cf/openai/gpt-oss-120b",
+  examiner: process.env.KRWAL_FALLBACK_EXAMINER || "@cf/google/gemma-4-26b-a4b-it",
+};
+export const cloudflareReady = () => Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
+/** The Cloudflare model that takes over `role`'s work when `model` (a Gemini model) is out for the day, or null.
+ *  `other` is the other role's model. The stand-in is never the other role's model or the other role's stand-in,
+ *  so the writer never grades itself; when no free model is left that differs, there is no stand-in. */
+export function fallbackFor(role, model, other = role === "examiner" ? MODEL : JUDGE) {
+  if (!cloudflareReady() || String(model).startsWith("@cf/")) return null;
+  const mine = role === "examiner" ? FALLBACK.examiner : FALLBACK.writer, theirs = role === "examiner" ? FALLBACK.writer : FALLBACK.examiner;
+  const taken = [other, String(other).startsWith("@cf/") ? other : theirs];
+  return [mine, theirs].find((m) => !taken.includes(m)) ?? null;
+}
+// Gemini models Google said were out of free requests today (Pacific date), so later requests go straight to the stand-in.
+const outToday = new Map();
 /** Which service a model id belongs to. */
 export const providerOf = (model) => (String(model).startsWith("@cf/") ? "Cloudflare Workers AI" : "Google Gemini");
 const URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -119,8 +141,19 @@ let thinkingRejected = false;
  *  `meta` (optional): { role, stage, lesson, ...counts } for the attempt ledger; never content.
  *  `cache` (optional): { scope, version } for the answer cache (see cacheFile), or false for no caching.
  *  A request with a `file` is cached only with an explicit account scope. */
-export async function askJson({ system, prompt, schema, temperature = 0.7, model = MODEL, video, file, thinking, meta = {}, cache = {}, sent = 0 }) {
-  thinking = process.env.GEMINI_THINKING || thinking;
+export async function askJson(args) {
+  const { system, prompt, schema, temperature = 0.7, model = MODEL, video, file, fallback, meta = {}, cache = {} } = args;
+  let sent = args.sent ?? 0;
+  // `fallback` (optional): a Cloudflare model ("@cf/...") that takes over when `model` is out of free requests today.
+  // Only text can move: a request with a PDF or a video stays with Gemini.
+  const standIn = !video && !file && String(fallback ?? "").startsWith("@cf/") && cloudflareReady() ? fallback : null;
+  const moveTo = (attempts) => {
+    console.log(`  ${model} has used its free requests for today; ${standIn} on Cloudflare takes over this step`);
+    record({ event: "fallback", model, to: standIn, ...meta });
+    return askJson({ ...args, model: standIn, fallback: null, sent: attempts, meta: { ...meta, insteadOf: model } });
+  };
+  if (standIn && outToday.get(model) === pacificDay()) return moveTo(sent);
+  let thinking = process.env.GEMINI_THINKING || args.thinking;
   const cloudflare = String(model).startsWith("@cf/");
   if (cloudflare && (video || file)) throw new GeminiError("Only text goes to Cloudflare; a PDF or a video is read by Gemini.", { category: "unsupported", model });
   const key = process.env.GEMINI_API_KEY;
@@ -139,7 +172,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     const saved = await readFile(where, "utf8").then(JSON.parse, () => null);
     if (saved) {
       record({ event: "cache", model, ...meta, version: saved.version });
-      return { ...saved, seconds: 0, cached: true, attempts: sent };
+      return { ...saved, seconds: 0, cached: true, attempts: sent, model };
     }
   }
   // Written whole or not at all: a half-written file would read as a miss and cost a request.
@@ -154,7 +187,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     const { askCloudflare } = await import("./cloudflare.mjs");
     const r = await askCloudflare({ system, prompt, schema, temperature, model, meta, sent });
     await keep({ data: r.data, usage: r.usage, seconds: r.seconds, version: r.version });
-    return r;
+    return { ...r, model };
   }
   const requestChars = JSON.stringify(body).length;
   for (let attempt = 1; ; attempt++) {
@@ -177,8 +210,10 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
       const { quotas, retryDelay } = quotaInfo(j);
       done(UNKNOWN.has(category) ? "unknown" : "error", { category, ...(quotas.length && { quotas }), ...(retryDelay != null && { retryDelay }), message: (j.error?.status ?? networkError?.name ?? "").slice(0, 40) });
       const fail = (message) => new GeminiError(message, { category, model, attempts: sent, retryDelay });
-      // A used-up daily allowance does not come back by waiting a minute: stop at once. No other model is
-      // tried: the writer and the examiner must stay different models.
+      // A used-up daily allowance does not come back by waiting a minute: move to the stand-in if this
+      // request may move, otherwise stop at once.
+      if (category === "quota-daily") outToday.set(model, pacificDay());
+      if (category === "quota-daily" && standIn) return moveTo(sent);
       if (category === "quota-daily") throw fail(`${model} has used its free requests for today; it resets about ${Math.round((retryDelay ?? 0) / 3600)} h from now.`);
       // Sent, but no answer: it may have counted, so it is not sent again without the student deciding to.
       if (UNKNOWN.has(category)) throw new GeminiError(category === "timeout"
@@ -195,7 +230,7 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
       if (r.status === 400 && body.generationConfig.thinkingConfig && /thinking/i.test(j.error?.message ?? "")) {
         console.log(`  ${model} does not take a thinking level; asking without it`);
         thinkingRejected = true;
-        return askJson({ system, prompt, schema, temperature, model, video, file, meta, cache, sent });
+        return askJson({ ...args, sent });
       }
       throw fail(`Gemini said ${r.status}: ${j.error?.status ?? ""} ${(j.error?.message ?? "").slice(0, 300)}${j.error?.details ? ` ${JSON.stringify(j.error.details).slice(0, 600)}` : ""} (request ${requestChars} characters)`);
     }
@@ -215,6 +250,6 @@ export async function askJson({ system, prompt, schema, temperature = 0.7, model
     done("ok", { usage, version: j.modelVersion, tier: j.usageMetadata?.serviceTier });
     const answer = { data, usage: j.usageMetadata, seconds, version: j.modelVersion };
     await keep(answer);
-    return { ...answer, cached: false, attempts: sent };
+    return { ...answer, cached: false, attempts: sent, model };
   }
 }
