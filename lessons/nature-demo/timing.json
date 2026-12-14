@@ -1,0 +1,184 @@
+{
+ "scenes": [
+  {
+   "id": "dna",
+   "start": 0.5,
+   "end": 14.899999999999999,
+   "lines": [
+    {
+     "text": "DNA is two strands twisted into a double helix.",
+     "start": 0.5,
+     "end": 3.7
+    },
+    {
+     "text": "The backbone is made of sugar and phosphate.",
+     "start": 4.1,
+     "end": 7.3
+    },
+    {
+     "text": "The base pairs join the strands in the middle.",
+     "start": 7.699999999999999,
+     "end": 10.899999999999999
+    },
+    {
+     "text": "Adenine always pairs with thymine.",
+     "start": 11.299999999999999,
+     "end": 14.5
+    }
+   ]
+  },
+  {
+   "id": "replication",
+   "start": 15.499999999999998,
+   "end": 29.900000000000002,
+   "lines": [
+    {
+     "text": "Helicase unzips the helix at the replication fork.",
+     "start": 15.499999999999998,
+     "end": 18.7
+    },
+    {
+     "text": "Free nucleotides pair with each template strand.",
+     "start": 19.099999999999998,
+     "end": 22.299999999999997
+    },
+    {
+     "text": "DNA polymerase builds the leading strand smoothly.",
+     "start": 22.7,
+     "end": 25.9
+    },
+    {
+     "text": "The lagging strand is built in short pieces.",
+     "start": 26.3,
+     "end": 29.5
+    }
+   ]
+  },
+  {
+   "id": "gas",
+   "start": 30.500000000000004,
+   "end": 41.300000000000004,
+   "lines": [
+    {
+     "text": "Gas particles fly in straight lines and bounce off the container.",
+     "start": 30.500000000000004,
+     "end": 33.7
+    },
+    {
+     "text": "Hotter particles move faster.",
+     "start": 34.1,
+     "end": 37.300000000000004
+    },
+    {
+     "text": "Their hits on the walls make the pressure.",
+     "start": 37.7,
+     "end": 40.900000000000006
+    }
+   ]
+  },
+  {
+   "id": "reaction",
+   "start": 41.900000000000006,
+   "end": 52.70000000000001,
+   "lines": [
+    {
+     "text": "Hydrogen and iodine particles move around the flask.",
+     "start": 41.900000000000006,
+     "end": 45.10000000000001
+    },
+    {
+     "text": "When they collide hard enough, they join.",
+     "start": 45.50000000000001,
+     "end": 48.70000000000001
+    },
+    {
+     "text": "Hydrogen iodide molecules build up over time.",
+     "start": 49.10000000000001,
+     "end": 52.30000000000001
+    }
+   ]
+  },
+  {
+   "id": "wave",
+   "start": 53.30000000000001,
+   "end": 67.7,
+   "lines": [
+    {
+     "text": "Shake one end of a rope and a wave runs along it.",
+     "start": 53.30000000000001,
+     "end": 56.500000000000014
+    },
+    {
+     "text": "Each crest is a high point and each trough a low point.",
+     "start": 56.90000000000001,
+     "end": 60.100000000000016
+    },
+    {
+     "text": "The wavelength is the distance from crest to crest.",
+     "start": 60.500000000000014,
+     "end": 63.70000000000002
+    },
+    {
+     "text": "The amplitude is how far the rope moves from rest.",
+     "start": 64.10000000000001,
+     "end": 67.30000000000001
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "start": 68.3,
+   "end": 79.09999999999998,
+   "lines": [
+    {
+     "text": "Sound is a longitudinal wave.",
+     "start": 68.3,
+     "end": 71.5
+    },
+    {
+     "text": "The coils bunch up in a compression.",
+     "start": 71.89999999999999,
+     "end": 75.1
+    },
+    {
+     "text": "They spread out in a rarefaction.",
+     "start": 75.49999999999999,
+     "end": 78.69999999999999
+    }
+   ]
+  },
+  {
+   "id": "pendulum",
+   "start": 79.69999999999997,
+   "end": 97.69999999999995,
+   "lines": [
+    {
+     "text": "A bob hangs from a pivot on a light string.",
+     "start": 79.69999999999997,
+     "end": 82.89999999999998
+    },
+    {
+     "text": "Pull it to one side and let go.",
+     "start": 83.29999999999997,
+     "end": 86.49999999999997
+    },
+    {
+     "text": "At the ends, its potential energy is highest.",
+     "start": 86.89999999999996,
+     "end": 90.09999999999997
+    },
+    {
+     "text": "At the bottom, its kinetic energy is highest.",
+     "start": 90.49999999999996,
+     "end": 93.69999999999996
+    },
+    {
+     "text": "A one metre pendulum has a period of two seconds.",
+     "start": 94.09999999999995,
+     "end": 97.29999999999995
+    }
+   ]
+  }
+ ],
+ "duration": 98.79999999999994
+}

@@ -1,0 +1,53 @@
+{
+ "title": "Nature demo",
+ "objective": "DNA, molecules, waves and pendulum scenes, for checking the drawing.",
+ "level": "test",
+ "source": "test fixture",
+ "simplifications": [],
+ "keywords": [],
+ "scenes": [
+  {
+   "id": "dna",
+   "title": "DNA's double helix",
+   "narration": "DNA is two strands twisted into a double helix. The backbone is made of sugar and phosphate. The base pairs join the strands in the middle. Adenine always pairs with thymine.",
+   "visual": "test"
+  },
+  {
+   "id": "replication",
+   "title": "Copying DNA",
+   "narration": "Helicase unzips the helix at the replication fork. Free nucleotides pair with each template strand. DNA polymerase builds the leading strand smoothly. The lagging strand is built in short pieces.",
+   "visual": "test"
+  },
+  {
+   "id": "gas",
+   "title": "A hot gas",
+   "narration": "Gas particles fly in straight lines and bounce off the container. Hotter particles move faster. Their hits on the walls make the pressure.",
+   "visual": "test"
+  },
+  {
+   "id": "reaction",
+   "title": "A reaction",
+   "narration": "Hydrogen and iodine particles move around the flask. When they collide hard enough, they join. Hydrogen iodide molecules build up over time.",
+   "visual": "test"
+  },
+  {
+   "id": "wave",
+   "title": "A wave on a rope",
+   "narration": "Shake one end of a rope and a wave runs along it. Each crest is a high point and each trough a low point. The wavelength is the distance from crest to crest. The amplitude is how far the rope moves from rest.",
+   "visual": "test"
+  },
+  {
+   "id": "sound",
+   "title": "Sound in a spring",
+   "narration": "Sound is a longitudinal wave. The coils bunch up in a compression. They spread out in a rarefaction.",
+   "visual": "test"
+  },
+  {
+   "id": "pendulum",
+   "title": "A pendulum",
+   "narration": "A bob hangs from a pivot on a light string. Pull it to one side and let go. At the ends, its potential energy is highest. At the bottom, its kinetic energy is highest. A one metre pendulum has a period of two seconds.",
+   "visual": "test"
+  }
+ ],
+ "quiz": null
+}

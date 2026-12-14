@@ -1,5 +1,6 @@
 {
  "style": "scenes",
+ "theme": "graphite",
  "scenes": [
   {
    "id": "hook",
@@ -25,109 +26,93 @@
   },
   {
    "id": "basics",
-   "kind": "forces",
+   "kind": "motor",
    "data": {
-    "object": {
-     "label": "Current Wire",
-     "mass": 0.1
-    },
-    "forces": [
+    "mode": "motor",
+    "parts": [
      {
-      "id": "mag_force",
-      "label": "Magnetic Force",
-      "direction": "right",
-      "size": 4
+      "id": "magnet_n"
+     },
+     {
+      "id": "magnet_s"
+     },
+     {
+      "id": "field",
+      "note": "From north to south"
+     },
+     {
+      "id": "force",
+      "note": "Sideways push on the wire"
      }
     ]
    },
    "cues": [
     {
-     "show": [],
-     "focus": ""
+     "show": [
+      "magnet_n",
+      "magnet_s",
+      "field"
+     ],
+     "focus": "field"
     },
     {
      "show": [
-      "mag_force"
+      "force"
      ],
-     "focus": "mag_force"
+     "focus": "force"
     },
     {
      "show": [],
-     "focus": "mag_force"
+     "focus": "force"
     }
    ]
   },
   {
    "id": "couple",
-   "kind": "parts",
+   "kind": "motor",
    "data": {
-    "center": {
-     "id": "armature",
-     "label": "Armature Coil"
-    },
-    "nodes": [
+    "mode": "motor",
+    "parts": [
      {
-      "id": "poles",
-      "label": "Magnet Poles",
-      "note": "North and South create field"
+      "id": "magnet_n"
      },
      {
-      "id": "left_arm",
-      "label": "Left Arm",
-      "note": "Current up, pushed inward"
+      "id": "magnet_s"
      },
      {
-      "id": "right_arm",
-      "label": "Right Arm",
-      "note": "Current down, pushed outward"
+      "id": "coil",
+      "label": "Armature coil",
+      "note": "Current up one arm, down the other"
+     },
+     {
+      "id": "force",
+      "label": "Opposite forces",
+      "note": "A twisting couple"
      },
      {
       "id": "axle",
-      "label": "Central Axle",
-      "note": "Axis of rotation"
-     }
-    ],
-    "links": [
-     {
-      "from": "poles",
-      "to": "armature",
-      "label": "Magnetic field"
-     },
-     {
-      "from": "armature",
-      "to": "left_arm",
-      "label": "Force inward"
-     },
-     {
-      "from": "armature",
-      "to": "right_arm",
-      "label": "Force outward"
-     },
-     {
-      "from": "armature",
-      "to": "axle",
-      "label": "Twisting couple"
+      "note": "The coil turns about it"
      }
     ]
    },
    "cues": [
     {
      "show": [
-      "armature",
-      "poles"
+      "coil",
+      "magnet_n",
+      "magnet_s"
      ],
-     "focus": "armature"
-    },
-    {
-     "show": [
-      "left_arm",
-      "right_arm"
-     ],
-     "focus": "left_arm"
+     "focus": "coil"
     },
     {
      "show": [],
-     "focus": "right_arm"
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "force"
+     ],
+     "focus": "force"
     },
     {
      "show": [
@@ -313,57 +298,53 @@
   },
   {
    "id": "commutator",
-   "kind": "cycle",
+   "kind": "motor",
    "data": {
-    "center": "Half-Turn Flip",
-    "steps": [
+    "mode": "motor",
+    "parts": [
      {
-      "id": "horiz",
-      "label": "Horizontal Push",
-      "note": "Max torque accelerates the coil"
+      "id": "coil"
      },
      {
-      "id": "gap",
-      "label": "Vertical Gap",
-      "note": "Zero torque; inertia carries coil"
+      "id": "force",
+      "note": "Torque peaks when horizontal"
      },
      {
-      "id": "swap",
-      "label": "Halves Swap Brushes",
-      "note": "Coil current reverses direction"
+      "id": "commutator",
+      "note": "Ring halves swap brushes"
      },
      {
-      "id": "same_spin",
-      "label": "Forward Torque",
-      "note": "Forces push in same spin sense"
+      "id": "brushes"
      }
     ]
    },
    "cues": [
     {
      "show": [
-      "horiz",
-      "gap",
-      "swap",
-      "same_spin"
+      "coil"
      ],
-     "focus": ""
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "force"
+     ],
+     "focus": "force"
     },
     {
      "show": [],
-     "focus": "horiz"
+     "focus": "coil"
+    },
+    {
+     "show": [
+      "commutator",
+      "brushes"
+     ],
+     "focus": "commutator"
     },
     {
      "show": [],
-     "focus": "gap"
-    },
-    {
-     "show": [],
-     "focus": "swap"
-    },
-    {
-     "show": [],
-     "focus": "same_spin"
+     "focus": "force"
     }
    ]
   },

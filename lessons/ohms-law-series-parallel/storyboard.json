@@ -1,5 +1,6 @@
 {
  "style": "scenes",
+ "theme": "slate",
  "scenes": [
   {
    "id": "hook",

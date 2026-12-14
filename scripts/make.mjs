@@ -23,7 +23,7 @@ import { checkQuota, lessonNeeds } from "../src/quota.mjs";
 import { repairCues } from "../src/cuerepair.mjs";
 import { checkLesson, estimateSeconds, CLICHES } from "../src/lessoncheck.mjs";
 import { check as checkBoard } from "../src/storyboard.mjs";
-import { KINDS_GUIDE } from "../src/scenecheck.mjs";
+import { KINDS_GUIDE, REAL_KINDS, BOX_KINDS } from "../src/scenecheck.mjs";
 import { LEVELS } from "../src/levels.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -183,6 +183,10 @@ const MADE_FOR = [
   [/\b(electric|dc|ac|induction)\s+motors?\b|motor effect|\b(ac|dc|electric)\s+generators?\b|\bdynamos?\b|alternators?|electromagnetic induction|faraday'?s law|fleming/i, "motor", "the topic is about electric motors or generators: show at least one scene with kind \"motor\" (the code turns a real coil between magnets)"],
   [/\bhearts?\b|cardiac|circulatory|blood circulation|heartbeat/i, "heart", "the topic is about the heart: show at least one scene with kind \"heart\" (the code draws a real beating heart)"],
   [/\borbits?\b|orbital|kepler|planetary motion|solar system|satellites?\b|geostationary/i, "orbit", "the topic is about orbits: show at least one scene with kind \"orbit\" (the code moves real orbits and calculates the periods)"],
+  [/\bdna\b|double helix|nucleotides?|base pairs?|genetic code|chromosom/i, "dna", "the topic is about DNA: show at least one scene with kind \"dna\" (the code turns a real double helix, and opens it for replication)"],
+  [/kinetic (theory|energy of (gas|particles|molecules))|ideal gas|gas laws?|boyle'?s|charles'?s? law|diffusion|brownian|rates? of (a )?reactions?|reaction rates?|collision theory|states of matter|particle model/i, "molecules", "the topic is about particles: show at least one scene with kind \"molecules\" (the code moves real particles in a container)"],
+  [/\bwaves?\b|wavelength|\bsound\b|longitudinal|transverse|\becho/i, "wave", "the topic is about waves: show at least one scene with kind \"wave\" (the code sends a real wave along a rope or a spring)"],
+  [/pendulums?|simple harmonic|\bshm\b|oscillat/i, "pendulum", "the topic is about oscillation: show at least one scene with kind \"pendulum\" (the code swings a real pendulum and calculates its period)"],
   [/^(?!.*\b(engines?|stroke|otto|diesel|combustion|cardiac|heart)\b).*(\bcycles?\b|krebs|calvin)/i, "cycle", "the topic is a cycle: show it in at least one scene with kind \"cycle\""],
 ];
 const rules = (l, b) => {
@@ -195,6 +199,12 @@ const rules = (l, b) => {
   try { p.push(...checkBoard(b, l)); } catch (e) { if (!p.length) p.push(`storyboard: could not be checked (${e.message})`); }
   const kinds = new Set((b?.scenes ?? []).map((s) => s?.kind));
   for (const [re, kind, msg] of MADE_FOR) if (re.test(topic) && !kinds.has(kind)) p.push(`storyboard: ${msg}`);
+  // At least one scene must show the real thing moving, and boxes and lines stay a minority.
+  const scenes = Array.isArray(b?.scenes) ? b.scenes : [];
+  if (scenes.length && !scenes.some((s) => REAL_KINDS.includes(s?.kind)))
+    p.push(`storyboard: no scene shows the real thing moving; use at least one real kind (${REAL_KINDS.join(", ")}), the one closest to the topic, for the scenes about that thing`);
+  const boxes = scenes.filter((s) => BOX_KINDS.includes(s?.kind));
+  if (boxes.length > 3) p.push(`storyboard: ${boxes.length} scenes are boxes and lines (${boxes.map((s) => s.id).join(", ")}); at most 3: show the real thing with a real kind instead, or use equation or chart`);
   return p;
 };
 let firstRules = rules(lesson, board);

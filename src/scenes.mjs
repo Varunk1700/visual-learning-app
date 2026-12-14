@@ -7,10 +7,11 @@
 import { computed, formatNumber } from "./scenecheck.mjs";
 import { machineKinds } from "./machines.mjs";
 import { scienceKinds } from "./science.mjs";
+import { natureKinds } from "./nature.mjs";
 
 const W = 1920, H = 1080;
 const INK = "#f2f2f2", MUTE = "#9b9b9b", DIM = "#5e5e5e", LINE = "#2e2e2e", ACCENT = "#F0E442";
-const PAL = ["#E69F00", "#009E73", "#CC79A7", "#E8692A", "#F0E442"];
+const BASE_PAL = ["#E69F00", "#009E73", "#CC79A7", "#E8692A", "#F0E442"];
 const SANS = 'Bahnschrift, "Segoe UI", system-ui, sans-serif', SERIF = "Georgia, Cambria, serif";
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -25,7 +26,30 @@ const mixHex = (h1, h2, u) => {
   return `rgb(${c.join(",")})`;
 };
 
+// Looks, so lessons don't all look the same. All dark (the videos stay dark), none blue, no glows:
+// a background tone and texture, a highlight colour, the order of the item colours and the title face.
+export const THEMES = {
+  ink: { bg: "#000000", tex: "none", accent: "#F0E442", pal: [0, 1, 2, 3, 4], serif: "Georgia, Cambria, serif" },
+  graphite: { bg: "#0e0f10", tex: "grid", accent: "#E69F00", pal: [1, 2, 0, 3, 4], serif: "Cambria, Georgia, serif" },
+  chalk: { bg: "#0a130f", tex: "vignette", accent: "#f1dc9a", pal: [1, 0, 2, 3, 4], serif: '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif' },
+  ember: { bg: "#120c09", tex: "slope", accent: "#E8692A", pal: [0, 4, 1, 2, 3], serif: "Constantia, Georgia, serif" },
+  plum: { bg: "#110a10", tex: "dots", accent: "#e59ac4", pal: [2, 4, 1, 0, 3], serif: '"Book Antiqua", "Palatino Linotype", Georgia, serif' },
+  slate: { bg: "#0c0d0c", tex: "lines", accent: "#7fd1a6", pal: [1, 4, 0, 2, 3], serif: '"Sitka Heading", "Sitka Text", Georgia, serif' },
+};
+/** The look of a lesson: the storyboard's "theme" if it names one, otherwise one picked from the title. */
+export function themeOf(board, lesson) {
+  if (THEMES[board?.theme]) return { name: board.theme, ...THEMES[board.theme] };
+  const names = Object.keys(THEMES), s = String(lesson?.title ?? "");
+  let h = 7;
+  for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  const name = names[h % names.length];
+  return { name, ...THEMES[name] };
+}
+
 export function build(stage, board, timing, lesson, { show = true } = {}) {
+  const TH = themeOf(board, lesson);
+  const BG = TH.bg, ACCENT = TH.accent, SERIF = TH.serif;
+  const PAL = TH.pal.map((i) => BASE_PAL[i]).map((c) => (c === ACCENT ? BASE_PAL[3] : c));
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   stage.prepend(canvas);
@@ -80,7 +104,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     const notes = note ? (noteLines ?? wrap(note, w - 32, 20)).slice(0, 3) : [];
     const h = 64 + notes.length * 25 + (notes.length ? 6 : 0);
     rr(x - w / 2, y - h / 2, w, h, 6);
-    ctx.fillStyle = f > 0 ? hexA(ACCENT, 0.07 * f) : "#000"; ctx.fill();
+    ctx.fillStyle = f > 0 ? hexA(ACCENT, 0.07 * f) : BG; ctx.fill();
     ctx.strokeStyle = mixHex(color === LINE ? "#4a4a4a" : color, ACCENT, f); ctx.lineWidth = 2 + f; ctx.stroke();
     const labelLines = wrap(label, w - 28, size, SANS, 500).slice(0, 2);
     const top = y - h / 2 + 40 - (labelLines.length - 1) * 14;
@@ -172,7 +196,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
         if (dash.length) line(x1, y1, lerp(x1, x2, pr), lerp(y1, y2, pr), color, 2, dash); else arrow(x1, y1, x2, y2, color, pr, 2.5, 12);
         if (label && pr > 0.6) {
           const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, lw = measure(label, 20, 400) + 16;
-          layer(up(pr, 0.6, 0.4), () => { ctx.fillStyle = "#000"; ctx.fillRect(mx - lw / 2, my - 16, lw, 28); text(label, mx, my + 5, { size: 20, weight: 400, color: MUTE }); });
+          layer(up(pr, 0.6, 0.4), () => { ctx.fillStyle = BG; ctx.fillRect(mx - lw / 2, my - 16, lw, 28); text(label, mx, my + 5, { size: 20, weight: 400, color: MUTE }); });
         }
       });
     };
@@ -183,7 +207,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       layer(a, () => {
         ctx.save(); ctx.translate(q.x, q.y); ctx.scale(lerp(0.92, 1, a), lerp(0.92, 1, a)); ctx.translate(-q.x, -q.y);
         if (q.center) {
-          rr(q.x - q.w / 2, q.y - q.h / 2, q.w, q.h, 45); ctx.fillStyle = "#000"; ctx.fill();
+          rr(q.x - q.w / 2, q.y - q.h / 2, q.w, q.h, 45); ctx.fillStyle = BG; ctx.fill();
           ctx.strokeStyle = mixHex(INK, ACCENT, f); ctx.lineWidth = 2.5; ctx.stroke();
           text(q.label, q.x, q.y + 12, { size: 34, font: SERIF, weight: 400, color: mixHex(INK, ACCENT, f) });
         } else box(q.x, q.y, q.w, q.x0.label, q.x0.note, { f, noteLines: q.notes });
@@ -377,6 +401,8 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
   KIND.motorcycle = MACHINE.motorcycle;
   const SCIENCE = scienceKinds(ctx, { INK, MUTE, DIM, ACCENT, PAL, SANS, SERIF, text, layer, up, lerp, clamp, hexA, mixHex, line, head, arrow, wrap, measure, rr, formatNumber });
   for (const k of ["circuit", "motor", "heart", "orbit"]) KIND[k] = SCIENCE[k];
+  const NATURE = natureKinds(ctx, { INK, MUTE, DIM, ACCENT, PAL, SANS, SERIF, text, layer, up, lerp, clamp, hexA, mixHex, line, head, arrow, wrap, measure, rr, formatNumber });
+  for (const k of ["dna", "molecules", "wave", "pendulum"]) KIND[k] = NATURE[k];
 
   KIND.forces = (p, t) => {
     const d = p.sc.data, F = d.forces, maxF = Math.max(...F.map((f) => f.size));
@@ -385,10 +411,29 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     const shift = moving ? Math.min(230, 14 * dt * dt) : 0, ang = Math.atan2(-fy, fx);
     const ox = 960 + shift * Math.cos(ang), oy = 540 + shift * Math.sin(ang), bw = 270, bh = 170;
     layer(up(t, p.tm.start + 0.1, 0.6), () => {
-      line(380, 540 + bh / 2 + 4, 1540, 540 + bh / 2 + 4, "#3a3a3a", 2);
-      rr(ox - bw / 2, oy - bh / 2, bw, bh, 8); ctx.fillStyle = "#111"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-      text(d.object.label, ox, oy + (d.object.mass ? 0 : 12), { size: 34, font: SERIF, weight: 400 });
-      if (d.object.mass) text(`${formatNumber(d.object.mass)} kg`, ox, oy + 42, { size: 24, weight: 400, color: MUTE });
+      // A real floor (polished concrete) and a wooden crate with planks, grain and steel corners.
+      const fy0 = 540 + bh / 2 + 2;
+      const fl = ctx.createLinearGradient(0, fy0, 0, fy0 + 120); fl.addColorStop(0, "#3a3835"); fl.addColorStop(0.08, "#2a2826"); fl.addColorStop(1, "rgba(20,19,18,0)");
+      ctx.fillStyle = fl; ctx.fillRect(330, fy0, 1260, 120);
+      for (let k = 0; k < 9; k++) line(330 + k * 160, fy0, 300 + k * 160 - 60, fy0 + 120, "rgba(0,0,0,0.25)", 2);
+      line(330, fy0, 1590, fy0, "#55514c", 2);
+      const sh = ctx.createRadialGradient(ox, fy0 + 4, 10, ox, fy0 + 4, bw * 0.75); sh.addColorStop(0, "rgba(0,0,0,0.6)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(ox, fy0 + 4, bw * 0.75, 18, 0, 0, Math.PI * 2); ctx.fill();
+      const x0 = ox - bw / 2, y0 = oy - bh / 2;
+      const wood = ctx.createLinearGradient(x0, y0, x0 + bw, y0 + bh); wood.addColorStop(0, "#b07a45"); wood.addColorStop(0.5, "#8c5a2e"); wood.addColorStop(1, "#5e3a1c");
+      ctx.fillStyle = wood; ctx.fillRect(x0, y0, bw, bh);
+      for (let k = 1; k < 4; k++) line(x0, y0 + (bh * k) / 4, x0 + bw, y0 + (bh * k) / 4, "rgba(40,22,8,0.7)", 2);
+      for (let k = 0; k < 14; k++) { const gy = y0 + 6 + ((k * 37) % (bh - 12)); ctx.beginPath(); ctx.moveTo(x0 + 8, gy); ctx.bezierCurveTo(x0 + bw * 0.3, gy - 4, x0 + bw * 0.6, gy + 5, x0 + bw - 8, gy); ctx.strokeStyle = "rgba(60,32,12,0.35)"; ctx.lineWidth = 1; ctx.stroke(); }
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, bw, bh); ctx.clip();
+      for (const dir of [1, -1]) { ctx.beginPath(); ctx.moveTo(dir > 0 ? x0 : x0 + bw, y0); ctx.lineTo(dir > 0 ? x0 + bw : x0, y0 + bh); ctx.strokeStyle = "#6b4322"; ctx.lineWidth = 22; ctx.stroke(); ctx.strokeStyle = "rgba(255,220,170,0.12)"; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 16; ctx.strokeRect(x0 + 8, y0 + 8, bw - 16, bh - 16);
+      for (const [cx, cy] of [[x0, y0], [x0 + bw, y0], [x0, y0 + bh], [x0 + bw, y0 + bh]]) { ctx.fillStyle = "#8f959b"; ctx.fillRect(cx - 14, cy - 14, 28, 28); ctx.fillStyle = "#3d4146"; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill(); }
+      // Its name on a stencilled tag.
+      const tw = measure(d.object.label, 26, 600) + 36;
+      ctx.fillStyle = "rgba(236,224,200,0.92)"; ctx.fillRect(ox - tw / 2, oy - 26, tw, d.object.mass ? 66 : 44);
+      text(d.object.label, ox, oy + 4, { size: 26, weight: 600, color: "#2a1a0c" });
+      if (d.object.mass) text(`${formatNumber(d.object.mass)} kg`, ox, oy + 32, { size: 20, weight: 500, color: "#5a3c20" });
     });
     const used = { left: 0, right: 0, up: 0, down: 0 };
     F.forEach((f, i) => {
@@ -472,7 +517,7 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
       const w = Math.max(measure(title, 30, 400, SERIF), ...body.map((x) => measure(x, 22, 400))) + 48, h = 64 + body.length * 29 + 10;
       const x = 1824 - w - b.slot * 600, y = 40;
       layer(a, () => {
-        rr(x, y, w, h, 4); ctx.fillStyle = "#000"; ctx.fill(); ctx.strokeStyle = "#4a4a4a"; ctx.lineWidth = 1.5; ctx.stroke();
+        rr(x, y, w, h, 4); ctx.fillStyle = BG; ctx.fill(); ctx.strokeStyle = mixHex("#4a4a4a", ACCENT, 0.35); ctx.lineWidth = 1.5; ctx.stroke();
         text(title, x + 24, y + 44, { size: 30, font: SERIF, weight: 400, align: "left" });
         body.forEach((ln, k) => text(ln, x + 24, y + 80 + k * 29, { size: 22, weight: 400, color: MUTE, align: "left" }));
       });
@@ -484,15 +529,33 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     const l = lines[i], until = lines[i + 1]?.start ?? l.end + 0.8;
     if (t > Math.max(l.end + 0.6, until) || (lines[i + 1] && t > until)) return;
     const out = wrap(l.text, 1440, 38);
-    ctx.save(); ctx.fillStyle = "rgba(0,0,0,0.72)";
+    ctx.save(); ctx.fillStyle = hexA(BG, 0.78);
     const w = Math.max(...out.map((s) => measure(s, 38, 400))) + 40;
     ctx.fillRect(W / 2 - w / 2, 1030 - out.length * 50 + 2, w, out.length * 50 + 18); ctx.restore();
     out.forEach((s, k) => text(s, W / 2, 1030 - (out.length - 1 - k) * 50, { size: 38, weight: 400 }));
   }
 
+  // The background: the theme's tone and a quiet texture, drawn once and reused.
+  const groundCanvas = (() => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.fillStyle = BG; g.fillRect(0, 0, W, H);
+    const lighter = mixHex(BG, "#ffffff", 0.05), darker = mixHex(BG, "#000000", 0.7);
+    if (TH.tex === "grid") { g.strokeStyle = lighter; g.lineWidth = 1; for (let x = 0; x <= W; x += 60) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); } for (let y = 0; y <= H; y += 60) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); } }
+    if (TH.tex === "dots") { g.fillStyle = mixHex(BG, "#ffffff", 0.09); for (let x = 30; x < W; x += 48) for (let y = 30; y < H; y += 48) g.fillRect(x, y, 2, 2); }
+    if (TH.tex === "lines") { g.strokeStyle = lighter; g.lineWidth = 1; for (let y = 0; y < H; y += 36) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); } }
+    if (TH.tex === "slope") { const s = g.createLinearGradient(0, 0, W, H); s.addColorStop(0, mixHex(BG, "#ffffff", 0.04)); s.addColorStop(1, darker); g.fillStyle = s; g.fillRect(0, 0, W, H); }
+    if (TH.tex === "vignette" || TH.tex === "slope" || TH.tex === "dots") {
+      const v = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 1.05); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)");
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+    }
+    return c;
+  })();
+  function ground() { ctx.drawImage(groundCanvas, 0, 0); }
+
   function seekTo(t) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    ground();
     for (const p of plans) {
       const a = p.alpha(t);
       if (a > 0.003 && KIND[p.sc.kind]) layer(a, () => KIND[p.sc.kind](p, t));
@@ -500,5 +563,5 @@ export function build(stage, board, timing, lesson, { show = true } = {}) {
     chrome(t);
     if (show) captions(t);
   }
-  return { seekTo, canvas, duration: timing.duration, style: "scenes", sfx: [], gpu: "2D canvas" };
+  return { seekTo, canvas, duration: timing.duration, style: "scenes", theme: TH.name, sfx: [], gpu: "2D canvas" };
 }

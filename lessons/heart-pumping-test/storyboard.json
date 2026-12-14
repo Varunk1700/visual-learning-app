@@ -1,5 +1,6 @@
 {
  "style": "scenes",
+ "theme": "ember",
  "scenes": [
   {
    "id": "hook",
@@ -25,89 +26,34 @@
   },
   {
    "id": "basics",
-   "kind": "parts",
+   "kind": "heart",
    "data": {
-    "center": {
-     "id": "septum",
-     "label": "Septum (Dividing Wall)"
-    },
-    "nodes": [
+    "parts": [
      {
-      "id": "ra",
-      "label": "Right Atrium",
-      "note": "Receives body blood"
+      "id": "septum",
+      "note": "The wall between the two pumps"
      },
      {
-      "id": "rv",
-      "label": "Right Ventricle",
-      "note": "Pumps to lungs"
+      "id": "right_atrium",
+      "note": "Upper chamber, receives blood"
      },
      {
-      "id": "lungs",
-      "label": "Lungs",
-      "note": "Blood picks up oxygen"
+      "id": "right_ventricle",
+      "note": "Lower chamber, pumps"
      },
      {
-      "id": "la",
-      "label": "Left Atrium",
-      "note": "Receives lung blood"
+      "id": "left_atrium"
      },
      {
-      "id": "lv",
-      "label": "Left Ventricle",
-      "note": "Pumps to body"
+      "id": "left_ventricle"
      },
      {
-      "id": "body",
-      "label": "Body Tissues",
-      "note": "Use oxygen"
+      "id": "pulmonary_artery",
+      "note": "Oxygen-poor blood to the lungs"
      },
      {
-      "id": "valves",
-      "label": "One-Way Valves",
-      "note": "Snap shut against backflow"
-     }
-    ],
-    "links": [
-     {
-      "from": "body",
-      "to": "ra",
-      "label": "O2-poor"
-     },
-     {
-      "from": "ra",
-      "to": "rv",
-      "label": "via valve"
-     },
-     {
-      "from": "rv",
-      "to": "lungs",
-      "label": "to lungs"
-     },
-     {
-      "from": "lungs",
-      "to": "la",
-      "label": "O2-rich"
-     },
-     {
-      "from": "la",
-      "to": "lv",
-      "label": "via valve"
-     },
-     {
-      "from": "lv",
-      "to": "body",
-      "label": "to body"
-     },
-     {
-      "from": "valves",
-      "to": "rv",
-      "label": "one-way"
-     },
-     {
-      "from": "valves",
-      "to": "lv",
-      "label": "one-way"
+      "id": "tricuspid_valve",
+      "note": "One-way valve, snaps shut"
      }
     ]
    },
@@ -120,25 +66,24 @@
     },
     {
      "show": [
-      "ra",
-      "rv",
-      "la",
-      "lv"
+      "right_atrium",
+      "right_ventricle",
+      "left_atrium",
+      "left_ventricle"
      ],
-     "focus": "ra"
+     "focus": "right_atrium"
     },
     {
      "show": [
-      "lungs",
-      "body"
+      "pulmonary_artery"
      ],
-     "focus": "lungs"
+     "focus": "pulmonary_artery"
     },
     {
      "show": [
-      "valves"
+      "tricuspid_valve"
      ],
-     "focus": "valves"
+     "focus": "tricuspid_valve"
     }
    ]
   },
@@ -198,47 +143,43 @@
   },
   {
    "id": "cycle",
-   "kind": "cycle",
+   "kind": "heart",
    "data": {
-    "center": "0.8s Cardiac Cycle",
-    "steps": [
+    "bpm": 72,
+    "phases": [
      {
-      "id": "diastole",
-      "label": "Joint Diastole",
-      "note": "Exit valves shut (Dub); chambers relax and fill"
+      "id": "diastole"
      },
      {
-      "id": "atrial_systole",
-      "label": "Atrial Systole",
-      "note": "Top chambers top up ventricles"
+      "id": "atrial_systole"
      },
      {
-      "id": "vent_systole",
-      "label": "Ventricular Systole",
-      "note": "Entry valves shut (Lub); blood pumped out"
+      "id": "ventricular_systole"
      }
     ]
    },
    "cues": [
     {
-     "show": [
-      "diastole",
-      "atrial_systole",
-      "vent_systole"
-     ],
+     "show": [],
      "focus": ""
     },
     {
-     "show": [],
+     "show": [
+      "diastole"
+     ],
      "focus": "diastole"
     },
     {
-     "show": [],
+     "show": [
+      "atrial_systole"
+     ],
      "focus": "atrial_systole"
     },
     {
-     "show": [],
-     "focus": "vent_systole"
+     "show": [
+      "ventricular_systole"
+     ],
+     "focus": "ventricular_systole"
     },
     {
      "show": [],
@@ -248,64 +189,45 @@
   },
   {
    "id": "pressure",
-   "kind": "compare",
+   "kind": "heart",
    "data": {
-    "left": {
-     "title": "Right Ventricle",
-     "items": [
-      {
-       "id": "rv_vol",
-       "text": "Pumps 70 mL per beat"
-      },
-      {
-       "id": "rv_path",
-       "text": "Short trip to delicate lungs"
-      },
-      {
-       "id": "rv_wall",
-       "text": "Thin wall, low pressure"
-      }
-     ]
-    },
-    "right": {
-     "title": "Left Ventricle",
-     "items": [
-      {
-       "id": "lv_vol",
-       "text": "Pumps 70 mL per beat"
-      },
-      {
-       "id": "lv_path",
-       "text": "Long trip to entire body"
-      },
-      {
-       "id": "lv_wall",
-       "text": "3x thicker wall, high pressure"
-      }
-     ]
-    }
+    "parts": [
+     {
+      "id": "right_ventricle",
+      "note": "Thin wall, low pressure to the lungs"
+     },
+     {
+      "id": "left_ventricle",
+      "note": "Thick wall, pumps to the whole body"
+     },
+     {
+      "id": "pulmonary_artery"
+     },
+     {
+      "id": "aorta",
+      "note": "To the entire body"
+     }
+    ]
    },
    "cues": [
     {
      "show": [
-      "rv_vol",
-      "lv_vol"
+      "right_ventricle",
+      "left_ventricle"
      ],
-     "focus": "rv_vol"
+     "focus": "left_ventricle"
     },
     {
      "show": [
-      "rv_path",
-      "rv_wall"
+      "pulmonary_artery"
      ],
-     "focus": "rv_wall"
+     "focus": "right_ventricle"
     },
     {
      "show": [
-      "lv_path",
-      "lv_wall"
+      "aorta"
      ],
-     "focus": "lv_wall"
+     "focus": "left_ventricle"
     }
    ]
   },

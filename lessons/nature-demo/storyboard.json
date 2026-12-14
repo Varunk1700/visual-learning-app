@@ -1,0 +1,352 @@
+{
+ "style": "scenes",
+ "theme": "ink",
+ "scenes": [
+  {
+   "id": "dna",
+   "kind": "dna",
+   "data": {
+    "mode": "structure",
+    "parts": [
+     {
+      "id": "backbone"
+     },
+     {
+      "id": "base_pairs"
+     },
+     {
+      "id": "adenine"
+     },
+     {
+      "id": "thymine"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "backbone"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "backbone"
+     ],
+     "focus": "backbone"
+    },
+    {
+     "show": [
+      "base_pairs"
+     ],
+     "focus": "base_pairs"
+    },
+    {
+     "show": [
+      "adenine",
+      "thymine"
+     ],
+     "focus": "adenine"
+    }
+   ]
+  },
+  {
+   "id": "replication",
+   "kind": "dna",
+   "data": {
+    "mode": "replication",
+    "parts": [
+     {
+      "id": "helicase"
+     },
+     {
+      "id": "fork"
+     },
+     {
+      "id": "nucleotides"
+     },
+     {
+      "id": "polymerase"
+     },
+     {
+      "id": "leading_strand"
+     },
+     {
+      "id": "lagging_strand"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "helicase",
+      "fork"
+     ],
+     "focus": "helicase"
+    },
+    {
+     "show": [
+      "nucleotides"
+     ],
+     "focus": "nucleotides"
+    },
+    {
+     "show": [
+      "polymerase",
+      "leading_strand"
+     ],
+     "focus": "polymerase"
+    },
+    {
+     "show": [
+      "lagging_strand"
+     ],
+     "focus": "lagging_strand"
+    }
+   ]
+  },
+  {
+   "id": "gas",
+   "kind": "molecules",
+   "data": {
+    "mode": "gas",
+    "temperature": 600,
+    "parts": [
+     {
+      "id": "particles"
+     },
+     {
+      "id": "container"
+     },
+     {
+      "id": "speed"
+     },
+     {
+      "id": "pressure"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "particles",
+      "container"
+     ],
+     "focus": "particles"
+    },
+    {
+     "show": [
+      "speed"
+     ],
+     "focus": "speed"
+    },
+    {
+     "show": [
+      "pressure"
+     ],
+     "focus": "pressure"
+    }
+   ]
+  },
+  {
+   "id": "reaction",
+   "kind": "molecules",
+   "data": {
+    "mode": "reaction",
+    "labels": {
+     "a": "H₂",
+     "b": "I₂",
+     "product": "2HI"
+    },
+    "parts": [
+     {
+      "id": "reactants"
+     },
+     {
+      "id": "collisions"
+     },
+     {
+      "id": "products"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "reactants"
+     ],
+     "focus": "reactants"
+    },
+    {
+     "show": [
+      "collisions"
+     ],
+     "focus": "collisions"
+    },
+    {
+     "show": [
+      "products"
+     ],
+     "focus": "products"
+    }
+   ]
+  },
+  {
+   "id": "wave",
+   "kind": "wave",
+   "data": {
+    "type": "transverse",
+    "wavelength": 2,
+    "frequency": 3,
+    "parts": [
+     {
+      "id": "source"
+     },
+     {
+      "id": "crest"
+     },
+     {
+      "id": "trough"
+     },
+     {
+      "id": "wavelength"
+     },
+     {
+      "id": "amplitude"
+     },
+     {
+      "id": "direction"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "source",
+      "direction"
+     ],
+     "focus": "source"
+    },
+    {
+     "show": [
+      "crest",
+      "trough"
+     ],
+     "focus": "crest"
+    },
+    {
+     "show": [
+      "wavelength"
+     ],
+     "focus": "wavelength"
+    },
+    {
+     "show": [
+      "amplitude"
+     ],
+     "focus": "amplitude"
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "kind": "wave",
+   "data": {
+    "type": "longitudinal",
+    "wavelength": 0.68,
+    "frequency": 500,
+    "parts": [
+     {
+      "id": "compression"
+     },
+     {
+      "id": "rarefaction"
+     },
+     {
+      "id": "wavelength"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "wavelength"
+     ],
+     "focus": ""
+    },
+    {
+     "show": [
+      "compression"
+     ],
+     "focus": "compression"
+    },
+    {
+     "show": [
+      "rarefaction"
+     ],
+     "focus": "rarefaction"
+    }
+   ]
+  },
+  {
+   "id": "pendulum",
+   "kind": "pendulum",
+   "data": {
+    "length": 1,
+    "amplitude": 25,
+    "parts": [
+     {
+      "id": "pivot"
+     },
+     {
+      "id": "bob"
+     },
+     {
+      "id": "string"
+     },
+     {
+      "id": "potential_energy"
+     },
+     {
+      "id": "kinetic_energy"
+     },
+     {
+      "id": "period"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "show": [
+      "pivot",
+      "bob",
+      "string"
+     ],
+     "focus": "bob"
+    },
+    {
+     "show": [],
+     "focus": ""
+    },
+    {
+     "show": [
+      "potential_energy"
+     ],
+     "focus": "potential_energy"
+    },
+    {
+     "show": [
+      "kinetic_energy"
+     ],
+     "focus": "kinetic_energy"
+    },
+    {
+     "show": [
+      "period"
+     ],
+     "focus": "period"
+    }
+   ]
+  }
+ ]
+}
