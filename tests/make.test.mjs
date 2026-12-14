@@ -23,6 +23,8 @@ export async function runMake(answers, args = [], extraEnv = {}, usageLines = []
   const id = `zz-test-${randomBytes(4).toString("hex")}`;
   const env = { ...process.env, GEMINI_API_KEY: "test-key-not-real", MOCK_GEMINI: mock, GEMINI_CACHE: path.join(dir, "cache"), GEMINI_USAGE: path.join(dir, "usage"), ...extraEnv };
   delete env.GEMINI_MODEL; delete env.GEMINI_JUDGE_MODEL; delete env.GEMINI_THINKING;
+  // Cloudflare only where a test sets it up: this computer's own settings must not change what a test does.
+  for (const k of ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "KRWAL_WRITER", "KRWAL_EXAMINER", "KRWAL_FALLBACK_WRITER", "KRWAL_FALLBACK_EXAMINER"]) if (!(k in extraEnv)) delete env[k];
   const child = spawn(process.execPath, ["--import", MOCK, "scripts/make.mjs", "--topic", `Test topic ${id}`, "--level", "class12", "--id", id, ...args], { cwd: ROOT, env });
   let out = "";
   child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
@@ -42,9 +44,9 @@ export async function runMake(answers, args = [], extraEnv = {}, usageLines = []
 test("a run stopped by Gemini's daily quota still writes its log, with the kind of failure and the requests sent", async () => {
   const run = await runMake([dailyQuota("gemini-3.8-flash"), dailyQuota("gemini-4-hydrogen")]);
   try {
-    assert.equal(run.requests.length, 1, "no other model is asked to write instead");
+    assert.equal(run.requests.length, 1, "without Cloudflare set up, no other model is asked to write instead");
     assert.equal(run.requests[0].model, "gemini-3.8-flash");
-    assert.match(run.out, /stay independent/);
+    assert.match(run.out, /Set up Cloudflare/);
   } catch (e) { await run.cleanup(); throw e; }
   try {
     assert.equal(run.code, 1, run.out);

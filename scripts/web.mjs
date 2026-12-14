@@ -21,7 +21,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { LEVELS } from "../src/levels.mjs";
 import { openAccounts, cookie, AccountError, SESSION_DAYS } from "../src/accounts.mjs";
-import { askJson, MODEL, JUDGE, pacificDay } from "../src/gemini.mjs";
+import { askJson, MODEL, JUDGE, pacificDay, fallbackFor } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds, LIMIT_NOTE } from "../src/quota.mjs";
 import { extractionVersion, readPdfText, savePdfText } from "../src/pdfcache.mjs";
 import { openLibrary, normalise } from "../src/library.mjs";
@@ -426,7 +426,10 @@ const server = http.createServer(async (req, res) => {
       }
       if (!process.env.GEMINI_API_KEY) return send(res, 500, { error: "GEMINI_API_KEY is not set on this computer, so a script can't be written." });
       // Don't start a lesson that would stop halfway for want of quota (KRWAL's own count; Google's answer stays the truth).
-      const quota = checkQuota(lessonNeeds(MODEL, JUDGE, b.fromPdf ? 4 : 5));
+      // A topic lesson isn't held back by a Gemini model that has a stand-in on Cloudflare; a lesson from notes is.
+      const needs = lessonNeeds(MODEL, JUDGE, b.fromPdf ? 4 : 5);
+      if (!notes) for (const [m, role] of [[MODEL, "writer"], [JUDGE, "examiner"]]) if (fallbackFor(role, m)) delete needs[m];
+      const quota = checkQuota(needs);
       if (!quota.ok) return send(res, 429, { error: quota.problems.join(" ") });
       // The job exists before this request is answered, so the reply already describes it.
       const id = await freeId(topic);

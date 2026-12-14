@@ -18,7 +18,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { askJson, MODEL, JUDGE, tokens, providerOf } from "../src/gemini.mjs";
+import { askJson, MODEL, JUDGE, tokens, providerOf, fallbackFor } from "../src/gemini.mjs";
 import { checkQuota, lessonNeeds } from "../src/quota.mjs";
 import { repairCues } from "../src/cuerepair.mjs";
 import { checkLesson, estimateSeconds, CLICHES } from "../src/lessoncheck.mjs";
@@ -70,7 +70,8 @@ process.on("uncaughtException", (e) => {
   warm?.kill();
   const role = log.steps.at(-1)?.role;
   const independent = e.category === "quota-daily" && role
-    ? ` KRWAL does not give the ${role}'s work to another model, so the writer and the examiner stay independent. Run it again after the reset: the steps that already worked are saved.` : "";
+    ? (notes ? " Lessons from your own notes stay with Gemini and are never sent to another service." : fallbackFor(role, MODEL) ? "" : " Set up Cloudflare (see .env.example) and its free models take over when Gemini runs out.")
+      + " Run it again after the reset: the steps that already worked are saved." : "";
   console.error(`Error: ${e.message ?? e}${independent}`); // web.mjs shows the student this line
   console.log(`Drafts and the log are in out/drafts/${id}-*.json (${log.calls} call(s) used, ${log.attempts} request(s) sent).`);
   process.exit(1);
@@ -80,9 +81,11 @@ async function step(name, role, request) {
   process.stdout.write(`${name}... `);
   if (log.calls >= MAX_CALLS) throw new Error(`${name}: the budget of ${MAX_CALLS} Gemini calls is spent`);
   const model = request.model ?? MODEL, meta = { role, stage: name.slice(0, 1), lesson: id };
+  // Only topic lessons may move to Cloudflare when Gemini is out for the day; a student's notes stay with Gemini.
+  const fallback = SCOPE === "shared" ? fallbackFor(role, model) : null;
   let r;
   try {
-    r = await askJson({ ...request, meta, cache: { scope: SCOPE, version: PROMPTS } });
+    r = await askJson({ ...request, model, fallback, meta, cache: { scope: SCOPE, version: PROMPTS } });
   } catch (e) {
     log.attempts += e.attempts ?? 0;
     log.steps.push({ name, role, model, failed: e.category ?? "local", attempts: e.attempts ?? 0, ...(e.unknownOutcome && { outcomeUnknown: true }) });
@@ -92,7 +95,7 @@ async function step(name, role, request) {
   if (!r.cached) log.calls++;
   console.log(r.cached ? "saved answer" : `${r.seconds.toFixed(0)} s (call ${log.calls}/${MAX_CALLS})`);
   const t = tokens(r.usage) ?? {};
-  log.steps.push({ name, role, model, version: r.version, seconds: r.seconds, cached: !!r.cached, attempts: r.attempts,
+  log.steps.push({ name, role, model: r.model ?? model, ...(r.model && r.model !== model && { insteadOf: model }), version: r.version, seconds: r.seconds, cached: !!r.cached, attempts: r.attempts,
     tokens: t.total, inputTokens: t.input, outputTokens: t.output, thinkingTokens: t.thinking, thinking: request.thinking ?? "default" });
   return r.data;
 }
@@ -152,7 +155,10 @@ const GOAL = `Topic: ${topic}\nLevel: ${levelName}${NOTES}`;
 // (KRWAL's own count from out/usage, or a daily-quota error Google returned today; never a guess at Google's figure.)
 // The writer never grades its own work.
 if (MODEL === JUDGE) throw Object.assign(new Error(`The writer and the examiner are both ${MODEL}; choose a different examiner (KRWAL_EXAMINER).`), { category: "config" });
-const guard = checkQuota(lessonNeeds(MODEL, JUDGE, MAX_CALLS));
+// A model with a stand-in on Cloudflare doesn't hold a topic lesson back: its work moves instead.
+const needs = lessonNeeds(MODEL, JUDGE, MAX_CALLS);
+if (SCOPE === "shared") for (const [m, role] of [[MODEL, "writer"], [JUDGE, "examiner"]]) if (fallbackFor(role, m)) delete needs[m];
+const guard = checkQuota(needs);
 if (!guard.ok) throw Object.assign(new Error(guard.problems.join(" ")), { category: "quota-guard" });
 
 // ---- Call 1: write ----
@@ -309,10 +315,12 @@ if (left.length) await stop("the lesson still breaks the rules", left);
 // ---- Save ----
 // Let the draft's voice finish first: what it recorded is reused, and two voices at once would only slow each other.
 if (warm && warm.exitCode === null) { const t = Date.now(); await new Promise((r) => warm.once("close", r)); console.log(`  Draft voice finished (waited ${((Date.now() - t) / 1000).toFixed(0)} s).`); }
+// Which models did each role's work, with their service ("gemini-3.8-flash (Google Gemini), @cf/... (Cloudflare Workers AI)").
+const used = (...roles) => [...new Set(log.steps.filter((s) => roles.includes(s.role) && !s.failed).map((s) => s.model))].map((m) => `${m} (${providerOf(m)})`).join(", ");
 lesson.version = 1;
 lesson.level = levelName;
 lesson.generated = {
-  by: `${MODEL} (${providerOf(MODEL)}) from the topic "${topic}" at level ${levelName}${notes ? ", from the student's notes" : ""}, examined by ${JUDGE} (${providerOf(JUDGE)}), in ${log.calls} call(s)`,
+  by: `${used("writer", "repair") || MODEL} from the topic "${topic}" at level ${levelName}${notes ? ", from the student's notes" : ""}, examined by ${used("examiner") || JUDGE}, in ${log.calls} call(s)`,
   date: new Date().toISOString().slice(0, 10),
   examiner: { problems: reviewed.problems ?? [], levelFit: reviewed.levelFit, checkedBeforeFixes: true },
   humanReview: "not yet",

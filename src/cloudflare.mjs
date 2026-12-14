@@ -43,9 +43,14 @@ export function answerOf(j) {
   const v = r.response ?? r.choices?.[0]?.message?.content ?? r.output_text ?? null;
   if (v && typeof v === "object") return v;
   if (typeof v !== "string" || !v.trim()) return null;
-  // Some models wrap JSON in a code fence even in JSON mode.
-  const text = v.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  try { return JSON.parse(text); } catch { return undefined; }
+  // Some models wrap JSON in a code fence, or put a sentence before it, even in JSON mode: read the first
+  // fenced block, else everything from the first "{" to the last "}". Nothing in it is ever run.
+  const t = v.trim(), fenced = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(t)?.[1];
+  for (const text of [t, fenced, t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)]) {
+    if (!text) continue;
+    try { return JSON.parse(text); } catch {}
+  }
+  return undefined;
 }
 
 /** Token counts in Gemini's usageMetadata shape, so the logs and reports read both providers the same way. */
@@ -53,7 +58,7 @@ const usageOf = (u) => u && { promptTokenCount: u.prompt_tokens ?? null, candida
   totalTokenCount: u.total_tokens ?? ((u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0)) };
 
 /** Asks a Workers AI model for JSON matching `schema`. Returns what askJson returns: { data, usage, seconds, version, cached, attempts }. */
-export async function askCloudflare({ system, prompt, schema, temperature = 0.6, model, meta = {}, sent = 0, maxTokens = 8192 }) {
+export async function askCloudflare({ system, prompt, schema, temperature = 0.6, model, meta = {}, sent = 0, maxTokens = 16384 }) {
   const account = process.env.CLOUDFLARE_ACCOUNT_ID, token = process.env.CLOUDFLARE_API_TOKEN;
   if (!account || !token) throw new GeminiError("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are not both set, so Cloudflare can't be used.", { category: "no-key", model });
   if (!/^[a-f0-9]{32}$/i.test(account)) throw new GeminiError("CLOUDFLARE_ACCOUNT_ID should be the 32-character account id.", { category: "no-key", model });
