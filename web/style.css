@@ -128,26 +128,26 @@ button { font: inherit; color: inherit; }
 .switch a { color: var(--action); text-underline-offset: 3px; }
 .auth__note { font-size: 14px; color: var(--faint); margin: 20px 0 0; }
 
-/* ---- New lesson ---- */
-.page-head { padding-top: 56px; padding-bottom: 32px; }
-.composer { padding: 28px; }
-.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
-.modes button { display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 16px 18px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease; }
-.modes button svg { width: 22px; height: 22px; margin-top: 2px; color: var(--muted); }
-.modes button strong { display: block; font-size: 16px; font-weight: 600; }
-.modes button small { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
-.modes button:hover { border-color: var(--line2); }
-.modes button[aria-selected="true"] { background: var(--surface); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.modes button[aria-selected="true"] svg { color: var(--action); }
+/* ---- New lesson (the signed-in home): what KRWAL does, the box, an example, your lessons ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.home { max-width: 760px; padding-top: 64px; }
+.home__hero { text-align: center; margin-bottom: 32px; }
+.home__hero .lead { margin: 14px auto 0; max-width: 54ch; }
+.home__mark { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--ink); color: var(--bg);
+  font: 600 28px/1 var(--serif); margin-bottom: 20px; }
+.home__hero h1 { font-size: clamp(32px, 2vw + 18px, 46px); }
+.composer { padding: 24px; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--alt); border-radius: 999px; margin-bottom: 18px; }
+.seg button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: none;
+  color: var(--muted); font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.seg button svg { width: 16px; height: 16px; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.12); }
+.seg button[aria-selected="true"] svg { color: var(--action); }
 .topic { width: 100%; font: 24px/1.35 var(--serif); color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: var(--r-sm); padding: 14px 16px; }
 .topic--small { font-size: 18px; padding: 11px 14px; }
 .topic::placeholder, textarea::placeholder { color: var(--faint); }
 .topic:focus, textarea:focus { outline: none; border-color: var(--ink); }
-.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
-.examples > span { font-size: 13px; color: var(--faint); margin-right: 2px; }
-.examples button { font-size: 14px; padding: 6px 14px; border-radius: 999px; background: none; color: var(--muted); border: 1px solid var(--line); cursor: pointer; transition: color 0.15s, border-color 0.15s; }
-.examples button:hover { color: var(--ink); border-color: var(--line2); }
 
 .drop { display: flex; gap: 16px; align-items: center; border: 1.5px dashed var(--line2); border-radius: var(--r-md); padding: 22px 24px; background: var(--bg); transition: border-color 0.15s, background-color 0.15s; }
 .drop > svg { width: 30px; height: 30px; color: var(--muted); }
@@ -163,15 +163,19 @@ textarea { width: 100%; font: 15px/1.6 var(--sans); color: var(--ink); backgroun
 .notes-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 22px; font-size: 13px; color: var(--muted); }
 .notes-bar .count { margin-left: auto; font-variant-numeric: tabular-nums; }
 
-.level-row { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
-.levels { display: flex; flex-wrap: wrap; gap: 8px; }
-.levels button { font-size: 15px; padding: 8px 16px; border-radius: 999px; background: none; color: var(--muted); border: 1px solid var(--line2); cursor: pointer; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
-.levels button:hover:not([aria-checked="true"]) { color: var(--ink); border-color: var(--ink); }
-.levels button[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.level-note { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
-.go-row { margin-top: 28px; }
-.go-row .btn { min-height: 52px; font-size: 17px; }
-.go-meta { text-align: center; font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.go-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.lvl { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
+.lvl select { font: 500 15px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 999px; padding: 0 14px; min-height: 44px; cursor: pointer; }
+.lvl select:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.go-row .btn { min-height: 48px; font-size: 16px; padding: 0 26px; }
+.go-meta { font-size: 13px; color: var(--faint); margin: 12px 0 0; }
+.example { max-width: 980px; margin-top: 88px; }
+.example__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.example__chips button { font-size: 14px; padding: 0 14px; min-height: 40px; border-radius: 999px; background: none; color: var(--muted); border: 1px solid var(--line2); cursor: pointer; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.example__chips button:hover { color: var(--ink); border-color: var(--ink); }
+.example__chips button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.example__player .demo-title a { text-decoration: none; }
+.example__player .demo-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* The lesson being made */
 .job { margin-top: 20px; padding: 24px 28px; }
@@ -197,7 +201,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 pre { white-space: pre-wrap; font: 12px/1.5 var(--mono); color: var(--muted); max-height: 260px; overflow: auto; margin: 8px 0 0; }
 
 /* ---- Lesson grids ---- */
-.mine { margin-top: 72px; }
+.mine { max-width: 980px; margin-top: 88px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
 .lcard { display: block; text-decoration: none; overflow: hidden; transition: transform 0.2s ease, border-color 0.2s ease; }
@@ -311,7 +315,12 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line2); border-radius: 4px
 }
 @media (max-width: 760px) {
   :root { --gut: 20px; --nav: 60px; }
-  .ways, .modes { grid-template-columns: 1fr; }
+  .ways { grid-template-columns: 1fr; }
+  .home { padding-top: 36px; }
+  .seg { display: flex; }
+  .seg button { flex: 1; justify-content: center; padding: 0 10px; }
+  .go-row .btn { flex: 1 1 100%; }
+  .example, .mine { margin-top: 64px; }
   .band { padding: 72px 0; }
   .features { padding-top: 72px; }
   .rows li { grid-template-columns: 1fr; gap: 4px; }
