@@ -76,3 +76,56 @@ test("the facts sheet gives the model the computed schedule", async () => {
   assert.equal(spoken(5.333), "five point three");
   assert.equal(spoken(10), "ten");
 });
+
+const scenes = async (l) => (await import("../src/storyboard.mjs")).linesOf(l);
+const swap = (id, from, to) => {
+  const l = structuredClone(lesson), s = l.scenes.find((x) => x.id === id);
+  assert.ok(s.narration.includes(from), `"${from}" is in the ${id} scene`);
+  s.narration = s.narration.replace(from, to);
+  return l;
+};
+
+test("numbers are read from words and digits, and P1 is a name", async () => {
+  const { readNumbers } = await import("../src/procheck.mjs");
+  const read = (s) => readNumbers(s).filter((x) => typeof x === "object").map((x) => +x.n.toFixed(3));
+  assert.deepEqual(read("P1 averages five point three, then ten to a hundred milliseconds."), [5.3, 10, 100]);
+  assert.deepEqual(read("Thirty-three percent, sixty-seven percent, ninety-nine point nine percent."), [33, 67, 99.9]);
+  assert.deepEqual(read("One third works, two thirds is overhead, with a half-millisecond quantum."), [0.333, 0.667, 0.5]);
+  assert.deepEqual(read("P2 waits 7 ms, 7ms or 2.7 milliseconds, one hundred and twenty-five in all."), [7, 7, 2.7, 125]);
+});
+
+test("both finished CPU lessons say only computed numbers", async () => {
+  const { wrongNumbers } = await import("../src/procheck.mjs");
+  for (const id of ["round-robin", "cpu-scheduling"]) {
+    const read = (f) => JSON.parse(readFileSync(new URL(`../lessons/${id}/${f}.json`, import.meta.url)));
+    assert.deepEqual(wrongNumbers(read("storyboard").data, await scenes(read("lesson"))), [], id);
+  }
+});
+
+test("a wrong number is caught even when the right one is also said", async () => {
+  const { check } = await import("../src/storyboard.mjs");
+  const cases = [
+    ["demonstration", "so it finishes at five.", "so it finishes at five. P2 finishes at eight milliseconds.", /P2 finishes at five milliseconds, not "eight"/],
+    ["demonstration", "P3 finishes at twelve, and P1 at thirteen.", "P3 finishes at twelve, and P1 at thirteen. P1 at last finishes at twelve.", /P1 finishes at thirteen/],
+    ["problem", "This convoy effect", "P3 waits seven milliseconds. This convoy effect", /P3 waits nine milliseconds, not "seven"/],
+    ["problem", "This convoy effect", "P2 needs four milliseconds. This convoy effect", /P2 needs two milliseconds, not "four"/],
+    ["compare", "about half.", "about half. The gap is six point one milliseconds.", /"six point one" is not one of/],
+    ["compare", "about half.", "about half. Round-Robin averages five point three milliseconds.", /"five point three" is First-Come First-Served's number/],
+    ["payoff", "Shrink the quantum further", "Overhead is eighty percent. Shrink the quantum further", /"eighty" is not one of/],
+  ];
+  for (const [id, from, to, message] of cases) {
+    const errors = check(board, swap(id, from, to));
+    assert.equal(errors.length, 1, `${to}\n${errors.join("\n")}`);
+    assert.match(errors[0], message);
+  }
+});
+
+test("counts and ordinary uses of small numbers are not treated as measurements", async () => {
+  const { check } = await import("../src/storyboard.mjs");
+  for (const [id, from, to] of [
+    ["demonstration", "P3 runs three,", "Now the other two wait while one runs. P3 runs three,"],
+    ["problem", "This convoy effect", "All three share one core. This convoy effect"],
+    ["compare", "about half.", "about half. Round-Robin lowers it from five point three to two point seven."],
+    ["demonstration", "P3 finishes at twelve", "P1 still needs two more milliseconds. P3 finishes at twelve"],
+  ]) assert.deepEqual(check(board, swap(id, from, to)), [], to);
+});

@@ -20,7 +20,7 @@ topic ──► Gemini, at most 5 calls ──► lesson.json (script, keywords,
 ```
 
 - **A lesson is data, not code.** Each visual module (so far `cpu-scheduling`) is written by hand once. A storyboard only names the module and fills in a few numbers, so a model has very little to get wrong, and nothing it writes is ever run as code.
-- **The picture can't disagree with the narration.** `src/scheduling.mjs` computes every schedule and average. The generator gives the model those numbers as a facts sheet, and `src/procheck.mjs` checks that the narration says the same ones.
+- **The narration is checked against the picture.** `src/scheduling.mjs` computes every schedule and average. The generator gives the model those numbers as a facts sheet, and `src/procheck.mjs` checks the script both ways: it must say the key numbers, and a number the simulation doesn't back, or one given to the wrong process, is an error. It matches patterns and doesn't understand sentences, so odd wording can still slip past it.
 - **Every keyword gets a box** with its meaning when it is first said, and every lesson starts from the basics of its topic.
 - **Animation follows the voice.** The voice is recorded first; `scripts/narrate.mjs` measures when each sentence is heard, and every movement is cued to those times.
 
